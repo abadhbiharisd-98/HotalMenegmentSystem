@@ -1,4 +1,4 @@
-const { query, pool } = require("../config/db");
+ const { query, pool } = require("../config/db");
 
 /**
  * Helper to calculate number of days in a given month and year
@@ -47,15 +47,16 @@ function calculateSalaryComponents({
   const abs = toNum(absentDays);
   const half = toNum(halfDays);
   const leave = toNum(paidLeaveDays);
-  const unpaid = unpaidLeaveDays !== null && unpaidLeaveDays !== undefined ? toNum(unpaidLeaveDays) : abs;
+  const unpaid = unpaidLeaveDays !== null && unpaidLeaveDays !== undefined ? toNum(unpaidLeaveDays) : 0.0;
 
   // Payable days = present + (half_days * 0.5) + paid_leave
   const payableDays = toNum(pres + half * 0.5 + leave);
 
-  // Absence deduction = (absent_days * per_day_salary) + (half_days * 0.5 * per_day_salary)
+  // Absence deduction = (absent_days + unpaid_leave_days + half_days * 0.5) * per_day_salary
+  // Paid leave is strictly exempt from deductions. Unpaid absence/leave is deducted exactly once.
   const computedAbsenceDeduction = absenceDeduction !== null && absenceDeduction !== undefined
     ? toNum(absenceDeduction)
-    : toNum(abs * perDaySalary + half * 0.5 * perDaySalary);
+    : toNum((abs + unpaid + half * 0.5) * perDaySalary);
 
   // Overtime hours and pay calculation
   let computedOtHours = 0;

@@ -314,7 +314,7 @@ CREATE INDEX IF NOT EXISTS idx_staff_payroll_payslip ON staff_payroll(payslip_nu
 
 CREATE TABLE IF NOT EXISTS payroll_payments (
     id SERIAL PRIMARY KEY,
-    payroll_id INT NOT NULL REFERENCES staff_payroll(id) ON DELETE CASCADE,
+    payroll_id INT NOT NULL REFERENCES staff_payroll(id) ON DELETE RESTRICT,
     staff_id INT NOT NULL REFERENCES staff(id) ON DELETE RESTRICT,
     amount NUMERIC(10, 2) NOT NULL CHECK (amount > 0),
     payment_method VARCHAR(40) NOT NULL CHECK (payment_method IN ('cash', 'upi', 'bank_transfer', 'cheque')),
@@ -332,7 +332,7 @@ CREATE INDEX IF NOT EXISTS idx_payroll_payments_date ON payroll_payments(payment
 
 CREATE TABLE IF NOT EXISTS payroll_adjustments (
     id SERIAL PRIMARY KEY,
-    payroll_id INT NOT NULL REFERENCES staff_payroll(id) ON DELETE CASCADE,
+    payroll_id INT NOT NULL REFERENCES staff_payroll(id) ON DELETE RESTRICT,
     adjustment_type VARCHAR(30) NOT NULL CHECK (adjustment_type IN ('addition', 'deduction')),
     amount NUMERIC(10, 2) NOT NULL CHECK (amount > 0),
     reason TEXT NOT NULL,
@@ -341,4 +341,106 @@ CREATE TABLE IF NOT EXISTS payroll_adjustments (
 );
 
 CREATE INDEX IF NOT EXISTS idx_payroll_adj_payroll ON payroll_adjustments(payroll_id);
+
+-- ====================================================================
+-- 12. ITEM CATEGORIES MODULE
+-- ====================================================================
+CREATE TABLE IF NOT EXISTS item_categories (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(80) UNIQUE NOT NULL,
+    description TEXT,
+    status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_item_categories_name ON item_categories(name);
+CREATE INDEX IF NOT EXISTS idx_item_categories_status ON item_categories(status);
+
+-- ====================================================================
+-- 13. HOTEL ITEMS MODULE
+-- ====================================================================
+CREATE TABLE IF NOT EXISTS hotel_items (
+    id SERIAL PRIMARY KEY,
+    category_id INT NOT NULL REFERENCES item_categories(id) ON DELETE RESTRICT,
+    name VARCHAR(120) NOT NULL,
+    sku VARCHAR(50) UNIQUE NOT NULL,
+    description TEXT,
+    purchase_price NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (purchase_price >= 0),
+    selling_price NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (selling_price >= 0),
+    current_stock INT NOT NULL DEFAULT 0 CHECK (current_stock >= 0),
+    min_stock_level INT NOT NULL DEFAULT 5 CHECK (min_stock_level >= 0),
+    unit VARCHAR(30) NOT NULL DEFAULT 'piece' CHECK (unit IN ('piece', 'packet', 'kg', 'litre', 'bottle', 'box', 'set', 'portion')),
+    status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_hotel_items_category ON hotel_items(category_id);
+CREATE INDEX IF NOT EXISTS idx_hotel_items_sku ON hotel_items(sku);
+CREATE INDEX IF NOT EXISTS idx_hotel_items_status ON hotel_items(status);
+CREATE INDEX IF NOT EXISTS idx_hotel_items_stock ON hotel_items(current_stock);
+
+-- ====================================================================
+-- 14. HOTEL SERVICES MODULE
+-- ====================================================================
+CREATE TABLE IF NOT EXISTS hotel_services (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(120) UNIQUE NOT NULL,
+    description TEXT,
+    service_price NUMERIC(10, 2) NOT NULL CHECK (service_price >= 0),
+    tax_rate NUMERIC(5, 2) NOT NULL DEFAULT 0.00 CHECK (tax_rate >= 0),
+    status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_hotel_services_name ON hotel_services(name);
+CREATE INDEX IF NOT EXISTS idx_hotel_services_status ON hotel_services(status);
+
+-- ====================================================================
+-- 15. INVENTORY MOVEMENTS MODULE
+-- ====================================================================
+CREATE TABLE IF NOT EXISTS inventory_movements (
+    id SERIAL PRIMARY KEY,
+    item_id INT NOT NULL REFERENCES hotel_items(id) ON DELETE RESTRICT,
+    movement_type VARCHAR(30) NOT NULL CHECK (movement_type IN ('purchase_in', 'issue_out', 'adjustment_add', 'adjustment_sub', 'guest_billing')),
+    quantity INT NOT NULL CHECK (quantity > 0),
+    unit_price NUMERIC(10, 2) DEFAULT 0.00 CHECK (unit_price >= 0),
+    previous_stock INT NOT NULL CHECK (previous_stock >= 0),
+    new_stock INT NOT NULL CHECK (new_stock >= 0),
+    reference_no VARCHAR(100),
+    reason TEXT,
+    authorized_by INT REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_inventory_movements_item ON inventory_movements(item_id);
+CREATE INDEX IF NOT EXISTS idx_inventory_movements_type ON inventory_movements(movement_type);
+CREATE INDEX IF NOT EXISTS idx_inventory_movements_date ON inventory_movements(created_at);
+
+-- ====================================================================
+-- 16. INVOICE LINE ITEMS MODULE (GUEST BILLING INTEGRATION)
+-- ====================================================================
+CREATE TABLE IF NOT EXISTS invoice_items (
+    id SERIAL PRIMARY KEY,
+    invoice_id INT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+    item_type VARCHAR(20) NOT NULL CHECK (item_type IN ('item', 'service', 'room_charge')),
+    item_id INT REFERENCES hotel_items(id) ON DELETE SET NULL,
+    service_id INT REFERENCES hotel_services(id) ON DELETE SET NULL,
+    name VARCHAR(150) NOT NULL,
+    quantity NUMERIC(10, 2) NOT NULL DEFAULT 1.0 CHECK (quantity > 0),
+    unit_price NUMERIC(10, 2) NOT NULL CHECK (unit_price >= 0),
+    tax_rate NUMERIC(5, 2) NOT NULL DEFAULT 0.00 CHECK (tax_rate >= 0),
+    tax_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (tax_amount >= 0),
+    subtotal NUMERIC(10, 2) NOT NULL CHECK (subtotal >= 0),
+    total_amount NUMERIC(10, 2) NOT NULL CHECK (total_amount >= 0),
+    is_stock_deducted BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_invoice_items_invoice ON invoice_items(invoice_id);
+CREATE INDEX IF NOT EXISTS idx_invoice_items_item ON invoice_items(item_id);
+CREATE INDEX IF NOT EXISTS idx_invoice_items_service ON invoice_items(service_id);
+
 

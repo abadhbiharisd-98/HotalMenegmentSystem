@@ -25,6 +25,19 @@ async function applyRestrictions() {
       ALTER TABLE payroll_payments 
         ADD CONSTRAINT payroll_payments_staff_id_fkey 
         FOREIGN KEY (staff_id) REFERENCES staff(id) ON DELETE RESTRICT;
+
+      ALTER TABLE payroll_payments DROP CONSTRAINT IF EXISTS payroll_payments_payroll_id_fkey;
+      ALTER TABLE payroll_payments 
+        ADD CONSTRAINT payroll_payments_payroll_id_fkey 
+        FOREIGN KEY (payroll_id) REFERENCES staff_payroll(id) ON DELETE RESTRICT;
+    `);
+
+    console.log('3. Altering payroll_adjustments constraint...');
+    await client.query(`
+      ALTER TABLE payroll_adjustments DROP CONSTRAINT IF EXISTS payroll_adjustments_payroll_id_fkey;
+      ALTER TABLE payroll_adjustments 
+        ADD CONSTRAINT payroll_adjustments_payroll_id_fkey 
+        FOREIGN KEY (payroll_id) REFERENCES staff_payroll(id) ON DELETE RESTRICT;
     `);
 
     await client.query('COMMIT');

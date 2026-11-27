@@ -195,6 +195,33 @@ export const payrollAPI = {
   deletePayroll: (id) => apiClient.delete(`/payroll/${id}`),
 }
 
+export const inventoryAPI = {
+  getStats: () => apiClient.get('/inventory/stats'),
+  getLowStockAlerts: () => apiClient.get('/inventory/low-stock'),
+  getBillableCatalog: () => apiClient.get('/inventory/billable-catalog'),
+  getCategories: (params) => apiClient.get('/inventory/categories', { params }),
+  getCategoryById: (id) => apiClient.get(`/inventory/categories/${id}`),
+  createCategory: (data) => apiClient.post('/inventory/categories', data),
+  updateCategory: (id, data) => apiClient.put(`/inventory/categories/${id}`, data),
+  deleteCategory: (id) => apiClient.delete(`/inventory/categories/${id}`),
+  getItems: (params) => apiClient.get('/inventory/items', { params }),
+  getItemById: (id) => apiClient.get(`/inventory/items/${id}`),
+  createItem: (data) => apiClient.post('/inventory/items', data),
+  updateItem: (id, data) => apiClient.put(`/inventory/items/${id}`, data),
+  deleteItem: (id) => apiClient.delete(`/inventory/items/${id}`),
+  getServices: (params) => apiClient.get('/inventory/services', { params }),
+  getServiceById: (id) => apiClient.get(`/inventory/services/${id}`),
+  createService: (data) => apiClient.post('/inventory/services', data),
+  updateService: (id, data) => apiClient.put(`/inventory/services/${id}`, data),
+  deleteService: (id) => apiClient.delete(`/inventory/services/${id}`),
+  stockIn: (data) => apiClient.post('/inventory/stock-in', data),
+  stockOut: (data) => apiClient.post('/inventory/stock-out', data),
+  stockAdjust: (data) => apiClient.post('/inventory/adjust', data),
+  getMovements: (params) => apiClient.get('/inventory/movements', { params }),
+  addItemToInvoice: (invoiceId, data) => apiClient.post(`/inventory/invoices/${invoiceId}/items`, data),
+  getInvoiceItems: (invoiceId) => apiClient.get(`/inventory/invoices/${invoiceId}/items`),
+}
+
 export const healthAPI = {
   checkHealth: () => apiClient.get('/health'),
 }

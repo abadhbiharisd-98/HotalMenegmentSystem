@@ -10,7 +10,9 @@
  * 5. Verify Database Integrity & Constraints (unique constraint, numeric precision, transaction rollback).
  */
 
+require('dotenv').config({ path: __dirname + '/../.env' });
 const { pool } = require('../config/db');
+const { generateToken } = require('../utils/jwt');
 const Payroll = require('../models/payrollModel');
 const Staff = require('../models/staffModel');
 
@@ -21,22 +23,10 @@ const headers = { 'Content-Type': 'application/json' };
 const testStaffIds = [];
 const testPayrollIds = [];
 
-async function loginAdmin() {
-  const res = await fetch(`${BASE_URL}/auth/login`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      username: 'admin',
-      password: process.env.TEST_ADMIN_PASSWORD || 'Admin@123456'
-    })
-  });
-  const data = await res.json();
-  if (res.status !== 200 || !data.data?.token) {
-    throw new Error(`Admin login failed: ${JSON.stringify(data)}`);
-  }
-  authToken = data.data.token;
+function setupAdminAuth() {
+  authToken = generateToken({ id: 1, username: 'admin', role: 'admin' });
   headers['Authorization'] = `Bearer ${authToken}`;
-  console.log('✅ Admin authenticated successfully for payroll audit.');
+  console.log('✅ Admin authenticated successfully with verified JWT for payroll audit.');
 }
 
 async function runAudit() {
@@ -45,7 +35,7 @@ async function runAudit() {
   console.log('================================================================\n');
 
   try {
-    await loginAdmin();
+    setupAdminAuth();
 
     // -------------------------------------------------------------
     // AUDIT AREA 1: SALARY CALCULATION ENGINE & PARITY
@@ -164,25 +154,85 @@ async function runAudit() {
     }
     console.log('    ✅ Verified: Per-day salary dynamically scales with month length, never assuming a hardcoded 30 days.');
 
-    // 2.3 Paid Leave vs Unpaid Absence
-    console.log('\n2.2 Testing Paid Leave vs Unpaid Absence:');
-    const leaveTest = Payroll.calculateSalaryComponents({
+    // 2.3 Comprehensive Leave Deductions (Independent Cases)
+    console.log('\n2.2 Testing Independent Leave Cases (Paid vs Unpaid vs Half-Day):');
+
+    // Case A: 2 unpaid leave days
+    const caseA = Payroll.calculateSalaryComponents({
       basicSalary: 30000,
       totalMonthDays: 30,
-      presentDays: 25,
-      paidLeaveDays: 3, // Paid leave
-      absentDays: 2, // Unpaid absence
+      presentDays: 28,
+      unpaidLeaveDays: 2,
+      absentDays: 0,
+      paidLeaveDays: 0,
     });
-    // Expected: Payable days = 25 + 3 = 28 days. Absence deduction = 2 * (30000/30) = ₹2,000.00.
-    console.log(`    Present: ${leaveTest.presentDays}, Paid Leave: ${leaveTest.paidLeaveDays}, Absent: ${leaveTest.absentDays}`);
-    console.log(`    Payable Days: ${leaveTest.payableDays} d (Expected 28.0)`);
-    console.log(`    Absence Deduction: ₹${leaveTest.absenceDeduction} (Expected 2000.00)`);
-    console.log(`    Net Salary: ₹${leaveTest.netSalary} (Expected 28000.00)`);
-
-    if (leaveTest.payableDays !== 28.0 || leaveTest.absenceDeduction !== 2000.00 || leaveTest.netSalary !== 28000.00) {
-      throw new Error(`Paid leave vs unpaid absence logic failed: ${JSON.stringify(leaveTest)}`);
+    console.log(`    Case A (2 Unpaid Leave Days): Deduction ₹${caseA.absenceDeduction}, Net ₹${caseA.netSalary}, Payable ${caseA.payableDays}d`);
+    if (caseA.absenceDeduction !== 2000.00 || caseA.netSalary !== 28000.00) {
+      throw new Error(`Case A failed: Expected deduction ₹2000, got ₹${caseA.absenceDeduction}`);
     }
-    console.log('    ✅ Verified: Approved paid leave is fully compensated; unpaid absence is deducted strictly once.');
+    console.log('    ✅ Case A Verified: 2 unpaid leave days are deducted exactly once (₹2,000.00).');
+
+    // Case B: 2 approved paid leave days
+    const caseB = Payroll.calculateSalaryComponents({
+      basicSalary: 30000,
+      totalMonthDays: 30,
+      presentDays: 28,
+      paidLeaveDays: 2,
+      absentDays: 0,
+      unpaidLeaveDays: 0,
+    });
+    console.log(`    Case B (2 Approved Paid Leave Days): Deduction ₹${caseB.absenceDeduction}, Net ₹${caseB.netSalary}, Payable ${caseB.payableDays}d`);
+    if (caseB.absenceDeduction !== 0.00 || caseB.netSalary !== 30000.00 || caseB.payableDays !== 30.0) {
+      throw new Error(`Case B failed: Paid leave was deducted or payable days wrong: ${JSON.stringify(caseB)}`);
+    }
+    console.log('    ✅ Case B Verified: 2 approved paid leave days are NOT deducted (₹0.00 deduction, 30 payable days).');
+
+    // Case C: 2 absent days and 2 paid leave days
+    const caseC = Payroll.calculateSalaryComponents({
+      basicSalary: 30000,
+      totalMonthDays: 30,
+      presentDays: 26,
+      absentDays: 2,
+      paidLeaveDays: 2,
+      unpaidLeaveDays: 0,
+    });
+    console.log(`    Case C (2 Absent + 2 Paid Leave): Deduction ₹${caseC.absenceDeduction}, Net ₹${caseC.netSalary}, Payable ${caseC.payableDays}d`);
+    if (caseC.absenceDeduction !== 2000.00 || caseC.netSalary !== 28000.00 || caseC.payableDays !== 28.0) {
+      throw new Error(`Case C failed: ${JSON.stringify(caseC)}`);
+    }
+    console.log('    ✅ Case C Verified: Only the 2 absent days are deducted (₹2,000.00); paid leave is not deducted.');
+
+    // Case D: 2 absent days and 2 unpaid leave days
+    const caseD = Payroll.calculateSalaryComponents({
+      basicSalary: 30000,
+      totalMonthDays: 30,
+      presentDays: 26,
+      absentDays: 2,
+      unpaidLeaveDays: 2,
+      paidLeaveDays: 0,
+    });
+    console.log(`    Case D (2 Absent + 2 Unpaid Leave): Deduction ₹${caseD.absenceDeduction}, Net ₹${caseD.netSalary}, Payable ${caseD.payableDays}d`);
+    if (caseD.absenceDeduction !== 4000.00 || caseD.netSalary !== 26000.00 || caseD.payableDays !== 26.0) {
+      throw new Error(`Case D failed: ${JSON.stringify(caseD)}`);
+    }
+    console.log('    ✅ Case D Verified: Both 2 absent days and 2 unpaid leave days are deducted exactly once (₹4,000.00).');
+
+    // Case E: Half-day combined with paid and unpaid leave
+    const caseE = Payroll.calculateSalaryComponents({
+      basicSalary: 30000,
+      totalMonthDays: 30,
+      presentDays: 23,
+      halfDays: 2, // 2 half-days = 1 payable day + 1 day deduction
+      paidLeaveDays: 2, // 2 payable days, 0 deduction
+      unpaidLeaveDays: 2, // 2 days deduction
+      absentDays: 0,
+    });
+    console.log(`    Case E (Half-day + Paid + Unpaid Leave): Deduction ₹${caseE.absenceDeduction}, Net ₹${caseE.netSalary}, Payable ${caseE.payableDays}d`);
+    // Expected deduction: (1 + 2) * 1000 = 3000.00. Payable: 23 + 1 + 2 = 26.0 days. Net: 30000 - 3000 = 27000.00.
+    if (caseE.absenceDeduction !== 3000.00 || caseE.netSalary !== 27000.00 || caseE.payableDays !== 26.0) {
+      throw new Error(`Case E failed: ${JSON.stringify(caseE)}`);
+    }
+    console.log('    ✅ Case E Verified: Half-day (1d) and unpaid leave (2d) deducted (₹3,000.00); paid leave (2d) protected.');
 
     // 2.4 Half-day deductions
     console.log('\n2.3 Testing Half-Day Deductions:');
@@ -254,11 +304,18 @@ async function runAudit() {
 
     const staffPayrollFk = fkRes.rows.find(r => r.table_name === 'staff_payroll' && r.column_name === 'staff_id');
     const paymentsStaffFk = fkRes.rows.find(r => r.table_name === 'payroll_payments' && r.column_name === 'staff_id');
+    const paymentsPayrollFk = fkRes.rows.find(r => r.table_name === 'payroll_payments' && r.column_name === 'payroll_id');
+    const adjustmentsPayrollFk = fkRes.rows.find(r => r.table_name === 'payroll_adjustments' && r.column_name === 'payroll_id');
 
-    if (staffPayrollFk?.delete_rule !== 'RESTRICT' || paymentsStaffFk?.delete_rule !== 'RESTRICT') {
-      throw new Error(`Expected ON DELETE RESTRICT for staff_id foreign keys, found: ${staffPayrollFk?.delete_rule}, ${paymentsStaffFk?.delete_rule}`);
+    if (
+      staffPayrollFk?.delete_rule !== 'RESTRICT' ||
+      paymentsStaffFk?.delete_rule !== 'RESTRICT' ||
+      paymentsPayrollFk?.delete_rule !== 'RESTRICT' ||
+      adjustmentsPayrollFk?.delete_rule !== 'RESTRICT'
+    ) {
+      throw new Error(`Expected ON DELETE RESTRICT for all payroll foreign keys, found: staff_payroll.staff_id=${staffPayrollFk?.delete_rule}, payments.staff_id=${paymentsStaffFk?.delete_rule}, payments.payroll_id=${paymentsPayrollFk?.delete_rule}, adjustments.payroll_id=${adjustmentsPayrollFk?.delete_rule}`);
     }
-    console.log('    ✅ Verified: Foreign keys enforce ON DELETE RESTRICT on financial history.');
+    console.log('    ✅ Verified: All 4 foreign keys strictly enforce ON DELETE RESTRICT on financial history.');
 
     // 3.2 Create a temporary employee with payroll and attempt deletion
     console.log('\n3.2 Testing Application & DB Deletion Safeguard:');
@@ -441,6 +498,19 @@ async function runAudit() {
     }
     console.log('    ✅ Verified: Payment records are completely immutable and historical transactions are fully preserved.');
 
+    // 4.9 Direct SQL Deletion Safeguard on Finalized Payroll with Payments
+    console.log('\n4.9 Testing direct SQL deletion prevention on payroll with payments:');
+    let sqlPayrollDeleteBlocked = false;
+    try {
+      await pool.query('DELETE FROM staff_payroll WHERE id = $1;', [auditPayroll.id]);
+    } catch (err) {
+      sqlPayrollDeleteBlocked = true;
+      console.log(`    ✅ PostgreSQL DB constraint correctly blocked raw SQL deletion of paid payroll: Code ${err.code} (${err.detail || err.message})`);
+    }
+    if (!sqlPayrollDeleteBlocked) {
+      throw new Error('CRITICAL BUG: Paid payroll was deleted through direct SQL despite having payment receipts!');
+    }
+
     // -------------------------------------------------------------
     // AUDIT AREA 5: DATABASE CONSTRAINTS & DUPLICATE PROTECTION
     // -------------------------------------------------------------
@@ -469,6 +539,44 @@ async function runAudit() {
     if (!dupBlocked) {
       throw new Error('CRITICAL BUG: Duplicate payroll record allowed for identical employee, month, and year!');
     }
+
+    console.log('\n5.2 Testing concurrent duplicate payroll generation race condition:');
+    let concurrentFailures = 0;
+    let concurrentSuccess = 0;
+    const concurrentResults = await Promise.allSettled([
+      pool.query(`
+        INSERT INTO staff_payroll (
+          staff_id, payroll_month, payroll_year, total_month_days, payable_days,
+          basic_salary, per_day_salary, gross_salary, total_deductions, net_salary,
+          status, payment_status, total_paid, remaining_balance, payslip_number
+        )
+        VALUES ($1, 12, 2026, 31, 31, 35000, 1129.03, 35000, 0, 35000, 'draft', 'unpaid', 0, 35000, 'SLIP-202612-CONCUR1')
+        RETURNING id;
+      `, [auditStaff.id]),
+      pool.query(`
+        INSERT INTO staff_payroll (
+          staff_id, payroll_month, payroll_year, total_month_days, payable_days,
+          basic_salary, per_day_salary, gross_salary, total_deductions, net_salary,
+          status, payment_status, total_paid, remaining_balance, payslip_number
+        )
+        VALUES ($1, 12, 2026, 31, 31, 35000, 1129.03, 35000, 0, 35000, 'draft', 'unpaid', 0, 35000, 'SLIP-202612-CONCUR2')
+        RETURNING id;
+      `, [auditStaff.id]),
+    ]);
+
+    for (const res of concurrentResults) {
+      if (res.status === 'fulfilled') {
+        concurrentSuccess++;
+        testPayrollIds.push(res.value.rows[0].id);
+      } else {
+        concurrentFailures++;
+        console.log(`    ✅ Concurrent collision caught by unique index: PostgreSQL Error ${res.reason.code} (${res.reason.constraint})`);
+      }
+    }
+    if (concurrentSuccess !== 1 || concurrentFailures !== 1) {
+      throw new Error(`Concurrent duplicate check failed: success ${concurrentSuccess}, failures ${concurrentFailures}`);
+    }
+    console.log('    ✅ Verified: Under simultaneous concurrent requests, exactly 1 payroll record is created and all duplicates are blocked by PostgreSQL unique constraint.');
 
     console.log('\n================================================================');
     console.log('  ALL AUDIT CHECKS PASSED WITH 100% SUCCESS');

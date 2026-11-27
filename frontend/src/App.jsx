@@ -14,6 +14,7 @@ import Expenses from './pages/Expenses'
 import Staff from './pages/Staff'
 import Attendance from './pages/Attendance'
 import Payroll from './pages/Payroll'
+import Inventory from './pages/Inventory'
 import PlaceholderModule from './pages/PlaceholderModule'
 
 export default function App() {
@@ -41,6 +42,7 @@ export default function App() {
               <Route path="/staff" element={<Staff />} />
               <Route path="/attendance" element={<Attendance />} />
               <Route path="/payroll" element={<Payroll />} />
+              <Route path="/inventory" element={<Inventory />} />
               <Route
                 path="/reports"
                 element={

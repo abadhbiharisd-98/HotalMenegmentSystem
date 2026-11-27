@@ -274,6 +274,17 @@ const Invoice = {
     const paymentsRes = await query(paymentsSql, [invoice.reservation_id]);
     invoice.payments = paymentsRes.rows;
 
+    // Fetch associated line items (hotel items & services)
+    const itemsSql = `
+      SELECT ii.*, i.sku, i.unit
+      FROM invoice_items ii
+      LEFT JOIN hotel_items i ON ii.item_id = i.id
+      WHERE ii.invoice_id = $1
+      ORDER BY ii.created_at ASC
+    `;
+    const itemsRes = await query(itemsSql, [invoice.id]);
+    invoice.items = itemsRes.rows;
+
     return invoice;
   },
 

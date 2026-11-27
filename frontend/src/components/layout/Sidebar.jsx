@@ -11,6 +11,7 @@ import {
   UserCheck,
   CalendarDays,
   Banknote,
+  Boxes,
   BarChart3,
   Settings,
   LogOut,
@@ -31,6 +32,7 @@ const navItems = [
   { name: 'Staff Management', path: '/staff', icon: UserCheck },
   { name: 'Staff Attendance', path: '/attendance', icon: CalendarDays },
   { name: 'Staff Payroll', path: '/payroll', icon: Banknote },
+  { name: 'Inventory & Services', path: '/inventory', icon: Boxes },
   { name: 'Reports & Analytics', path: '/reports', icon: BarChart3 },
   { name: 'Settings', path: '/settings', icon: Settings },
 ]

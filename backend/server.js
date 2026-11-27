@@ -19,6 +19,7 @@ const expenseRoutes = require("./routes/expenseRoutes");
 const staffRoutes = require("./routes/staffRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
 const payrollRoutes = require("./routes/payrollRoutes");
+const inventoryRoutes = require("./routes/inventoryRoutes");
 
 const app = express();
 
@@ -48,6 +49,7 @@ app.use("/api/expenses", expenseRoutes);
 app.use("/api/staff", staffRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/payroll", payrollRoutes);
+app.use("/api/inventory", inventoryRoutes);
 
 // Error Handling Middleware
 app.use(notFoundHandler);
