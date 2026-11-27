@@ -180,6 +180,21 @@ export const attendanceAPI = {
   getReports: (params) => apiClient.get('/attendance/reports', { params }),
 }
 
+export const payrollAPI = {
+  getStats: (params) => apiClient.get('/payroll/stats', { params }),
+  getPreview: (params) => apiClient.get('/payroll/preview', { params }),
+  generatePayroll: (data) => apiClient.post('/payroll/generate', data),
+  approvePayroll: (id) => apiClient.post(`/payroll/${id}/approve`),
+  batchApprovePayroll: (data) => apiClient.post('/payroll/batch-approve', data),
+  recordPayment: (id, data) => apiClient.post(`/payroll/${id}/pay`, data),
+  addAdjustment: (id, data) => apiClient.post(`/payroll/${id}/adjust`, data),
+  getDirectory: (params) => apiClient.get('/payroll', { params }),
+  getById: (id) => apiClient.get(`/payroll/${id}`),
+  getStaffHistory: (staffId) => apiClient.get(`/payroll/staff/${staffId}`),
+  getSalarySlip: (id) => apiClient.get(`/payroll/${id}/slip`),
+  deletePayroll: (id) => apiClient.delete(`/payroll/${id}`),
+}
+
 export const healthAPI = {
   checkHealth: () => apiClient.get('/health'),
 }
