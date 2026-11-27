@@ -19,8 +19,30 @@ const getPayrollStats = async (req, res, next) => {
  */
 const getPayrollPreview = async (req, res, next) => {
   try {
-    const { month, year, department, staffId } = req.query;
-    const preview = await Payroll.getPreview({ month, year, department, staffId });
+    const {
+      month,
+      year,
+      department,
+      staffId,
+      allowances,
+      bonus,
+      incentives,
+      taxDeduction,
+      otherDeductions,
+      advanceDeduction,
+    } = req.query;
+    const preview = await Payroll.getPreview({
+      month,
+      year,
+      department,
+      staffId,
+      allowances,
+      bonus,
+      incentives,
+      taxDeduction,
+      otherDeductions,
+      advanceDeduction,
+    });
     return sendSuccess(res, preview, "Payroll preview calculated successfully.");
   } catch (err) {
     next(err);

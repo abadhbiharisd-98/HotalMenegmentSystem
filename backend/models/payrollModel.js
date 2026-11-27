@@ -15,6 +15,99 @@ function toNum(val, defaultVal = 0.0) {
   return isNaN(n) ? defaultVal : parseFloat(n.toFixed(2));
 }
 
+/**
+ * Pure calculation engine for salary components.
+ * Shared by getPreview, generatePayroll, and audit verification.
+ */
+function calculateSalaryComponents({
+  basicSalary,
+  totalMonthDays,
+  presentDays = 0,
+  absentDays = 0,
+  halfDays = 0,
+  paidLeaveDays = 0,
+  unpaidLeaveDays = null,
+  totalHoursWorked = null,
+  overtimeHours = null,
+  allowances = 0,
+  bonus = 0,
+  incentives = 0,
+  taxDeduction = 0,
+  otherDeductions = 0,
+  advanceDeduction = 0,
+  overtimeMultiplier = 1.5,
+  absenceDeduction = null,
+  overtimePay = null,
+}) {
+  const basic = toNum(basicSalary);
+  const daysInMonth = parseInt(totalMonthDays, 10) || 30;
+  const perDaySalary = toNum(basic / daysInMonth);
+
+  const pres = toNum(presentDays);
+  const abs = toNum(absentDays);
+  const half = toNum(halfDays);
+  const leave = toNum(paidLeaveDays);
+  const unpaid = unpaidLeaveDays !== null && unpaidLeaveDays !== undefined ? toNum(unpaidLeaveDays) : abs;
+
+  // Payable days = present + (half_days * 0.5) + paid_leave
+  const payableDays = toNum(pres + half * 0.5 + leave);
+
+  // Absence deduction = (absent_days * per_day_salary) + (half_days * 0.5 * per_day_salary)
+  const computedAbsenceDeduction = absenceDeduction !== null && absenceDeduction !== undefined
+    ? toNum(absenceDeduction)
+    : toNum(abs * perDaySalary + half * 0.5 * perDaySalary);
+
+  // Overtime hours and pay calculation
+  let computedOtHours = 0;
+  if (overtimeHours !== null && overtimeHours !== undefined) {
+    computedOtHours = toNum(overtimeHours);
+  } else if (totalHoursWorked !== null && totalHoursWorked !== undefined) {
+    const expectedHours = pres * 8.0 + half * 4.0;
+    computedOtHours = toNum(Math.max(0, toNum(totalHoursWorked) - expectedHours));
+  }
+
+  const perHourRate = toNum(perDaySalary / 8.0);
+  const computedOtPay = overtimePay !== null && overtimePay !== undefined
+    ? toNum(overtimePay)
+    : toNum(computedOtHours * perHourRate * overtimeMultiplier);
+
+  const alloc = toNum(allowances);
+  const bon = toNum(bonus);
+  const inc = toNum(incentives);
+  const tax = toNum(taxDeduction);
+  const other = toNum(otherDeductions);
+  const adv = toNum(advanceDeduction);
+
+  const grossSalary = toNum(basic + alloc + bon + computedOtPay + inc);
+  const totalDeductions = toNum(computedAbsenceDeduction + tax + other + adv);
+  const netSalary = toNum(Math.max(0, grossSalary - totalDeductions));
+
+  return {
+    basicSalary: basic,
+    totalMonthDays: daysInMonth,
+    perDaySalary,
+    presentDays: pres,
+    absentDays: abs,
+    halfDays: half,
+    paidLeaveDays: leave,
+    unpaidLeaveDays: unpaid,
+    payableDays,
+    overtimeHours: computedOtHours,
+    perHourRate,
+    overtimePay: computedOtPay,
+    allowances: alloc,
+    bonus: bon,
+    incentives: inc,
+    grossSalary,
+    absenceDeduction: computedAbsenceDeduction,
+    taxDeduction: tax,
+    otherDeductions: other,
+    advanceDeduction: adv,
+    totalDeductions,
+    netSalary,
+  };
+}
+
 const Payroll = {
   /**
    * Get Payroll Dashboard Statistics for a given month and year.
@@ -80,7 +173,7 @@ const Payroll = {
    * Preview monthly payroll calculations for active employees before generating.
    * Pulls attendance from staff_attendance and computes transparent breakdown.
    */
-  async getPreview({ month, year, department, staffId } = {}) {
+  async getPreview({ month, year, department, staffId, allowances = 0, bonus = 0, incentives = 0, taxDeduction = 0, otherDeductions = 0, advanceDeduction = 0 } = {}) {
     const now = new Date();
     const targetMonth = month ? parseInt(month, 10) : now.getMonth() + 1;
     const targetYear = year ? parseInt(year, 10) : now.getFullYear();
@@ -147,33 +240,22 @@ const Payroll = {
       const leaveDays = parseInt(att.leave_count, 10) || 0;
       const totalHoursWorked = parseFloat(att.total_hours_worked) || 0.0;
 
-      // Calculation rules
-      const basicSalary = toNum(emp.basic_salary);
-      const perDaySalary = toNum(basicSalary / totalMonthDays);
-
-      // Payable days = present + (half_days * 0.5) + paid_leave
-      const payableDays = toNum(presentDays + halfDays * 0.5 + leaveDays);
-      const unpaidLeaveDays = toNum(absentDays);
-
-      // Absence deduction = (absent_days * per_day_salary) + (half_days * 0.5 * per_day_salary)
-      const absenceDeduction = toNum(absentDays * perDaySalary + halfDays * 0.5 * perDaySalary);
-
-      // Overtime calculation: Daily shift is standard 8 hrs. Any hours beyond standard present days * 8
-      const expectedHours = presentDays * 8.0 + halfDays * 4.0;
-      const overtimeHours = toNum(Math.max(0, totalHoursWorked - expectedHours));
-      const perHourRate = toNum(perDaySalary / 8.0);
-      const overtimePay = toNum(overtimeHours * perHourRate * 1.5); // 1.5x overtime multiplier
-
-      const allowances = 0.0;
-      const bonus = 0.0;
-      const incentives = 0.0;
-      const taxDeduction = 0.0;
-      const otherDeductions = 0.0;
-      const advanceDeduction = 0.0;
-
-      const grossSalary = toNum(basicSalary + allowances + bonus + overtimePay + incentives);
-      const totalDeductions = toNum(absenceDeduction + taxDeduction + otherDeductions + advanceDeduction);
-      const netSalary = toNum(Math.max(0, grossSalary - totalDeductions));
+      // Pure Calculation Engine shared by Preview and Generation
+      const calc = calculateSalaryComponents({
+        basicSalary: emp.basic_salary,
+        totalMonthDays,
+        presentDays,
+        absentDays,
+        halfDays,
+        paidLeaveDays: leaveDays,
+        totalHoursWorked,
+        allowances,
+        bonus,
+        incentives,
+        taxDeduction,
+        otherDeductions,
+        advanceDeduction,
+      });
 
       previews.push({
         staffId: emp.id,
@@ -182,28 +264,28 @@ const Payroll = {
         department: emp.department,
         designation: emp.designation,
         shift: emp.shift,
-        totalMonthDays,
-        presentDays,
-        absentDays,
-        halfDays,
-        paidLeaveDays: leaveDays,
-        unpaidLeaveDays,
-        payableDays,
-        overtimeHours,
+        totalMonthDays: calc.totalMonthDays,
+        presentDays: calc.presentDays,
+        absentDays: calc.absentDays,
+        halfDays: calc.halfDays,
+        paidLeaveDays: calc.paidLeaveDays,
+        unpaidLeaveDays: calc.unpaidLeaveDays,
+        payableDays: calc.payableDays,
+        overtimeHours: calc.overtimeHours,
         totalHoursWorked,
-        basicSalary,
-        perDaySalary,
-        allowances,
-        bonus,
-        overtimePay,
-        incentives,
-        grossSalary,
-        absenceDeduction,
-        taxDeduction,
-        otherDeductions,
-        advanceDeduction,
-        totalDeductions,
-        netSalary,
+        basicSalary: calc.basicSalary,
+        perDaySalary: calc.perDaySalary,
+        allowances: calc.allowances,
+        bonus: calc.bonus,
+        overtimePay: calc.overtimePay,
+        incentives: calc.incentives,
+        grossSalary: calc.grossSalary,
+        absenceDeduction: calc.absenceDeduction,
+        taxDeduction: calc.taxDeduction,
+        otherDeductions: calc.otherDeductions,
+        advanceDeduction: calc.advanceDeduction,
+        totalDeductions: calc.totalDeductions,
+        netSalary: calc.netSalary,
         existingPayrollId: emp.existing_payroll_id,
         existingPayrollStatus: emp.existing_payroll_status,
         existingPaymentStatus: emp.existing_payment_status,
@@ -269,33 +351,25 @@ const Payroll = {
         const staff = staffRes.rows[0];
         if (!staff) continue;
 
-        const basicSalary = toNum(item.basicSalary !== undefined ? item.basicSalary : staff.salary);
-        const perDaySalary = toNum(basicSalary / totalMonthDays);
-        const presentDays = toNum(item.presentDays);
-        const absentDays = toNum(item.absentDays);
-        const halfDays = toNum(item.halfDays);
-        const paidLeaveDays = toNum(item.paidLeaveDays);
-        const unpaidLeaveDays = toNum(item.unpaidLeaveDays);
-        const payableDays = toNum(item.payableDays !== undefined ? item.payableDays : presentDays + halfDays * 0.5 + paidLeaveDays);
-        const overtimeHours = toNum(item.overtimeHours);
-
-        const allowances = toNum(item.allowances);
-        const bonus = toNum(item.bonus);
-        const overtimePay = toNum(item.overtimePay !== undefined ? item.overtimePay : overtimeHours * (perDaySalary / 8.0) * 1.5);
-        const incentives = toNum(item.incentives);
-
-        const absenceDeduction = toNum(
-          item.absenceDeduction !== undefined
-            ? item.absenceDeduction
-            : absentDays * perDaySalary + halfDays * 0.5 * perDaySalary
-        );
-        const taxDeduction = toNum(item.taxDeduction);
-        const otherDeductions = toNum(item.otherDeductions);
-        const advanceDeduction = toNum(item.advanceDeduction);
-
-        const grossSalary = toNum(basicSalary + allowances + bonus + overtimePay + incentives);
-        const totalDeductions = toNum(absenceDeduction + taxDeduction + otherDeductions + advanceDeduction);
-        const netSalary = toNum(Math.max(0, grossSalary - totalDeductions));
+        // Use Unified Calculation Engine
+        const calc = calculateSalaryComponents({
+          basicSalary: item.basicSalary !== undefined ? item.basicSalary : staff.salary,
+          totalMonthDays,
+          presentDays: item.presentDays,
+          absentDays: item.absentDays,
+          halfDays: item.halfDays,
+          paidLeaveDays: item.paidLeaveDays,
+          unpaidLeaveDays: item.unpaidLeaveDays,
+          overtimeHours: item.overtimeHours,
+          allowances: item.allowances,
+          bonus: item.bonus,
+          incentives: item.incentives,
+          absenceDeduction: item.absenceDeduction,
+          overtimePay: item.overtimePay,
+          taxDeduction: item.taxDeduction,
+          otherDeductions: item.otherDeductions,
+          advanceDeduction: item.advanceDeduction,
+        });
 
         // Generate payslip number
         const cleanEmpId = (staff.employee_id || `EMP${String(staff.id).padStart(3, "0")}`).replace(/[^A-Za-z0-9]/g, "");
@@ -324,27 +398,27 @@ const Payroll = {
           staffId,
           targetMonth,
           targetYear,
-          totalMonthDays,
-          payableDays,
-          presentDays,
-          absentDays,
-          halfDays,
-          paidLeaveDays,
-          unpaidLeaveDays,
-          overtimeHours,
-          basicSalary,
-          perDaySalary,
-          allowances,
-          bonus,
-          overtimePay,
-          incentives,
-          grossSalary,
-          absenceDeduction,
-          taxDeduction,
-          otherDeductions,
-          advanceDeduction,
-          totalDeductions,
-          netSalary,
+          calc.totalMonthDays,
+          calc.payableDays,
+          calc.presentDays,
+          calc.absentDays,
+          calc.halfDays,
+          calc.paidLeaveDays,
+          calc.unpaidLeaveDays,
+          calc.overtimeHours,
+          calc.basicSalary,
+          calc.perDaySalary,
+          calc.allowances,
+          calc.bonus,
+          calc.overtimePay,
+          calc.incentives,
+          calc.grossSalary,
+          calc.absenceDeduction,
+          calc.taxDeduction,
+          calc.otherDeductions,
+          calc.advanceDeduction,
+          calc.totalDeductions,
+          calc.netSalary,
           payslipNumber,
           item.notes ? item.notes.trim() : null,
           recordedBy || null,
@@ -560,13 +634,20 @@ const Payroll = {
 
       // Recalculate net_salary and remaining_balance
       let newNetSalary = toNum(payroll.net_salary);
+      const currentPaid = toNum(payroll.total_paid);
+
       if (typeLower === "addition") {
         newNetSalary = toNum(newNetSalary + adjAmount);
       } else {
-        newNetSalary = toNum(Math.max(0, newNetSalary - adjAmount));
+        const potentialNet = toNum(newNetSalary - adjAmount);
+        if (potentialNet < currentPaid) {
+          throw new Error(
+            `Cannot apply deduction of ₹${adjAmount}: employee has already been paid ₹${currentPaid}. Deductions cannot reduce net salary below already disbursed funds (potential net salary: ₹${potentialNet}). Record any excess deduction as an advance recovery for the subsequent payroll cycle.`
+          );
+        }
+        newNetSalary = potentialNet;
       }
 
-      const currentPaid = toNum(payroll.total_paid);
       const newRemainingBalance = toNum(Math.max(0, newNetSalary - currentPaid));
       const newPaymentStatus = newRemainingBalance === 0 ? "paid" : currentPaid > 0 ? "partially_paid" : "unpaid";
 
@@ -904,5 +985,8 @@ const Payroll = {
     return delRes.rows[0];
   },
 };
+
+Payroll.calculateSalaryComponents = calculateSalaryComponents;
+Payroll.getDaysInMonth = getDaysInMonth;
 
 module.exports = Payroll;

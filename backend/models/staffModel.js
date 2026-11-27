@@ -428,6 +428,17 @@ const Staff = {
       throw new Error("Cannot delete primary System Administrator account.");
     }
 
+    // Financial history guard: if staff has payroll records, reject deletion to protect audit trail
+    const payrollCheck = await query(
+      "SELECT id, payslip_number FROM staff_payroll WHERE staff_id = $1 LIMIT 1;",
+      [id]
+    );
+    if (payrollCheck.rows.length > 0) {
+      throw new Error(
+        `Cannot delete staff member (${existing.full_name}): Employee has historical payroll records (${payrollCheck.rows[0].payslip_number}). Financial history cannot be deleted. Please set employee status to 'terminated' or 'inactive' to preserve statutory records.`
+      );
+    }
+
     const client = await pool.connect();
     try {
       await client.query("BEGIN");

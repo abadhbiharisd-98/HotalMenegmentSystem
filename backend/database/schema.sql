@@ -265,7 +265,7 @@ SELECT '301', 3, 3, 'available', 4500.00 WHERE NOT EXISTS (SELECT 1 FROM rooms W
 -- ====================================================================
 CREATE TABLE IF NOT EXISTS staff_payroll (
     id SERIAL PRIMARY KEY,
-    staff_id INT NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
+    staff_id INT NOT NULL REFERENCES staff(id) ON DELETE RESTRICT,
     payroll_month INT NOT NULL CHECK (payroll_month BETWEEN 1 AND 12),
     payroll_year INT NOT NULL CHECK (payroll_year >= 2020),
     total_month_days INT NOT NULL DEFAULT 30 CHECK (total_month_days > 0),
@@ -315,7 +315,7 @@ CREATE INDEX IF NOT EXISTS idx_staff_payroll_payslip ON staff_payroll(payslip_nu
 CREATE TABLE IF NOT EXISTS payroll_payments (
     id SERIAL PRIMARY KEY,
     payroll_id INT NOT NULL REFERENCES staff_payroll(id) ON DELETE CASCADE,
-    staff_id INT NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
+    staff_id INT NOT NULL REFERENCES staff(id) ON DELETE RESTRICT,
     amount NUMERIC(10, 2) NOT NULL CHECK (amount > 0),
     payment_method VARCHAR(40) NOT NULL CHECK (payment_method IN ('cash', 'upi', 'bank_transfer', 'cheque')),
     payment_status VARCHAR(30) NOT NULL DEFAULT 'completed' CHECK (payment_status IN ('completed', 'failed', 'refunded')),
