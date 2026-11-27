@@ -11,6 +11,8 @@ import CheckInOut from './pages/CheckInOut'
 import Payments from './pages/Payments'
 import Invoices from './pages/Invoices'
 import Expenses from './pages/Expenses'
+import Staff from './pages/Staff'
+import Attendance from './pages/Attendance'
 import PlaceholderModule from './pages/PlaceholderModule'
 
 export default function App() {
@@ -35,15 +37,8 @@ export default function App() {
               <Route path="/payments" element={<Payments />} />
               <Route path="/invoices" element={<Invoices />} />
               <Route path="/expenses" element={<Expenses />} />
-              <Route
-                path="/staff"
-                element={
-                  <PlaceholderModule
-                    title="Staff Management"
-                    description="Department staff directory, work shift schedules, positions, and staff access roles."
-                  />
-                }
-              />
+              <Route path="/staff" element={<Staff />} />
+              <Route path="/attendance" element={<Attendance />} />
               <Route
                 path="/reports"
                 element={

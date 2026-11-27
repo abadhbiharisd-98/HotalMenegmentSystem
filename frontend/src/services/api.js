@@ -158,9 +158,26 @@ export const expenseAPI = {
 }
 
 export const staffAPI = {
-  getStaff: () => apiClient.get('/staff'),
+  getStaff: (params) => apiClient.get('/staff', { params }),
+  getStats: () => apiClient.get('/staff/stats'),
+  getStaffById: (id) => apiClient.get(`/staff/${id}`),
   createStaff: (data) => apiClient.post('/staff', data),
   updateStaff: (id, data) => apiClient.put(`/staff/${id}`, data),
+  toggleStatus: (id) => apiClient.patch(`/staff/${id}/status`),
+  deleteStaff: (id) => apiClient.delete(`/staff/${id}`),
+}
+
+export const attendanceAPI = {
+  getStats: (params) => apiClient.get('/attendance/stats', { params }),
+  getDailySheet: (params) => apiClient.get('/attendance/daily', { params }),
+  getDirectory: (params) => apiClient.get('/attendance', { params }),
+  getById: (id) => apiClient.get(`/attendance/${id}`),
+  getStaffHistory: (staffId, params) => apiClient.get(`/attendance/staff/${staffId}`, { params }),
+  createAttendance: (data) => apiClient.post('/attendance', data),
+  batchMarkAttendance: (data) => apiClient.post('/attendance/batch', data),
+  updateAttendance: (id, data) => apiClient.put(`/attendance/${id}`, data),
+  deleteAttendance: (id) => apiClient.delete(`/attendance/${id}`),
+  getReports: (params) => apiClient.get('/attendance/reports', { params }),
 }
 
 export const healthAPI = {

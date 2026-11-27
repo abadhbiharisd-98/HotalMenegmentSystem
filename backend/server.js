@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const { testConnection } = require("./config/db");
 const { notFoundHandler, errorHandler } = require("./middleware/errorMiddleware");
@@ -16,6 +17,7 @@ const paymentRoutes = require("./routes/paymentRoutes");
 const invoiceRoutes = require("./routes/invoiceRoutes");
 const expenseRoutes = require("./routes/expenseRoutes");
 const staffRoutes = require("./routes/staffRoutes");
+const attendanceRoutes = require("./routes/attendanceRoutes");
 
 const app = express();
 
@@ -43,6 +45,7 @@ app.use("/api/payments", paymentRoutes);
 app.use("/api/invoices", invoiceRoutes);
 app.use("/api/expenses", expenseRoutes);
 app.use("/api/staff", staffRoutes);
+app.use("/api/attendance", attendanceRoutes);
 
 // Error Handling Middleware
 app.use(notFoundHandler);

@@ -9,6 +9,7 @@ import {
   FileText,
   Receipt,
   UserCheck,
+  CalendarDays,
   BarChart3,
   Settings,
   LogOut,
@@ -27,6 +28,7 @@ const navItems = [
   { name: 'Invoices', path: '/invoices', icon: FileText },
   { name: 'Hotel Expenses', path: '/expenses', icon: Receipt },
   { name: 'Staff Management', path: '/staff', icon: UserCheck },
+  { name: 'Staff Attendance', path: '/attendance', icon: CalendarDays },
   { name: 'Reports & Analytics', path: '/reports', icon: BarChart3 },
   { name: 'Settings', path: '/settings', icon: Settings },
 ]

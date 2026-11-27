@@ -40,17 +40,56 @@ CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 CREATE TABLE IF NOT EXISTS staff (
     id SERIAL PRIMARY KEY,
     user_id INT REFERENCES users(id) ON DELETE SET NULL,
+    employee_id VARCHAR(50) UNIQUE,
+    full_name VARCHAR(120),
+    email VARCHAR(150),
+    phone VARCHAR(25),
+    address TEXT,
+    gender VARCHAR(20) DEFAULT 'Male',
+    date_of_birth DATE,
     department VARCHAR(80) NOT NULL,
     position VARCHAR(80) NOT NULL,
+    designation VARCHAR(80),
+    employment_type VARCHAR(40) DEFAULT 'Full-time',
     salary NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
     hire_date DATE NOT NULL DEFAULT CURRENT_DATE,
     shift VARCHAR(30) DEFAULT 'morning' CHECK (shift IN ('morning', 'evening', 'night', 'rotational')),
-    status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active', 'on_leave', 'terminated')),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'on_leave', 'terminated')),
+    emergency_contact VARCHAR(100),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX IF NOT EXISTS idx_staff_user ON staff(user_id);
 CREATE INDEX IF NOT EXISTS idx_staff_dept ON staff(department);
+CREATE INDEX IF NOT EXISTS idx_staff_employee_id ON staff(employee_id);
+CREATE INDEX IF NOT EXISTS idx_staff_status ON staff(status);
+
+-- ====================================================================
+-- 2.1 STAFF ATTENDANCE MODULE
+-- ====================================================================
+CREATE TABLE IF NOT EXISTS staff_attendance (
+    id SERIAL PRIMARY KEY,
+    staff_id INT NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
+    attendance_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    status VARCHAR(20) NOT NULL CHECK (status IN ('present', 'absent', 'half_day', 'on_leave')),
+    check_in_time TIME,
+    check_out_time TIME,
+    late_minutes INT DEFAULT 0,
+    is_late BOOLEAN DEFAULT FALSE,
+    total_hours NUMERIC(4, 2) DEFAULT 0.00,
+    remarks TEXT,
+    recorded_by INT REFERENCES users(id) ON DELETE SET NULL,
+    updated_by INT REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT unique_staff_attendance_date UNIQUE(staff_id, attendance_date),
+    CONSTRAINT check_times CHECK (check_out_time IS NULL OR check_in_time IS NULL OR check_out_time > check_in_time)
+);
+
+CREATE INDEX IF NOT EXISTS idx_attendance_date ON staff_attendance(attendance_date);
+CREATE INDEX IF NOT EXISTS idx_attendance_staff ON staff_attendance(staff_id);
+CREATE INDEX IF NOT EXISTS idx_attendance_status ON staff_attendance(status);
 
 -- ====================================================================
 -- 3. ROOM TYPES MODULE
