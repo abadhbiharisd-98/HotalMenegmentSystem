@@ -83,12 +83,21 @@ const deleteCategory = async (req, res, next) => {
 
 const getItems = async (req, res, next) => {
   try {
-    const { search, categoryId, status, lowStockOnly, sortBy, page, limit } = req.query;
+    const search = req.query.search;
+    const categoryId = req.query.categoryId || req.query.category_id;
+    const status = req.query.status;
+    const lowStockOnly = req.query.lowStockOnly === "true" || req.query.low_stock === "true";
+    const outOfStockOnly = req.query.outOfStockOnly === "true" || req.query.out_of_stock === "true";
+    const sortBy = req.query.sortBy || req.query.sort_by;
+    const page = req.query.page;
+    const limit = req.query.limit;
+
     const result = await Inventory.getItems({
       search,
       categoryId,
       status,
       lowStockOnly,
+      outOfStockOnly,
       sortBy,
       page,
       limit,
@@ -111,18 +120,16 @@ const getItemById = async (req, res, next) => {
 
 const createItem = async (req, res, next) => {
   try {
-    const {
-      categoryId,
-      name,
-      sku,
-      description,
-      purchasePrice,
-      sellingPrice,
-      currentStock,
-      minStockLevel,
-      unit,
-      status,
-    } = req.body;
+    const categoryId = req.body.categoryId || req.body.category_id;
+    const name = req.body.name;
+    const sku = req.body.sku;
+    const description = req.body.description;
+    const purchasePrice = req.body.purchasePrice !== undefined ? req.body.purchasePrice : req.body.purchase_price;
+    const sellingPrice = req.body.sellingPrice !== undefined ? req.body.sellingPrice : req.body.selling_price;
+    const currentStock = req.body.currentStock !== undefined ? req.body.currentStock : req.body.current_stock;
+    const minStockLevel = req.body.minStockLevel !== undefined ? req.body.minStockLevel : req.body.min_stock_level;
+    const unit = req.body.unit;
+    const status = req.body.status;
 
     if (!name || !name.trim()) return sendError(res, "Item name is required.", 400);
     if (!sku || !sku.trim()) return sendError(res, "Item SKU is required.", 400);
@@ -203,9 +210,14 @@ const getServiceById = async (req, res, next) => {
 
 const createService = async (req, res, next) => {
   try {
-    const { name, description, servicePrice, taxRate, status } = req.body;
+    const name = req.body.name;
+    const description = req.body.description;
+    const servicePrice = req.body.servicePrice !== undefined ? req.body.servicePrice : req.body.service_price;
+    const taxRate = req.body.taxRate !== undefined ? req.body.taxRate : req.body.tax_rate;
+    const status = req.body.status;
+
     if (!name || !name.trim()) return sendError(res, "Service name is required.", 400);
-    if (servicePrice === undefined || servicePrice === null) {
+    if (servicePrice === undefined || servicePrice === null || servicePrice === "") {
       return sendError(res, "Service price is required.", 400);
     }
 
@@ -249,7 +261,12 @@ const deleteService = async (req, res, next) => {
 
 const stockIn = async (req, res, next) => {
   try {
-    const { itemId, quantity, unitPrice, referenceNo, reason } = req.body;
+    const itemId = req.body.itemId || req.body.item_id;
+    const quantity = req.body.quantity;
+    const unitPrice = req.body.unitPrice !== undefined ? req.body.unitPrice : req.body.unit_price;
+    const referenceNo = req.body.referenceNo || req.body.reference_no;
+    const reason = req.body.reason;
+
     if (!itemId) return sendError(res, "Item ID is required for stock purchase.", 400);
     if (!quantity || parseInt(quantity, 10) <= 0) {
       return sendError(res, "Positive quantity is required.", 400);
@@ -275,7 +292,11 @@ const stockIn = async (req, res, next) => {
 
 const stockOut = async (req, res, next) => {
   try {
-    const { itemId, quantity, referenceNo, reason } = req.body;
+    const itemId = req.body.itemId || req.body.item_id;
+    const quantity = req.body.quantity;
+    const referenceNo = req.body.referenceNo || req.body.reference_no;
+    const reason = req.body.reason;
+
     if (!itemId) return sendError(res, "Item ID is required for stock issue.", 400);
     if (!quantity || parseInt(quantity, 10) <= 0) {
       return sendError(res, "Positive quantity is required.", 400);
@@ -300,7 +321,12 @@ const stockOut = async (req, res, next) => {
 
 const stockAdjust = async (req, res, next) => {
   try {
-    const { itemId, adjustmentType, quantity, reason, referenceNo } = req.body;
+    const itemId = req.body.itemId || req.body.item_id;
+    const adjustmentType = req.body.adjustmentType || req.body.adjustment_type;
+    const quantity = req.body.quantity;
+    const reason = req.body.reason;
+    const referenceNo = req.body.referenceNo || req.body.reference_no;
+
     if (!itemId) return sendError(res, "Item ID is required for adjustment.", 400);
     if (!adjustmentType) return sendError(res, "Adjustment type ('add' or 'subtract') is required.", 400);
     if (!quantity || parseInt(quantity, 10) <= 0) {
@@ -321,7 +347,7 @@ const stockAdjust = async (req, res, next) => {
     return sendSuccess(res, result, `Stock adjusted successfully (${adjustmentType} ${quantity}).`, 201);
   } catch (err) {
     if (err.message.includes("not found")) return sendError(res, err.message, 404);
-    if (err.message.includes("Negative stock") || err.message.includes("must be")) {
+    if (err.message.includes("Negative stock") || err.message.includes("must be") || err.message.includes("Mandatory reason")) {
       return sendError(res, err.message, 400);
     }
     next(err);
@@ -330,7 +356,13 @@ const stockAdjust = async (req, res, next) => {
 
 const getMovements = async (req, res, next) => {
   try {
-    const { itemId, movementType, startDate, endDate, page, limit } = req.query;
+    const itemId = req.query.itemId || req.query.item_id;
+    const movementType = req.query.movementType || req.query.movement_type;
+    const startDate = req.query.startDate || req.query.start_date;
+    const endDate = req.query.endDate || req.query.end_date;
+    const page = req.query.page;
+    const limit = req.query.limit;
+
     const result = await Inventory.getMovements({ itemId, movementType, startDate, endDate, page, limit });
     return sendSuccess(res, result, "Inventory movements retrieved successfully.");
   } catch (err) {
@@ -362,8 +394,13 @@ const getBillableCatalog = async (req, res, next) => {
 
 const addItemToInvoice = async (req, res, next) => {
   try {
-    const { invoiceId, itemType, itemId, serviceId, quantity, customPrice, customTaxRate } = req.body;
-    const invId = req.params.id || invoiceId;
+    const invId = req.params.id || req.body.invoiceId || req.body.invoice_id;
+    const itemType = req.body.itemType || req.body.item_type;
+    const itemId = req.body.itemId || req.body.item_id;
+    const serviceId = req.body.serviceId || req.body.service_id;
+    const quantity = req.body.quantity;
+    const customPrice = req.body.customPrice !== undefined ? req.body.customPrice : (req.body.unit_price !== undefined ? req.body.unit_price : req.body.unitPrice);
+    const customTaxRate = req.body.customTaxRate !== undefined ? req.body.customTaxRate : (req.body.tax_rate !== undefined ? req.body.tax_rate : req.body.taxRate);
 
     if (!invId) return sendError(res, "Invoice ID is required.", 400);
     if (!itemType) return sendError(res, "Item type ('item' or 'service') is required.", 400);

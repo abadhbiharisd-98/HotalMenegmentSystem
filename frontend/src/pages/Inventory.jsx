@@ -53,6 +53,23 @@ const GST_RATES = [
   { value: 28, label: '28% (Premium Amenities)' },
 ]
 
+// Safe response helpers handling both direct data and axios-intercepted data
+const isResSuccess = (res) => {
+  if (!res) return false
+  if (res.success === true) return true
+  if (res.data?.success === true) return true
+  if (res.status === 200 || res.status === 201) return true
+  return false
+}
+
+const extractData = (res) => {
+  if (!res) return null
+  if (res.success && res.data !== undefined) return res.data
+  if (res.data?.success && res.data?.data !== undefined) return res.data.data
+  if (res.data !== undefined) return res.data
+  return res
+}
+
 export default function Inventory() {
   const [activeTab, setActiveTab] = useState('overview') // 'overview' | 'items' | 'services' | 'categories' | 'movements'
   const [toast, setToast] = useState(null)
@@ -167,11 +184,13 @@ export default function Inventory() {
         inventoryAPI.getStats(),
         inventoryAPI.getLowStockAlerts(),
       ])
-      if (statsRes.data?.success) {
-        setStats(statsRes.data.data)
+      const statsPayload = extractData(statsRes)
+      if (statsPayload) {
+        setStats((prev) => ({ ...prev, ...statsPayload }))
       }
-      if (alertsRes.data?.success) {
-        setLowStockAlerts(alertsRes.data.data)
+      const alertsPayload = extractData(alertsRes)
+      if (Array.isArray(alertsPayload)) {
+        setLowStockAlerts(alertsPayload)
       }
     } catch (err) {
       console.error('Failed to load stats/alerts:', err)
@@ -181,8 +200,9 @@ export default function Inventory() {
   const loadCategories = useCallback(async () => {
     try {
       const res = await inventoryAPI.getCategories()
-      if (res.data?.success) {
-        setCategories(res.data.data)
+      const cats = extractData(res)
+      if (Array.isArray(cats)) {
+        setCategories(cats)
       }
     } catch (err) {
       console.error('Failed to load categories:', err)
@@ -203,9 +223,13 @@ export default function Inventory() {
       if (itemStockFilter === 'active' || itemStockFilter === 'inactive') params.status = itemStockFilter
 
       const res = await inventoryAPI.getItems(params)
-      if (res.data?.success) {
-        setItems(res.data.data.items)
-        setItemsTotal(res.data.data.pagination.total)
+      const itemsPayload = extractData(res)
+      if (itemsPayload?.items) {
+        setItems(itemsPayload.items)
+        setItemsTotal(itemsPayload.pagination?.total || itemsPayload.items.length)
+      } else if (Array.isArray(itemsPayload)) {
+        setItems(itemsPayload)
+        setItemsTotal(itemsPayload.length)
       }
     } catch (err) {
       console.error('Failed to load items:', err)
@@ -222,8 +246,9 @@ export default function Inventory() {
         status: serviceStatusFilter !== 'all' ? serviceStatusFilter : undefined,
       }
       const res = await inventoryAPI.getServices(params)
-      if (res.data?.success) {
-        setServices(res.data.data)
+      const svcs = extractData(res)
+      if (Array.isArray(svcs)) {
+        setServices(svcs)
       }
     } catch (err) {
       console.error('Failed to load services:', err)
@@ -242,9 +267,13 @@ export default function Inventory() {
         movement_type: movementTypeFilter !== 'all' ? movementTypeFilter : undefined,
       }
       const res = await inventoryAPI.getMovements(params)
-      if (res.data?.success) {
-        setMovements(res.data.data.movements)
-        setMovementsTotal(res.data.data.pagination.total)
+      const movsPayload = extractData(res)
+      if (movsPayload?.movements) {
+        setMovements(movsPayload.movements)
+        setMovementsTotal(movsPayload.pagination?.total || movsPayload.movements.length)
+      } else if (Array.isArray(movsPayload)) {
+        setMovements(movsPayload)
+        setMovementsTotal(movsPayload.length)
       }
     } catch (err) {
       console.error('Failed to load movements:', err)
@@ -259,17 +288,16 @@ export default function Inventory() {
         inventoryAPI.getBillableCatalog(),
         invoiceAPI.getAllInvoices({ limit: 100 }),
       ])
-      if (catalogRes.data?.success) {
-        setBillableCatalog(catalogRes.data.data)
+      const catData = extractData(catalogRes)
+      if (catData?.items) {
+        setBillableCatalog(catData)
       }
-      if (invoicesRes.data?.success) {
-        // Filter invoices that are not fully paid
-        const all = invoicesRes.data.data.invoices || invoicesRes.data.data || []
-        const eligible = all.filter(
-          (inv) => inv.payment_status === 'unpaid' || inv.payment_status === 'partial'
-        )
-        setOpenInvoices(eligible)
-      }
+      const invData = extractData(invoicesRes)
+      const all = Array.isArray(invData) ? invData : (invData?.invoices || [])
+      const eligible = all.filter(
+        (inv) => inv.payment_status === 'unpaid' || inv.payment_status === 'partial'
+      )
+      setOpenInvoices(eligible)
     } catch (err) {
       console.error('Failed to load catalog/invoices:', err)
     }
@@ -369,12 +397,12 @@ export default function Inventory() {
 
       if (editingItem) {
         const res = await inventoryAPI.updateItem(editingItem.id, payload)
-        if (res.data?.success) {
+        if (isResSuccess(res)) {
           showToast(`Item "${payload.name}" updated successfully`)
         }
       } else {
         const res = await inventoryAPI.createItem(payload)
-        if (res.data?.success) {
+        if (isResSuccess(res)) {
           showToast(`Item "${payload.name}" added to inventory`)
         }
       }
@@ -382,7 +410,7 @@ export default function Inventory() {
       loadItems()
       loadStatsAndAlerts()
     } catch (err) {
-      showToast(err.response?.data?.message || 'Error saving item', 'error')
+      showToast(err?.response?.data?.message || err?.message || 'Error saving item', 'error')
     }
   }
 
@@ -390,13 +418,13 @@ export default function Inventory() {
     if (!window.confirm(`Are you sure you want to deactivate item "${name}"?`)) return
     try {
       const res = await inventoryAPI.deleteItem(id)
-      if (res.data?.success) {
+      if (isResSuccess(res)) {
         showToast(`Item "${name}" deactivated`)
         loadItems()
         loadStatsAndAlerts()
       }
     } catch (err) {
-      showToast(err.response?.data?.message || 'Error deactivating item', 'error')
+      showToast(err?.response?.data?.message || err?.message || 'Error deactivating item', 'error')
     }
   }
 
@@ -436,18 +464,20 @@ export default function Inventory() {
         name: serviceFormData.name.trim(),
         description: serviceFormData.description.trim(),
         service_price: Number(serviceFormData.service_price),
+        servicePrice: Number(serviceFormData.service_price),
         tax_rate: Number(serviceFormData.tax_rate) || 0,
+        taxRate: Number(serviceFormData.tax_rate) || 0,
         status: serviceFormData.status,
       }
 
       if (editingService) {
         const res = await inventoryAPI.updateService(editingService.id, payload)
-        if (res.data?.success) {
+        if (isResSuccess(res)) {
           showToast(`Service "${payload.name}" updated successfully`)
         }
       } else {
         const res = await inventoryAPI.createService(payload)
-        if (res.data?.success) {
+        if (isResSuccess(res)) {
           showToast(`Service "${payload.name}" added to services catalog`)
         }
       }
@@ -455,7 +485,7 @@ export default function Inventory() {
       loadServices()
       loadStatsAndAlerts()
     } catch (err) {
-      showToast(err.response?.data?.message || 'Error saving service', 'error')
+      showToast(err?.response?.data?.message || err?.message || 'Error saving service', 'error')
     }
   }
 
@@ -463,13 +493,13 @@ export default function Inventory() {
     if (!window.confirm(`Are you sure you want to deactivate service "${name}"?`)) return
     try {
       const res = await inventoryAPI.deleteService(id)
-      if (res.data?.success) {
+      if (isResSuccess(res)) {
         showToast(`Service "${name}" deactivated`)
         loadServices()
         loadStatsAndAlerts()
       }
     } catch (err) {
-      showToast(err.response?.data?.message || 'Error deactivating service', 'error')
+      showToast(err?.response?.data?.message || err?.message || 'Error deactivating service', 'error')
     }
   }
 
@@ -507,19 +537,19 @@ export default function Inventory() {
       }
       if (editingCategory) {
         const res = await inventoryAPI.updateCategory(editingCategory.id, payload)
-        if (res.data?.success) {
+        if (isResSuccess(res)) {
           showToast(`Category "${payload.name}" updated successfully`)
         }
       } else {
         const res = await inventoryAPI.createCategory(payload)
-        if (res.data?.success) {
+        if (isResSuccess(res)) {
           showToast(`Category "${payload.name}" created`)
         }
       }
       setIsCategoryModalOpen(false)
       loadCategories()
     } catch (err) {
-      showToast(err.response?.data?.message || 'Error saving category', 'error')
+      showToast(err?.response?.data?.message || err?.message || 'Error saving category', 'error')
     }
   }
 
@@ -527,12 +557,12 @@ export default function Inventory() {
     if (!window.confirm(`Are you sure you want to deactivate or remove category "${name}"?`)) return
     try {
       const res = await inventoryAPI.deleteCategory(id)
-      if (res.data?.success) {
+      if (isResSuccess(res)) {
         showToast(`Category "${name}" updated/deactivated`)
         loadCategories()
       }
     } catch (err) {
-      showToast(err.response?.data?.message || 'Cannot delete category with items', 'error')
+      showToast(err?.response?.data?.message || err?.message || 'Cannot delete category with items', 'error')
     }
   }
 
@@ -566,22 +596,27 @@ export default function Inventory() {
       if (stockOpType === 'in') {
         const res = await inventoryAPI.stockIn({
           item_id: stockFormData.item_id,
+          itemId: stockFormData.item_id,
           quantity: qty,
           unit_price: stockFormData.unit_price ? Number(stockFormData.unit_price) : undefined,
+          unitPrice: stockFormData.unit_price ? Number(stockFormData.unit_price) : undefined,
           reference_no: stockFormData.reference_no.trim() || undefined,
+          referenceNo: stockFormData.reference_no.trim() || undefined,
           reason: stockFormData.reason.trim() || 'Stock In Purchase Receipt',
         })
-        if (res.data?.success) {
+        if (isResSuccess(res)) {
           showToast(`Stock In of ${qty} units recorded successfully`)
         }
       } else if (stockOpType === 'out') {
         const res = await inventoryAPI.stockOut({
           item_id: stockFormData.item_id,
+          itemId: stockFormData.item_id,
           quantity: qty,
           reference_no: stockFormData.reference_no.trim() || undefined,
+          referenceNo: stockFormData.reference_no.trim() || undefined,
           reason: stockFormData.reason.trim() || 'Internal Consumption / Disposal',
         })
-        if (res.data?.success) {
+        if (isResSuccess(res)) {
           showToast(`Stock Out of ${qty} units recorded successfully`)
         }
       } else if (stockOpType === 'adjust') {
@@ -591,12 +626,15 @@ export default function Inventory() {
         }
         const res = await inventoryAPI.stockAdjust({
           item_id: stockFormData.item_id,
+          itemId: stockFormData.item_id,
           adjustment_type: stockFormData.adjustment_type,
+          adjustmentType: stockFormData.adjustment_type,
           quantity: qty,
           reference_no: stockFormData.reference_no.trim() || undefined,
+          referenceNo: stockFormData.reference_no.trim() || undefined,
           reason: stockFormData.reason.trim(),
         })
-        if (res.data?.success) {
+        if (isResSuccess(res)) {
           showToast(`Stock adjusted (${stockFormData.adjustment_type} ${qty} units)`)
         }
       }
@@ -606,7 +644,7 @@ export default function Inventory() {
       loadItems()
       loadMovements()
     } catch (err) {
-      showToast(err.response?.data?.message || 'Stock operation failed', 'error')
+      showToast(err?.response?.data?.message || err?.message || 'Stock operation failed', 'error')
     }
   }
 
@@ -696,8 +734,17 @@ export default function Inventory() {
       }
 
       const res = await inventoryAPI.addItemToInvoice(billingFormData.invoice_id, payload)
-      if (res.data?.success) {
+      if (isResSuccess(res)) {
         showToast('Item successfully charged to guest invoice & stock updated!')
+        setIsBillingModalOpen(false)
+        loadStatsAndAlerts()
+        loadItems()
+        loadMovements()
+      }
+    } catch (err) {
+      showToast(err?.response?.data?.message || err?.message || 'Failed to bill item', 'error')
+    }
+  }
         setIsBillingModalOpen(false)
         loadStatsAndAlerts()
         loadItems()

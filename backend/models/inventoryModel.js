@@ -318,10 +318,11 @@ const Inventory = {
     }
 
     let catId = existing.category_id;
-    if (data.categoryId) {
-      catId = parseInt(data.categoryId, 10);
+    const incomingCatId = data.categoryId || data.category_id;
+    if (incomingCatId) {
+      catId = parseInt(incomingCatId, 10);
       const catCheck = await query("SELECT id FROM item_categories WHERE id = $1;", [catId]);
-      if (catCheck.rows.length === 0) throw new Error(`Category #${data.categoryId} not found.`);
+      if (catCheck.rows.length === 0) throw new Error(`Category #${incomingCatId} not found.`);
     }
 
     let cleanSku = existing.sku;
@@ -333,9 +334,9 @@ const Inventory = {
 
     const cleanName = data.name !== undefined ? data.name.trim() : existing.name;
     const desc = data.description !== undefined ? (data.description ? data.description.trim() : null) : existing.description;
-    const pPrice = data.purchasePrice !== undefined ? toNum(data.purchasePrice) : toNum(existing.purchase_price);
-    const sPrice = data.sellingPrice !== undefined ? toNum(data.sellingPrice) : toNum(existing.selling_price);
-    const minStock = data.minStockLevel !== undefined ? Math.max(0, parseInt(data.minStockLevel, 10)) : existing.min_stock_level;
+    const pPrice = data.purchasePrice !== undefined ? toNum(data.purchasePrice) : (data.purchase_price !== undefined ? toNum(data.purchase_price) : toNum(existing.purchase_price));
+    const sPrice = data.sellingPrice !== undefined ? toNum(data.sellingPrice) : (data.selling_price !== undefined ? toNum(data.selling_price) : toNum(existing.selling_price));
+    const minStock = data.minStockLevel !== undefined ? Math.max(0, parseInt(data.minStockLevel, 10)) : (data.min_stock_level !== undefined ? Math.max(0, parseInt(data.min_stock_level, 10)) : existing.min_stock_level);
     const unit = data.unit !== undefined ? data.unit : existing.unit;
     const status = data.status !== undefined ? data.status : existing.status;
 
