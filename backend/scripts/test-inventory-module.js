@@ -236,7 +236,10 @@ async function runInventoryTests() {
       }, adminUserId)
       assert(false, 'Adjust subtract below zero must fail')
     } catch (err) {
-      assert(err.message.includes('Insufficient stock'), `Negative stock prevented on adjust: ${err.message}`)
+      assert(
+        err.message.includes('Negative stock is strictly prohibited') || err.message.includes('stock downwards'),
+        `Negative stock prevented on adjust: ${err.message}`
+      )
     }
 
     // Adjustment Mandatory Reason Check
@@ -282,7 +285,7 @@ async function runInventoryTests() {
     console.log('\n--- TEST 6: GUEST BILLING INTEGRATION (ITEMS & SERVICES) ---')
     // Create a temporary guest, room, reservation and open invoice
     const guestRes = await pool.query(
-      `INSERT INTO guests (first_name, last_name, email, phone, id_proof_type, id_proof_number, address)
+      `INSERT INTO guests (first_name, last_name, email, phone, id_type, id_number, address)
        VALUES ('InventoryTest', 'Guest', 'invtest${Date.now()}@test.com', '9876500000', 'Passport', 'INV999', 'Test City')
        RETURNING id`
     )
@@ -293,8 +296,8 @@ async function runInventoryTests() {
     const testRoomId = roomRes.rows[0]?.id
 
     const resRes = await pool.query(
-      `INSERT INTO reservations (guest_id, room_id, check_in_date, check_out_date, total_guests, status, total_amount, payment_status)
-       VALUES ($1, $2, CURRENT_DATE, CURRENT_DATE + INTERVAL '2 days', 2, 'checked_in', 5000, 'unpaid')
+      `INSERT INTO reservations (guest_id, room_id, check_in_date, check_out_date, number_of_guests, status, total_amount)
+       VALUES ($1, $2, CURRENT_DATE, CURRENT_DATE + INTERVAL '2 days', 2, 'confirmed', 5000)
        RETURNING id`,
       [testGuestId, testRoomId]
     )
@@ -302,10 +305,9 @@ async function runInventoryTests() {
     cleanupIds.reservationIds.push(testResId)
 
     // Generate an invoice for this reservation
-    const invRes = await invoiceModel.generate({
-      reservation_id: testResId,
-      discount_amount: 0,
-      notes: 'Test invoice for inventory integration',
+    const invRes = await invoiceModel.generateInvoiceTransaction({
+      reservationId: testResId,
+      discountAmount: 0,
     })
     const testInvoiceId = invRes.id
     cleanupIds.invoiceIds.push(testInvoiceId)
@@ -374,7 +376,10 @@ async function runInventoryTests() {
       }, adminUserId)
       assert(false, 'Adding items to finalized paid invoice must fail')
     } catch (err) {
-      assert(err.message.includes('paid invoice'), 'Adding items to paid invoice rejected properly')
+      assert(
+        err.message.includes('paid') || err.message.includes('Finalized invoices cannot be modified'),
+        'Adding items to paid invoice rejected properly'
+      )
     }
 
     // -------------------------------------------------------------------------

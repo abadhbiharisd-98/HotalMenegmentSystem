@@ -211,7 +211,7 @@ const Inventory = {
     const item = res.rows[0];
     // Fetch recent 10 inventory movements
     const movementsRes = await query(
-      `SELECT m.*, u.username AS authorized_user
+      `SELECT m.*, u.full_name AS authorized_user
        FROM inventory_movements m
        LEFT JOIN users u ON m.authorized_by = u.id
        WHERE m.item_id = $1
@@ -771,7 +771,7 @@ const Inventory = {
         i.sku AS item_sku,
         i.unit AS item_unit,
         c.name AS category_name,
-        u.username AS authorized_user
+        u.full_name AS authorized_user
       ${baseSql}
       ORDER BY m.created_at DESC
       LIMIT ${l} OFFSET ${offset};
@@ -1009,6 +1009,7 @@ const Inventory = {
       await client.query("COMMIT");
       return {
         lineItem: createdLineItem,
+        invoiceItem: createdLineItem,
         invoice: updatedInvRes.rows[0],
       };
     } catch (err) {
@@ -1073,9 +1074,13 @@ const Inventory = {
 
     return {
       totalActiveItems,
+      activeItemsCount: totalActiveItems,
       totalActiveServices,
+      activeServicesCount: totalActiveServices,
       totalStockValue,
+      totalStockValuation: totalStockValue,
       lowStockItems,
+      lowStockCount: lowStockItems,
       todayItemSales,
       todayServiceSales,
     };
