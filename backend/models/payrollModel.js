@@ -1,4 +1,4 @@
- const { query, pool } = require("../config/db");
+const { query, pool } = require("../config/db");
 
 /**
  * Helper to calculate number of days in a given month and year
