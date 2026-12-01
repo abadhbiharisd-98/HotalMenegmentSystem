@@ -424,6 +424,12 @@ const addItemToInvoice = async (req, res, next) => {
     next(err);
   }
 };
+    if (err.message.includes("Insufficient stock") || err.message.includes("already marked as 'paid'") || err.message.includes("required")) {
+      return sendError(res, err.message, 400);
+    }
+    next(err);
+  }
+};
 
 const getInvoiceItems = async (req, res, next) => {
   try {
