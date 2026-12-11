@@ -19,10 +19,13 @@ import {
   CalendarCheck,
   ShieldCheck,
   TrendingUp,
+  FileSpreadsheet,
+  Download,
 } from 'lucide-react'
 import { paymentAPI } from '../services/api'
 import SummaryCard from '../components/dashboard/SummaryCard'
 import HotelLogo from '../components/common/HotelLogo'
+import { exportToPDF, exportTableToExcel } from '../utils/exportUtils'
 
 export default function Payments() {
   // Data states
@@ -378,6 +381,52 @@ export default function Payments() {
         </div>
 
         <div style={styles.headerRight}>
+          <button
+            style={styles.refreshBtn}
+            onClick={() =>
+              exportTableToExcel({
+                sheetName: 'Payments',
+                columns: [
+                  { header: 'ID', key: 'id' },
+                  { header: 'Guest', accessor: (p) => p.guest_name || `Res #${p.reservation_id}` },
+                  { header: 'Room', accessor: (p) => p.room_number || '-' },
+                  { header: 'Method', accessor: (p) => String(p.payment_method || '').toUpperCase() },
+                  { header: 'Status', accessor: (p) => String(p.payment_status || '').toUpperCase() },
+                  { header: 'Amount', accessor: (p) => Number(p.amount || 0) },
+                  { header: 'Transaction ID', accessor: (p) => p.transaction_id || '-' },
+                  { header: 'Date', accessor: (p) => (p.payment_date ? String(p.payment_date).split('T')[0] : '-') },
+                ],
+                rows: filteredPayments,
+                filename: 'GitaDevi-Payments.xlsx',
+              })
+            }
+          >
+            <FileSpreadsheet size={16} color="#4ade80" />
+            <span style={{ color: '#4ade80' }}>Excel</span>
+          </button>
+          <button
+            style={styles.refreshBtn}
+            onClick={() =>
+              exportToPDF({
+                title: 'PAYMENTS & REVENUE LEDGER',
+                columns: [
+                  { header: 'ID', key: 'id' },
+                  { header: 'Guest', accessor: (p) => p.guest_name || `Res #${p.reservation_id}` },
+                  { header: 'Room', accessor: (p) => p.room_number || '-' },
+                  { header: 'Method', accessor: (p) => String(p.payment_method || '').toUpperCase() },
+                  { header: 'Status', accessor: (p) => String(p.payment_status || '').toUpperCase() },
+                  { header: 'Amount', accessor: (p) => `₹${Number(p.amount || 0).toFixed(2)}` },
+                  { header: 'Txn Ref', accessor: (p) => p.transaction_id || '-' },
+                  { header: 'Date', accessor: (p) => (p.payment_date ? String(p.payment_date).split('T')[0] : '-') },
+                ],
+                rows: filteredPayments,
+                filename: 'GitaDevi-Payments.pdf',
+              })
+            }
+          >
+            <Download size={16} color="#fde047" />
+            <span>PDF</span>
+          </button>
           <button style={styles.recordBtn} onClick={openRecordModal}>
             <Plus size={18} color="#070a12" />
             <span>Record Payment</span>

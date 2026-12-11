@@ -26,10 +26,12 @@ import {
   ArrowUpDown,
   FileSpreadsheet,
   TrendingUp,
+  Download,
 } from 'lucide-react'
 import { expenseAPI } from '../services/api'
 import SummaryCard from '../components/dashboard/SummaryCard'
 import HotelLogo from '../components/common/HotelLogo'
+import { exportToPDF, exportTableToExcel } from '../utils/exportUtils'
 
 // Mapping categories to user-friendly titles, icons, and colors
 const CATEGORY_MAP = {
@@ -447,6 +449,52 @@ export default function Expenses() {
           >
             <RefreshCw size={18} color="#d4af37" className={refreshing ? 'animate-spin' : ''} />
             <span>{refreshing ? 'Syncing...' : 'Live Sync'}</span>
+          </button>
+
+          <button
+            style={styles.printReportBtn}
+            onClick={() =>
+              exportTableToExcel({
+                sheetName: 'Expenses',
+                columns: [
+                  { header: 'Date', accessor: (ex) => String(ex.expense_date).split('T')[0] },
+                  { header: 'Title', key: 'title' },
+                  { header: 'Category', accessor: (ex) => String(ex.category).toUpperCase() },
+                  { header: 'Payment Method', accessor: (ex) => String(ex.payment_method || '').toUpperCase() },
+                  { header: 'Amount', accessor: (ex) => Number(ex.amount || 0) },
+                  { header: 'Description', accessor: (ex) => ex.description || '-' },
+                ],
+                rows: expenses,
+                filename: 'GitaDevi-Expenses.xlsx',
+              })
+            }
+            title="Download Excel (.xlsx)"
+          >
+            <FileSpreadsheet size={18} color="#4ade80" />
+            <span style={{ color: '#4ade80' }}>Excel</span>
+          </button>
+
+          <button
+            style={styles.printReportBtn}
+            onClick={() =>
+              exportToPDF({
+                title: 'HOTEL EXPENSES & UTILITIES REPORT',
+                columns: [
+                  { header: 'Date', accessor: (ex) => String(ex.expense_date).split('T')[0] },
+                  { header: 'Title', key: 'title' },
+                  { header: 'Category', accessor: (ex) => String(ex.category).toUpperCase() },
+                  { header: 'Method', accessor: (ex) => String(ex.payment_method || '').toUpperCase() },
+                  { header: 'Amount', accessor: (ex) => `₹${Number(ex.amount || 0).toFixed(2)}` },
+                  { header: 'Notes', accessor: (ex) => ex.description || '-' },
+                ],
+                rows: expenses,
+                filename: 'GitaDevi-Expenses.pdf',
+              })
+            }
+            title="Download Expenses PDF"
+          >
+            <Download size={18} color="#fde047" />
+            <span>PDF</span>
           </button>
 
           <button

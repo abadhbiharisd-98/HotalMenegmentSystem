@@ -210,7 +210,7 @@ const getServiceById = async (req, res, next) => {
 
 const createService = async (req, res, next) => {
   try {
-    const name = req.body.name;
+    const name = req.body.name || req.body.service_name || req.body.serviceName;
     const description = req.body.description;
     const servicePrice = req.body.servicePrice !== undefined ? req.body.servicePrice : req.body.service_price;
     const taxRate = req.body.taxRate !== undefined ? req.body.taxRate : req.body.tax_rate;
@@ -418,12 +418,6 @@ const addItemToInvoice = async (req, res, next) => {
     return sendSuccess(res, result, `Added ${result.lineItem.name} to invoice successfully.`, 201);
   } catch (err) {
     if (err.message.includes("not found")) return sendError(res, err.message, 404);
-    if (err.message.includes("Insufficient stock") || err.message.includes("already marked as 'paid'") || err.message.includes("required")) {
-      return sendError(res, err.message, 400);
-    }
-    next(err);
-  }
-};
     if (err.message.includes("Insufficient stock") || err.message.includes("already marked as 'paid'") || err.message.includes("required")) {
       return sendError(res, err.message, 400);
     }

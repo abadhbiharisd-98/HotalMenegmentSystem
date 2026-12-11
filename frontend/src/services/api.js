@@ -222,6 +222,43 @@ export const inventoryAPI = {
   getInvoiceItems: (invoiceId) => apiClient.get(`/inventory/invoices/${invoiceId}/items`),
 }
 
+export const reportsAPI = {
+  getOverview: (params) => apiClient.get('/reports/overview', { params }),
+  getBookings: (params) => apiClient.get('/reports/bookings', { params }),
+}
+
+export const settingsAPI = {
+  getSettings: () => apiClient.get('/settings'),
+  updateSettings: (data) => apiClient.put('/settings', data),
+}
+
+export const digitalRegisterAPI = {
+  getStats: () => apiClient.get('/digital-register/stats'),
+  getEntries: (params) => apiClient.get('/digital-register', { params }),
+  getById: (id) => apiClient.get(`/digital-register/${id}`),
+  createEntry: (data) => apiClient.post('/digital-register', data),
+  updateEntry: (id, data) => apiClient.put(`/digital-register/${id}`, data),
+  deleteEntry: (id) => apiClient.delete(`/digital-register/${id}`),
+}
+
+export const housekeepingAPI = {
+  getStats: () => apiClient.get('/housekeeping/stats'),
+  getTasks: (params) => apiClient.get('/housekeeping', { params }),
+  getById: (id) => apiClient.get(`/housekeeping/${id}`),
+  createTask: (data) => apiClient.post('/housekeeping', data),
+  updateTask: (id, data) => apiClient.put(`/housekeeping/${id}`, data),
+  deleteTask: (id) => apiClient.delete(`/housekeeping/${id}`),
+}
+
+export const maintenanceAPI = {
+  getStats: () => apiClient.get('/maintenance/stats'),
+  getRequests: (params) => apiClient.get('/maintenance', { params }),
+  getById: (id) => apiClient.get(`/maintenance/${id}`),
+  createRequest: (data) => apiClient.post('/maintenance', data),
+  updateRequest: (id, data) => apiClient.put(`/maintenance/${id}`, data),
+  deleteRequest: (id) => apiClient.delete(`/maintenance/${id}`),
+}
+
 export const healthAPI = {
   checkHealth: () => apiClient.get('/health'),
 }

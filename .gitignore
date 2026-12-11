@@ -17,6 +17,9 @@ pnpm-debug.log*
 lerna-debug.log*
 *.log
 
+# Database Backups
+backend/backups/
+
 # Production build outputs
 dist/
 dist-ssr/

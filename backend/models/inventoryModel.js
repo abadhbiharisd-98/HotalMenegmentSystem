@@ -374,16 +374,21 @@ const Inventory = {
       throw new Error(`Item #${id} not found.`);
     }
 
-    // Check if movements exist
+    // Preserve audit and billing integrity by soft-deleting (deactivating) if referenced in movements or invoices
     const movCheck = await query("SELECT COUNT(*)::int AS count FROM inventory_movements WHERE item_id = $1;", [itemId]);
-    if (movCheck.rows[0]?.count > 0) {
-      throw new Error(
-        `Cannot permanently delete item '${existing.name}' (${existing.sku}): It has ${movCheck.rows[0].count} historical inventory movements. Please mark the item 'inactive' to preserve audit integrity.`
+    const invCheck = await query("SELECT COUNT(*)::int AS count FROM invoice_items WHERE item_id = $1;", [itemId]);
+    const hasHistory = (movCheck.rows[0]?.count || 0) > 0 || (invCheck.rows[0]?.count || 0) > 0;
+
+    if (hasHistory) {
+      const res = await query(
+        "UPDATE hotel_items SET status = 'inactive', updated_at = CURRENT_TIMESTAMP WHERE id = $1 RETURNING *;",
+        [itemId]
       );
+      return { ...res.rows[0], softDeleted: true };
     }
 
     const res = await query("DELETE FROM hotel_items WHERE id = $1 RETURNING *;", [itemId]);
-    return res.rows[0];
+    return { ...res.rows[0], softDeleted: false };
   },
 
   // =========================================================================
@@ -423,7 +428,7 @@ const Inventory = {
   },
 
   async createService(data) {
-    const name = data.name;
+    const name = data.name || data.service_name || data.serviceName;
     const description = data.description;
     const servicePrice = data.servicePrice !== undefined ? data.servicePrice : data.service_price;
     const taxRate = data.taxRate !== undefined ? data.taxRate : (data.tax_rate !== undefined ? data.tax_rate : 0.0);
@@ -456,7 +461,7 @@ const Inventory = {
     const existing = await this.getServiceById(sId);
     if (!existing) throw new Error(`Service #${id} not found.`);
 
-    const name = data.name;
+    const name = data.name || data.service_name || data.serviceName;
     const description = data.description;
     const servicePrice = data.servicePrice !== undefined ? data.servicePrice : data.service_price;
     const taxRate = data.taxRate !== undefined ? data.taxRate : data.tax_rate;
@@ -494,13 +499,15 @@ const Inventory = {
 
     const billCheck = await query("SELECT COUNT(*)::int AS count FROM invoice_items WHERE service_id = $1;", [sId]);
     if (billCheck.rows[0]?.count > 0) {
-      throw new Error(
-        `Cannot delete service '${existing.name}': It has been billed in ${billCheck.rows[0].count} guest invoice folios. Please mark it 'inactive' to preserve billing history.`
+      const res = await query(
+        "UPDATE hotel_services SET status = 'inactive', updated_at = CURRENT_TIMESTAMP WHERE id = $1 RETURNING *;",
+        [sId]
       );
+      return { ...res.rows[0], softDeleted: true };
     }
 
     const res = await query("DELETE FROM hotel_services WHERE id = $1 RETURNING *;", [sId]);
-    return res.rows[0];
+    return { ...res.rows[0], softDeleted: false };
   },
 
   // =========================================================================

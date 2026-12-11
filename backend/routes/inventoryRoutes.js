@@ -59,8 +59,11 @@ router.delete("/services/:id", deleteService);
 
 // Stock movements & adjustments
 router.post("/stock-in", stockIn);
+router.post("/stock/in", stockIn);
 router.post("/stock-out", stockOut);
+router.post("/stock/out", stockOut);
 router.post("/adjust", stockAdjust);
+router.post("/stock/adjust", stockAdjust);
 router.get("/movements", getMovements);
 
 // Guest billing integration

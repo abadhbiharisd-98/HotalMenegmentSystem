@@ -20,12 +20,27 @@ const staffRoutes = require("./routes/staffRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
 const payrollRoutes = require("./routes/payrollRoutes");
 const inventoryRoutes = require("./routes/inventoryRoutes");
+const reportsRoutes = require("./routes/reportsRoutes");
+const settingsRoutes = require("./routes/settingsRoutes");
+const digitalRegisterRoutes = require("./routes/digitalRegisterRoutes");
+const housekeepingRoutes = require("./routes/housekeepingRoutes");
+const maintenanceRoutes = require("./routes/maintenanceRoutes");
 
 const app = express();
 
 // Middleware
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || "*",
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS policy: Origin ${origin} is not allowed.`), false);
+  },
   credentials: true,
 }));
 app.use(express.json());
@@ -50,6 +65,11 @@ app.use("/api/staff", staffRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/payroll", payrollRoutes);
 app.use("/api/inventory", inventoryRoutes);
+app.use("/api/reports", reportsRoutes);
+app.use("/api/settings", settingsRoutes);
+app.use("/api/digital-register", digitalRegisterRoutes);
+app.use("/api/housekeeping", housekeepingRoutes);
+app.use("/api/maintenance", maintenanceRoutes);
 
 // Error Handling Middleware
 app.use(notFoundHandler);

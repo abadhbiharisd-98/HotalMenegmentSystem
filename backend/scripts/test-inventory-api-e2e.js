@@ -164,8 +164,9 @@ async function runE2ETests() {
     // 2.3 Read Items (search and filtering)
     const getItemsRes = await request(`/items?category_id=${testCategoryId}`);
     assert(getItemsRes.status === 200, 'GET /items?category_id=... returned 200 OK');
-    assert(Array.isArray(getItemsRes.data.data), 'GET /items returns an array');
-    const foundItem = getItemsRes.data.data.find((i) => i.id === testItemId);
+    const itemsList = getItemsRes.data.data?.items || getItemsRes.data.data;
+    assert(Array.isArray(itemsList), 'GET /items returns items array');
+    const foundItem = itemsList.find((i) => i.id === testItemId);
     assert(!!foundItem, 'Created item found in filtered query');
 
     // 2.4 Update Item
@@ -229,50 +230,52 @@ async function runE2ETests() {
     // ----------------------------------------------------------------
     console.log('\n--- SECTION 4: STOCK OPERATIONS & MOVEMENTS ---');
 
-    // 4.1 Stock IN (Frontend payload: { item_id, quantity, unit_price, reference_no, notes })
+    // 4.1 Stock IN (Frontend endpoint: /stock-in, payload: { item_id, quantity, unit_price, reference_no, reason })
     const stockInPayload = {
       item_id: testItemId,
       quantity: 20,
       unit_price: 25.0,
       reference_no: `PO-E2E-${uniqueSuffix}`,
-      notes: 'New batch received from supplier',
+      reason: 'New batch received from supplier',
     };
-    const stockInRes = await request('/stock/in', {
+    const stockInRes = await request('/stock-in', {
       method: 'POST',
       body: stockInPayload,
     });
-    assert(stockInRes.status === 200, `Stock IN returned 200 OK (Got: ${stockInRes.status})`);
-    assert(Number(stockInRes.data.data.newStock) === 60, 'Stock IN increased stock from 40 to 60');
+    assert(stockInRes.status === 200 || stockInRes.status === 201, `Stock IN returned 201/200 OK (Got: ${stockInRes.status})`);
+    const stockAfterIn = Number(stockInRes.data.data?.new_stock ?? stockInRes.data.data?.current_stock);
+    assert(stockAfterIn === 60, `Stock IN increased stock from 40 to 60 (Got: ${stockAfterIn})`);
 
-    // 4.2 Stock OUT (Frontend payload: { item_id, quantity, reference_no, notes })
+    // 4.2 Stock OUT (Frontend endpoint: /stock-out, payload: { item_id, quantity, reference_no, reason })
     const stockOutPayload = {
       item_id: testItemId,
       quantity: 15,
       reference_no: `ISSUE-E2E-${uniqueSuffix}`,
-      notes: 'Issued to 3rd floor housekeeping pantry',
+      reason: 'Issued to 3rd floor housekeeping pantry',
     };
-    const stockOutRes = await request('/stock/out', {
+    const stockOutRes = await request('/stock-out', {
       method: 'POST',
       body: stockOutPayload,
     });
-    assert(stockOutRes.status === 200, `Stock OUT returned 200 OK (Got: ${stockOutRes.status})`);
-    assert(Number(stockOutRes.data.data.newStock) === 45, 'Stock OUT decreased stock from 60 to 45');
+    assert(stockOutRes.status === 200 || stockOutRes.status === 201, `Stock OUT returned 201/200 OK (Got: ${stockOutRes.status})`);
+    const stockAfterOut = Number(stockOutRes.data.data?.new_stock ?? stockOutRes.data.data?.current_stock);
+    assert(stockAfterOut === 45, `Stock OUT decreased stock from 60 to 45 (Got: ${stockAfterOut})`);
 
     // 4.3 Negative Stock Prevention on Stock OUT
     const overStockOutPayload = {
       item_id: testItemId,
       quantity: 100, // Only 45 available
       reference_no: 'OVER-OUT',
-      notes: 'Attempting to issue more than available stock',
+      reason: 'Attempting to issue more than available stock',
     };
-    const overStockOutRes = await request('/stock/out', {
+    const overStockOutRes = await request('/stock-out', {
       method: 'POST',
       body: overStockOutPayload,
     });
     assert(overStockOutRes.status === 400, `Negative stock on stock OUT rejected with 400 (Got: ${overStockOutRes.status})`);
     assert(overStockOutRes.data.message.includes('Insufficient stock') || overStockOutRes.data.message.includes('Negative stock'), 'Error message specifically highlights insufficient/negative stock');
 
-    // 4.4 Stock Adjust (Frontend payload: { item_id, adjustment_type, quantity, reason, reference_no })
+    // 4.4 Stock Adjust (Frontend endpoint: /adjust, payload: { item_id, adjustment_type, quantity, reason, reference_no })
     const adjustPayload = {
       item_id: testItemId,
       adjustment_type: 'add',
@@ -280,12 +283,13 @@ async function runE2ETests() {
       reason: 'Physical count audit found extra units',
       reference_no: `ADJ-AUDIT-${uniqueSuffix}`,
     };
-    const adjustRes = await request('/stock/adjust', {
+    const adjustRes = await request('/adjust', {
       method: 'POST',
       body: adjustPayload,
     });
-    assert(adjustRes.status === 200, `Stock Adjust returned 200 OK (Got: ${adjustRes.status})`);
-    assert(Number(adjustRes.data.data.newStock) === 50, 'Stock adjust increased stock from 45 to 50');
+    assert(adjustRes.status === 200 || adjustRes.status === 201, `Stock Adjust returned 201/200 OK (Got: ${adjustRes.status})`);
+    const stockAfterAdj = Number(adjustRes.data.data?.new_stock ?? adjustRes.data.data?.current_stock);
+    assert(stockAfterAdj === 50, `Stock adjust increased stock from 45 to 50 (Got: ${stockAfterAdj})`);
 
     // 4.5 Negative Stock Prevention on Stock Adjust
     const overAdjustPayload = {
@@ -294,7 +298,7 @@ async function runE2ETests() {
       quantity: 999,
       reason: 'Attempting excessive downwards adjustment',
     };
-    const overAdjustRes = await request('/stock/adjust', {
+    const overAdjustRes = await request('/adjust', {
       method: 'POST',
       body: overAdjustPayload,
     });
@@ -303,19 +307,19 @@ async function runE2ETests() {
     // 4.6 Verify Movement History in PostgreSQL via API
     const movementsRes = await request(`/movements?item_id=${testItemId}`);
     assert(movementsRes.status === 200, 'GET /movements?item_id=... returned 200 OK');
-    assert(Array.isArray(movementsRes.data.data), 'Movements response is an array');
-    const movements = movementsRes.data.data;
+    const movements = movementsRes.data.data?.movements || movementsRes.data.data;
+    assert(Array.isArray(movements), 'Movements response is an array');
     assert(movements.length >= 4, `Found ${movements.length} logged movements for this item (expected >= 4)`);
 
-    const hasInitial = movements.some((m) => m.movement_type === 'initial_stock');
-    const hasPurchase = movements.some((m) => m.movement_type === 'purchase');
-    const hasIssue = movements.some((m) => m.movement_type === 'issue');
-    const hasAdjustment = movements.some((m) => m.movement_type === 'adjustment');
+    const hasPurchaseIn = movements.some((m) => m.movement_type === 'purchase_in' && Number(m.quantity) === 20);
+    const hasInitialPurchaseIn = movements.some((m) => m.movement_type === 'purchase_in' && Number(m.quantity) === 40);
+    const hasIssue = movements.some((m) => m.movement_type === 'issue_out' && Number(m.quantity) === 15);
+    const hasAdjustment = movements.some((m) => m.movement_type === 'adjustment_add' && Number(m.quantity) === 5);
 
-    assert(hasInitial, 'Movement history includes "initial_stock" movement');
-    assert(hasPurchase, 'Movement history includes "purchase" (Stock IN) movement');
-    assert(hasIssue, 'Movement history includes "issue" (Stock OUT) movement');
-    assert(hasAdjustment, 'Movement history includes "adjustment" movement');
+    assert(hasInitialPurchaseIn, 'Movement history includes initial stock ("purchase_in" qty 40)');
+    assert(hasPurchaseIn, 'Movement history includes Stock IN ("purchase_in" qty 20)');
+    assert(hasIssue, 'Movement history includes Stock OUT ("issue_out" qty 15)');
+    assert(hasAdjustment, 'Movement history includes Stock Adjust ("adjustment_add" qty 5)');
 
     // ----------------------------------------------------------------
     // SECTION 5: DELETE OPERATIONS & INTEGRITY CONSTRAINTS
@@ -334,14 +338,45 @@ async function runE2ETests() {
     });
     assert(delCatWithItemRes.status === 400, 'Deleting category with active items is protected and returns 400');
 
-    // 5.3 Item Deactivation/Deletion
+    // 5.3 Item Soft-Deactivation when historical movements exist
     const delItemRes = await request(`/items/${testItemId}`, {
       method: 'DELETE',
     });
-    assert(delItemRes.status === 200, 'DELETE /items/:id returned 200 OK');
+    assert(delItemRes.status === 200, `DELETE /items/:id with history returned 200 OK (Got: ${delItemRes.status})`);
+    assert(delItemRes.data.data?.status === 'inactive', 'Item with historical movements was deactivated (status=inactive)');
 
-    // 5.4 Empty Category Deletion
-    const delEmptyCatRes = await request(`/categories/${testCategoryId}`, {
+    // 5.4 Item Hard-Deletion when zero movements exist
+    const emptyCatRes = await request('/categories', {
+      method: 'POST',
+      body: { name: `Empty Cat ${uniqueSuffix}`, description: 'For delete test' },
+    });
+    assert(emptyCatRes.status === 201, 'Created temporary category for delete test');
+    const emptyCatId = emptyCatRes.data.data.id;
+    createdCategoryIds.push(emptyCatId);
+
+    const zeroStockItemRes = await request('/items', {
+      method: 'POST',
+      body: {
+        name: `Zero Stock Item ${uniqueSuffix}`,
+        sku: `SKU-ZERO-${uniqueSuffix}`,
+        category_id: emptyCatId,
+        purchase_price: 10,
+        selling_price: 20,
+        current_stock: 0,
+        min_stock_level: 2,
+      },
+    });
+    assert(zeroStockItemRes.status === 201, 'Created zero-movement item for hard delete test');
+    const zeroItemId = zeroStockItemRes.data.data.id;
+    createdItemIds.push(zeroItemId);
+
+    const hardDelItemRes = await request(`/items/${zeroItemId}`, {
+      method: 'DELETE',
+    });
+    assert(hardDelItemRes.status === 200, 'DELETE /items/:id without movements returned 200 OK');
+
+    // 5.5 Empty Category Deletion
+    const delEmptyCatRes = await request(`/categories/${emptyCatId}`, {
       method: 'DELETE',
     });
     assert(delEmptyCatRes.status === 200, 'DELETE empty /categories/:id returned 200 OK');

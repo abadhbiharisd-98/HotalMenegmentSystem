@@ -5,23 +5,33 @@ const { sendSuccess, sendError } = require("../utils/response");
 
 const register = async (req, res, next) => {
   try {
-    const { fullName, email, password, role, phone } = req.body;
+    const { fullName, email, password, phone } = req.body;
 
     if (!fullName || !email || !password) {
       return sendError(res, "Full name, email, and password are required.", 400);
     }
 
-    const existing = await User.findByEmail(email.toLowerCase().trim());
+    if (String(password).length < 6) {
+      return sendError(res, "Password must be at least 6 characters long.", 400);
+    }
+
+    const cleanEmail = email.toLowerCase().trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return sendError(res, "Please provide a valid email address.", 400);
+    }
+
+    const existing = await User.findByEmail(cleanEmail);
     if (existing) {
       return sendError(res, "A user with this email already exists.", 409);
     }
 
+    // Security: Public self-registration always assigns lowest-privilege 'staff' role
     const passwordHash = await hashPassword(password);
     const newUser = await User.create({
-      fullName,
-      email: email.toLowerCase().trim(),
+      fullName: fullName.trim(),
+      email: cleanEmail,
       passwordHash,
-      role: role || "staff",
+      role: "staff",
       phone,
     });
 

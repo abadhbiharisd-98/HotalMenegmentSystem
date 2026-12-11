@@ -21,14 +21,8 @@ import {
   Sparkles,
   ChevronLeft,
   ChevronRight,
-  ArrowUpDown,
-  Tag,
   DollarSign,
-  ShieldCheck,
-  Building2,
   Clock,
-  User,
-  Check,
   Flame,
 } from 'lucide-react'
 import { inventoryAPI, invoiceAPI } from '../services/api'
@@ -73,7 +67,7 @@ const extractData = (res) => {
 export default function Inventory() {
   const [activeTab, setActiveTab] = useState('overview') // 'overview' | 'items' | 'services' | 'categories' | 'movements'
   const [toast, setToast] = useState(null)
-  const [loading, setLoading] = useState(false)
+  const [, setLoading] = useState(false)
 
   // Dashboard Stats
   const [stats, setStats] = useState({
@@ -304,25 +298,31 @@ export default function Inventory() {
   }, [])
 
   useEffect(() => {
-    loadStatsAndAlerts()
-    loadCategories()
+    const id = setTimeout(() => {
+      loadStatsAndAlerts()
+      loadCategories()
+    }, 0)
+    return () => clearTimeout(id)
   }, [loadStatsAndAlerts, loadCategories])
 
   useEffect(() => {
     if (activeTab === 'items' || activeTab === 'overview') {
-      loadItems()
+      const id = setTimeout(() => { loadItems() }, 0)
+      return () => clearTimeout(id)
     }
   }, [activeTab, loadItems])
 
   useEffect(() => {
     if (activeTab === 'services') {
-      loadServices()
+      const id = setTimeout(() => { loadServices() }, 0)
+      return () => clearTimeout(id)
     }
   }, [activeTab, loadServices])
 
   useEffect(() => {
     if (activeTab === 'movements' || activeTab === 'overview') {
-      loadMovements()
+      const id = setTimeout(() => { loadMovements() }, 0)
+      return () => clearTimeout(id)
     }
   }, [activeTab, loadMovements])
 
@@ -743,15 +743,6 @@ export default function Inventory() {
       }
     } catch (err) {
       showToast(err?.response?.data?.message || err?.message || 'Failed to bill item', 'error')
-    }
-  }
-        setIsBillingModalOpen(false)
-        loadStatsAndAlerts()
-        loadItems()
-        loadMovements()
-      }
-    } catch (err) {
-      showToast(err.response?.data?.message || 'Failed to bill item', 'error')
     }
   }
 

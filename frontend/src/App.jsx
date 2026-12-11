@@ -15,7 +15,11 @@ import Staff from './pages/Staff'
 import Attendance from './pages/Attendance'
 import Payroll from './pages/Payroll'
 import Inventory from './pages/Inventory'
-import PlaceholderModule from './pages/PlaceholderModule'
+import Reports from './pages/Reports'
+import Settings from './pages/Settings'
+import DigitalRegister from './pages/DigitalRegister'
+import Housekeeping from './pages/Housekeeping'
+import Maintenance from './pages/Maintenance'
 
 export default function App() {
   return (
@@ -43,24 +47,11 @@ export default function App() {
               <Route path="/attendance" element={<Attendance />} />
               <Route path="/payroll" element={<Payroll />} />
               <Route path="/inventory" element={<Inventory />} />
-              <Route
-                path="/reports"
-                element={
-                  <PlaceholderModule
-                    title="Reports & Analytics"
-                    description="Occupancy rates, revenue trends, monthly sales reports, and guest demographic analysis."
-                  />
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <PlaceholderModule
-                    title="Settings"
-                    description="Hotel property details, tax configurations, currency formatting, and system preferences."
-                  />
-                }
-              />
+              <Route path="/digital-register" element={<DigitalRegister />} />
+              <Route path="/housekeeping" element={<Housekeeping />} />
+              <Route path="/maintenance" element={<Maintenance />} />
+              <Route path="/reports" element={<Reports />} />
+              <Route path="/settings" element={<Settings />} />
             </Route>
           </Route>
 

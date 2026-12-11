@@ -16,10 +16,13 @@ import {
   ShieldCheck,
   TrendingUp,
   Receipt,
+  FileSpreadsheet,
+  Download,
 } from 'lucide-react'
 import { invoiceAPI } from '../services/api'
 import SummaryCard from '../components/dashboard/SummaryCard'
 import HotelLogo from '../components/common/HotelLogo'
+import { exportToPDF, exportTableToExcel, exportInvoiceFolioPDF } from '../utils/exportUtils'
 
 export default function Invoices() {
   // Data states
@@ -234,6 +237,36 @@ export default function Invoices() {
     window.print()
   }
 
+  const invoiceExportCols = [
+    { header: 'Invoice #', key: 'invoice_number' },
+    { header: 'Guest Name', accessor: (inv) => inv.guest_name || `Res #${inv.reservation_id}` },
+    { header: 'Room', accessor: (inv) => inv.room_number || '-' },
+    { header: 'Invoice Date', accessor: (inv) => (inv.invoice_date ? String(inv.invoice_date).split('T')[0] : '-') },
+    { header: 'Subtotal', accessor: (inv) => `₹${Number(inv.subtotal || 0).toFixed(2)}` },
+    { header: 'Tax (GST)', accessor: (inv) => `₹${Number(inv.tax_amount || 0).toFixed(2)}` },
+    { header: 'Discount', accessor: (inv) => `₹${Number(inv.discount_amount || 0).toFixed(2)}` },
+    { header: 'Total Amount', accessor: (inv) => `₹${Number(inv.total_amount || 0).toFixed(2)}` },
+    { header: 'Status', accessor: (inv) => String(inv.payment_status || 'unpaid').toUpperCase() },
+  ]
+
+  const handleExportInvoicesPDF = () => {
+    exportToPDF({
+      title: 'GUEST INVOICES & BILLING LEDGER',
+      columns: invoiceExportCols,
+      rows: filteredInvoices,
+      filename: 'GitaDevi-Invoices.pdf',
+    })
+  }
+
+  const handleExportInvoicesExcel = () => {
+    exportTableToExcel({
+      sheetName: 'Invoices',
+      columns: invoiceExportCols,
+      rows: filteredInvoices,
+      filename: 'GitaDevi-Invoices.xlsx',
+    })
+  }
+
   return (
     <div style={styles.container}>
       {/* Print-specific style rules */}
@@ -297,6 +330,14 @@ export default function Invoices() {
         </div>
 
         <div style={styles.headerRight}>
+          <button style={styles.refreshBtn} onClick={handleExportInvoicesExcel} title="Download Excel (.xlsx)">
+            <FileSpreadsheet size={16} color="#4ade80" />
+            <span style={{ color: '#4ade80' }}>Excel</span>
+          </button>
+          <button style={styles.refreshBtn} onClick={handleExportInvoicesPDF} title="Download Invoices PDF">
+            <Download size={16} color="#fde047" />
+            <span>PDF</span>
+          </button>
           <button style={styles.generateBtn} onClick={openGenerateModal}>
             <Plus size={18} color="#070a12" />
             <span>Generate Invoice</span>
@@ -824,6 +865,10 @@ export default function Invoices() {
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '8px' }}>
+                <button style={styles.printBtn} onClick={() => exportInvoiceFolioPDF(invoiceFolioData)}>
+                  <Download size={16} color="#070a12" />
+                  <span>Download PDF</span>
+                </button>
                 <button style={styles.printBtn} onClick={handlePrint}>
                   <Printer size={16} color="#070a12" />
                   <span>Print Invoice / PDF</span>

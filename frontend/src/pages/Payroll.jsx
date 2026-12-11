@@ -18,8 +18,11 @@ import {
   ShieldCheck,
   CreditCard,
   User,
+  FileSpreadsheet,
+  Download,
 } from 'lucide-react'
 import { payrollAPI, staffAPI } from '../services/api'
+import { exportToPDF, exportTableToExcel } from '../utils/exportUtils'
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -490,6 +493,55 @@ export default function Payroll() {
               ))}
             </select>
           </div>
+
+          <button
+            onClick={() => {
+              const rows = directoryRecords.length > 0 ? directoryRecords : previewList
+              exportTableToExcel({
+                sheetName: 'Payroll',
+                columns: [
+                  { header: 'Employee', accessor: (r) => r.staff_name || r.full_name },
+                  { header: 'Dept', accessor: (r) => r.department || '-' },
+                  { header: 'Payable Days', key: 'payable_days' },
+                  { header: 'Basic', accessor: (r) => Number(r.basic_salary || 0) },
+                  { header: 'Gross', accessor: (r) => Number(r.gross_salary || 0) },
+                  { header: 'Deductions', accessor: (r) => Number(r.total_deductions || 0) },
+                  { header: 'Net Salary', accessor: (r) => Number(r.net_salary || 0) },
+                  { header: 'Status', accessor: (r) => String(r.status || 'preview').toUpperCase() },
+                ],
+                rows,
+                filename: `GitaDevi-Payroll-${MONTH_NAMES[selectedMonth - 1]}-${selectedYear}.xlsx`,
+              })
+            }}
+            style={styles.refreshBtn}
+            title="Export Payroll Excel (.xlsx)"
+          >
+            <FileSpreadsheet size={16} color="#4ade80" />
+          </button>
+
+          <button
+            onClick={() => {
+              const rows = directoryRecords.length > 0 ? directoryRecords : previewList
+              exportToPDF({
+                title: `STAFF PAYROLL SHEET - ${MONTH_NAMES[selectedMonth - 1].toUpperCase()} ${selectedYear}`,
+                columns: [
+                  { header: 'Employee', accessor: (r) => r.staff_name || r.full_name },
+                  { header: 'Dept', accessor: (r) => r.department || '-' },
+                  { header: 'Payable Days', key: 'payable_days' },
+                  { header: 'Gross', accessor: (r) => `₹${Number(r.gross_salary || 0).toFixed(2)}` },
+                  { header: 'Deductions', accessor: (r) => `₹${Number(r.total_deductions || 0).toFixed(2)}` },
+                  { header: 'Net Salary', accessor: (r) => `₹${Number(r.net_salary || 0).toFixed(2)}` },
+                  { header: 'Status', accessor: (r) => String(r.status || 'preview').toUpperCase() },
+                ],
+                rows,
+                filename: `GitaDevi-Payroll-${MONTH_NAMES[selectedMonth - 1]}-${selectedYear}.pdf`,
+              })
+            }}
+            style={styles.refreshBtn}
+            title="Export Payroll PDF"
+          >
+            <Download size={16} color="#fde047" />
+          </button>
 
           <button
             onClick={() => setRefreshTrigger((prev) => prev + 1)}
