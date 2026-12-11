@@ -23,7 +23,7 @@ const styles = {
   container: {
     display: 'flex',
     minHeight: '100vh',
-    backgroundColor: '#070a12',
+    backgroundColor: '#FAF7F2',
   },
   mainWrapper: {
     flex: 1,

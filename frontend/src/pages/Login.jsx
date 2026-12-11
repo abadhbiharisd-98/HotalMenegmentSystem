@@ -35,14 +35,14 @@ export default function Login() {
       <div style={styles.loginCard}>
         {/* Brand Header with Custom Royal Logo */}
         <div style={styles.header}>
-          <HotelLogo size={64} showText={true} textVariant="large" />
+          <HotelLogo size={64} showText={true} textVariant="large" variant="onLight" />
           <span style={styles.badge}>Administrator & Staff Portal</span>
         </div>
 
         {/* Error Alert */}
         {error && (
           <div style={styles.errorAlert}>
-            <AlertCircle size={16} color="#f87171" />
+            <AlertCircle size={16} color="#B91C1C" />
             <span>{error}</span>
           </div>
         )}
@@ -52,7 +52,7 @@ export default function Login() {
           <div style={styles.fieldGroup}>
             <label style={styles.label}>Email Address</label>
             <div style={styles.inputWrapper}>
-              <Mail size={18} color="#d4af37" style={styles.inputIcon} />
+              <Mail size={18} color="#6B0F2A" style={styles.inputIcon} />
               <input
                 type="email"
                 required
@@ -67,7 +67,7 @@ export default function Login() {
           <div style={styles.fieldGroup}>
             <label style={styles.label}>Password</label>
             <div style={styles.inputWrapper}>
-              <Lock size={18} color="#d4af37" style={styles.inputIcon} />
+              <Lock size={18} color="#6B0F2A" style={styles.inputIcon} />
               <input
                 type="password"
                 required
@@ -100,21 +100,21 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#070a12',
+    backgroundColor: '#FAF7F2',
     backgroundImage: `
-      radial-gradient(circle at 50% 20%, rgba(212, 175, 55, 0.12) 0%, transparent 60%),
-      linear-gradient(180deg, #070a12 0%, #0a0f1d 100%)
+      radial-gradient(circle at 50% 15%, rgba(107, 15, 42, 0.08) 0%, transparent 60%),
+      linear-gradient(180deg, #FAF7F2 0%, #F4ECE4 100%)
     `,
     padding: '20px',
   },
   loginCard: {
     width: '100%',
     maxWidth: '430px',
-    backgroundColor: '#0f172a',
+    backgroundColor: '#FFFFFF',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     padding: '40px 34px',
-    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(212, 175, 55, 0.12)',
+    boxShadow: '0 20px 45px rgba(74, 9, 27, 0.12), 0 4px 16px rgba(107, 15, 42, 0.06)',
     animation: 'cardEntrance 0.5s ease-out',
   },
   header: {
@@ -127,35 +127,35 @@ const styles = {
   logoBadge: {
     width: '60px',
     height: '60px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 50%, #4A091B 100%)',
     borderRadius: '16px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: '16px',
-    boxShadow: '0 0 20px rgba(212, 175, 55, 0.4)',
+    boxShadow: '0 8px 20px rgba(107, 15, 42, 0.25)',
   },
   title: {
     fontSize: '22px',
     fontWeight: '900',
-    color: '#fef08a',
+    color: '#6B0F2A',
     letterSpacing: '1px',
-    textShadow: '0 0 14px rgba(212, 175, 55, 0.3)',
+    textShadow: 'none',
   },
   hotelSubtitle: {
     fontSize: '13px',
-    color: '#cbd5e1',
+    color: '#4A353D',
     marginTop: '4px',
   },
   badge: {
-    marginTop: '8px',
+    marginTop: '10px',
     fontSize: '10.5px',
     fontWeight: '800',
-    color: '#fbbf24',
-    padding: '3px 10px',
+    color: '#6B0F2A',
+    padding: '4px 12px',
     borderRadius: '9999px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     textTransform: 'uppercase',
     letterSpacing: '0.6px',
   },
@@ -164,10 +164,10 @@ const styles = {
     alignItems: 'center',
     gap: '10px',
     padding: '12px 14px',
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    border: '1px solid rgba(239, 68, 68, 0.35)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.3)',
     borderRadius: '10px',
-    color: '#fca5a5',
+    color: '#B91C1C',
     fontSize: '13px',
     marginBottom: '20px',
   },
@@ -184,7 +184,7 @@ const styles = {
   label: {
     fontSize: '12.5px',
     fontWeight: '700',
-    color: '#d4af37',
+    color: '#6B0F2A',
     letterSpacing: '0.4px',
   },
   inputWrapper: {
@@ -201,9 +201,9 @@ const styles = {
     padding: '11px 12px 11px 40px',
     fontSize: '14px',
     borderRadius: '10px',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
-    backgroundColor: 'rgba(7, 10, 18, 0.8)',
-    color: '#f8fafc',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
+    backgroundColor: '#FAF7F2',
+    color: '#231419',
     outline: 'none',
     transition: 'border-color 0.2s ease',
   },
@@ -213,19 +213,19 @@ const styles = {
     justifyContent: 'center',
     gap: '8px',
     padding: '13px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
-    color: '#070a12',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 55%, #4A091B 100%)',
+    color: '#FAF7F2',
     borderRadius: '10px',
     fontSize: '14.5px',
     fontWeight: '800',
     marginTop: '8px',
-    boxShadow: '0 0 20px rgba(212, 175, 55, 0.35)',
+    boxShadow: '0 8px 20px rgba(107, 15, 42, 0.28)',
     transition: 'all 0.2s ease',
   },
   footerNote: {
     marginTop: '26px',
     textAlign: 'center',
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
 }

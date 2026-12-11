@@ -2,6 +2,18 @@ import { useState, useEffect, useCallback } from 'react'
 import { authAPI } from '../services/api'
 import { AuthContext } from './authContextDef'
 
+function normalizeRole(role) {
+  if (!role) return 'STAFF'
+  const r = String(role).trim().toLowerCase()
+  if (r === 'admin' || r === 'super_admin') return 'SUPER_ADMIN'
+  if (r === 'hotel_admin') return 'HOTEL_ADMIN'
+  if (r === 'manager') return 'MANAGER'
+  if (r === 'receptionist') return 'RECEPTIONIST'
+  if (r === 'accountant') return 'ACCOUNTANT'
+  if (r === 'staff') return 'STAFF'
+  return String(role).trim().toUpperCase()
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
@@ -20,7 +32,7 @@ export function AuthProvider({ children }) {
   })
   const [loading, setLoading] = useState(true)
 
-  // Verify stored token on mount
+  // Verify stored token & refresh live RBAC permissions on mount
   useEffect(() => {
     let isMounted = true
     const verifyAuth = async () => {
@@ -37,11 +49,11 @@ export function AuthProvider({ children }) {
           localStorage.setItem('user', JSON.stringify(response.data))
         }
       } catch {
-        // Token invalid or expired
         if (isMounted) {
           setUser(null)
           setToken(null)
-          authAPI.logout()
+          localStorage.removeItem('token')
+          localStorage.removeItem('user')
         }
       } finally {
         if (isMounted) setLoading(false)
@@ -67,11 +79,51 @@ export function AuthProvider({ children }) {
     throw new Error('Authentication failed. No token received.')
   }, [])
 
-  const logout = useCallback(() => {
-    authAPI.logout()
+  const logout = useCallback(async () => {
+    await authAPI.logout()
     setUser(null)
     setToken(null)
   }, [])
+
+  const updateUserSession = useCallback((updatedUser, newToken = null) => {
+    if (updatedUser) {
+      setUser(updatedUser)
+      try {
+        localStorage.setItem('user', JSON.stringify(updatedUser))
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    if (newToken) {
+      setToken(newToken)
+      try {
+        localStorage.setItem('token', newToken)
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, [])
+
+  const hasRole = useCallback(
+    (...roles) => {
+      if (!user) return false
+      const userRole = normalizeRole(user.role)
+      return roles.map(normalizeRole).includes(userRole)
+    },
+    [user],
+  )
+
+  const hasPermission = useCallback(
+    (moduleName, actionName = 'VIEW') => {
+      if (!user) return false
+      const userRole = normalizeRole(user.role)
+      if (userRole === 'SUPER_ADMIN') return true
+      if (!moduleName) return true
+      const perms = Array.isArray(user.permissions) ? user.permissions : []
+      return perms.includes(`${moduleName}.${String(actionName).toUpperCase()}`)
+    },
+    [user],
+  )
 
   const value = {
     user,
@@ -80,6 +132,9 @@ export function AuthProvider({ children }) {
     loading,
     login,
     logout,
+    updateUserSession,
+    hasRole,
+    hasPermission,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

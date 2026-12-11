@@ -17,6 +17,10 @@ import {
   Wrench,
   BarChart3,
   Settings,
+  Shield,
+  Key,
+  Activity,
+  Lock,
   LogOut,
   X,
 } from 'lucide-react'
@@ -24,33 +28,43 @@ import { useAuth } from '../../context/useAuth'
 import HotelLogo from '../common/HotelLogo'
 
 const navItems = [
-  { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-  { name: 'Rooms Management', path: '/rooms', icon: BedDouble },
-  { name: 'Guest Management', path: '/guests', icon: Users },
-  { name: 'Reservations', path: '/reservations', icon: CalendarCheck },
-  { name: 'Check-in / Check-out', path: '/check-in-out', icon: LogIn },
-  { name: 'Payments', path: '/payments', icon: CreditCard },
-  { name: 'Invoices', path: '/invoices', icon: FileText },
-  { name: 'Hotel Expenses', path: '/expenses', icon: Receipt },
-  { name: 'Staff Management', path: '/staff', icon: UserCheck },
-  { name: 'Staff Attendance', path: '/attendance', icon: CalendarDays },
-  { name: 'Staff Payroll', path: '/payroll', icon: Banknote },
-  { name: 'Inventory & Services', path: '/inventory', icon: Boxes },
-  { name: 'Digital Register', path: '/digital-register', icon: BookOpen },
-  { name: 'Housekeeping', path: '/housekeeping', icon: Sparkles },
-  { name: 'Maintenance', path: '/maintenance', icon: Wrench },
-  { name: 'Reports & Analytics', path: '/reports', icon: BarChart3 },
-  { name: 'Settings', path: '/settings', icon: Settings },
+  { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, module: 'dashboard' },
+  { name: 'Rooms Management', path: '/rooms', icon: BedDouble, module: 'rooms' },
+  { name: 'Guest Management', path: '/guests', icon: Users, module: 'guests' },
+  { name: 'Reservations', path: '/reservations', icon: CalendarCheck, module: 'reservations' },
+  { name: 'Check-in / Check-out', path: '/check-in-out', icon: LogIn, module: 'check_in_out' },
+  { name: 'Payments', path: '/payments', icon: CreditCard, module: 'payments' },
+  { name: 'Invoices', path: '/invoices', icon: FileText, module: 'billing' },
+  { name: 'Hotel Expenses', path: '/expenses', icon: Receipt, module: 'expenses' },
+  { name: 'Staff Management', path: '/staff', icon: UserCheck, module: 'staff' },
+  { name: 'Staff Attendance', path: '/attendance', icon: CalendarDays, module: 'attendance' },
+  { name: 'Staff Payroll', path: '/payroll', icon: Banknote, module: 'payroll' },
+  { name: 'Inventory & Services', path: '/inventory', icon: Boxes, module: 'inventory' },
+  { name: 'Digital Register', path: '/digital-register', icon: BookOpen, module: 'digital_registers' },
+  { name: 'Housekeeping', path: '/housekeeping', icon: Sparkles, module: 'housekeeping' },
+  { name: 'Maintenance', path: '/maintenance', icon: Wrench, module: 'maintenance' },
+  { name: 'Reports & Analytics', path: '/reports', icon: BarChart3, module: 'reports' },
+  { name: 'Settings', path: '/settings', icon: Settings, module: 'system_settings' },
+]
+
+const adminNavItems = [
+  { name: 'Admin Management', path: '/admin/users', icon: Shield },
+  { name: 'Roles & Permissions', path: '/admin/roles', icon: Key },
+  { name: 'Activity Logs', path: '/admin/logs', icon: Activity },
+  { name: 'Security Settings', path: '/admin/security', icon: Lock },
 ]
 
 export default function Sidebar({ isOpen, onClose }) {
-  const { logout, user } = useAuth()
+  const { logout, user, hasPermission, hasRole } = useAuth()
   const navigate = useNavigate()
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await logout()
     navigate('/login')
   }
+
+  const visibleNavItems = navItems.filter((item) => hasPermission(item.module, 'VIEW'))
+  const isSuperAdmin = hasRole('SUPER_ADMIN')
 
   return (
     <>
@@ -61,9 +75,9 @@ export default function Sidebar({ isOpen, onClose }) {
         {/* Luxury Brand Header with Custom Logo */}
         <div style={styles.brandContainer}>
           <HotelLogo size={44} showText={true} />
-          {onClose && (
-            <button style={styles.closeBtn} onClick={onClose} aria-label="Close sidebar">
-              <X size={20} color="#d4af37" />
+          {isOpen && onClose && (
+            <button style={{ ...styles.closeBtn, display: 'inline-flex' }} onClick={onClose} aria-label="Close sidebar">
+              <X size={20} color="#FAF7F2" />
             </button>
           )}
         </div>
@@ -72,7 +86,7 @@ export default function Sidebar({ isOpen, onClose }) {
         <nav style={styles.navContainer}>
           <div style={styles.navSectionLabel}>ROYAL PALACE MODULES</div>
           <ul style={styles.navList}>
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon
               return (
                 <li key={item.path}>
@@ -89,19 +103,19 @@ export default function Sidebar({ isOpen, onClose }) {
                         <div
                           style={{
                             ...styles.iconBox,
-                            backgroundColor: isActive ? 'rgba(212, 175, 55, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-                            border: isActive ? '1px solid rgba(212, 175, 55, 0.4)' : '1px solid transparent',
+                            backgroundColor: isActive ? 'rgba(250, 247, 242, 0.22)' : 'rgba(250, 247, 242, 0.08)',
+                            border: isActive ? '1px solid rgba(250, 247, 242, 0.45)' : '1px solid transparent',
                           }}
                         >
                           <Icon
                             size={18}
-                            color={isActive ? '#fde047' : '#94a3b8'}
+                            color={isActive ? '#FAF7F2' : '#E8D5CB'}
                           />
                         </div>
                         <span
                           style={{
                             ...styles.navText,
-                            color: isActive ? '#fef08a' : '#cbd5e1',
+                            color: isActive ? '#FFFFFF' : '#F3E5D0',
                             fontWeight: isActive ? '700' : '500',
                           }}
                         >
@@ -115,21 +129,85 @@ export default function Sidebar({ isOpen, onClose }) {
               )
             })}
           </ul>
+
+          {isSuperAdmin && (
+            <>
+              <div style={{ ...styles.navSectionLabel, marginTop: '18px' }}>ADMIN CONTROL PANEL</div>
+              <ul style={styles.navList}>
+                {adminNavItems.map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <li key={item.path}>
+                      <NavLink
+                        to={item.path}
+                        onClick={() => onClose && onClose()}
+                        style={({ isActive }) => ({
+                          ...styles.navLink,
+                          ...(isActive ? styles.navLinkActive : {}),
+                        })}
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <div
+                              style={{
+                                ...styles.iconBox,
+                                backgroundColor: isActive ? 'rgba(250, 247, 242, 0.22)' : 'rgba(250, 247, 242, 0.08)',
+                                border: isActive ? '1px solid rgba(250, 247, 242, 0.45)' : '1px solid transparent',
+                              }}
+                            >
+                              <Icon size={18} color={isActive ? '#FAF7F2' : '#E8D5CB'} />
+                            </div>
+                            <span
+                              style={{
+                                ...styles.navText,
+                                color: isActive ? '#FFFFFF' : '#F3E5D0',
+                                fontWeight: isActive ? '700' : '500',
+                              }}
+                            >
+                              {item.name}
+                            </span>
+                            {isActive && <div style={styles.activeGoldPill} />}
+                          </>
+                        )}
+                      </NavLink>
+                    </li>
+                  )
+                })}
+              </ul>
+            </>
+          )}
         </nav>
 
         {/* Luxury Profile & Logout Footer */}
         <div style={styles.footerContainer}>
-          <div style={styles.userInfo}>
+          <button
+            type="button"
+            onClick={() => {
+              if (onClose) onClose()
+              navigate(isSuperAdmin ? '/admin/users' : '/dashboard')
+            }}
+            title={isSuperAdmin ? 'Open Super Admin Management' : 'Return to Dashboard'}
+            style={{
+              ...styles.userInfo,
+              background: isSuperAdmin ? 'rgba(250, 247, 242, 0.12)' : 'transparent',
+              border: isSuperAdmin ? '1px solid rgba(250, 247, 242, 0.25)' : '1px solid transparent',
+              borderRadius: '10px',
+              padding: '6px 8px',
+              cursor: 'pointer',
+              width: '100%',
+              textAlign: 'left',
+            }}
+          >
             <div style={styles.avatar}>
-              {user?.full_name ? user.full_name.charAt(0).toUpperCase() : 'G'}
+              {(user?.full_name || user?.fullName) ? (user.full_name || user.fullName).charAt(0).toUpperCase() : 'G'}
             </div>
             <div style={styles.userMeta}>
-              <div style={styles.userName}>{user?.full_name || 'Administrator'}</div>
-              <div style={styles.userRole}>SUPER ADMIN</div>
+              <div style={styles.userName}>{user?.full_name || user?.fullName || 'System Administrator'}</div>
+              <div style={styles.userRole}>{String(user?.role || 'STAFF').replace(/_/g, ' ').toUpperCase()}</div>
             </div>
-          </div>
+          </button>
           <button style={styles.logoutBtn} onClick={handleLogout} title="Logout">
-            <LogOut size={16} color="#fca5a5" />
+            <LogOut size={16} color="#FFE4E6" />
             <span style={styles.logoutText}>Sign Out</span>
           </button>
         </div>
@@ -142,15 +220,15 @@ const styles = {
   backdrop: {
     position: 'fixed',
     inset: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: 'rgba(35, 20, 25, 0.55)',
     zIndex: 40,
     backdropFilter: 'blur(4px)',
   },
   sidebar: {
     width: '280px',
-    backgroundColor: '#090d16',
-    borderRight: '1px solid rgba(212, 175, 55, 0.2)',
-    boxShadow: '4px 0 25px rgba(0, 0, 0, 0.5)',
+    background: 'linear-gradient(180deg, #6B0F2A 0%, #520A20 60%, #3E0616 100%)',
+    borderRight: '1px solid rgba(243, 229, 208, 0.18)',
+    boxShadow: '6px 0 28px rgba(74, 9, 27, 0.22)',
     display: 'flex',
     flexDirection: 'column',
     height: '100vh',
@@ -171,8 +249,8 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.18)',
-    background: 'linear-gradient(180deg, rgba(212, 175, 55, 0.08) 0%, transparent 100%)',
+    borderBottom: '1px solid rgba(250, 247, 242, 0.15)',
+    background: 'linear-gradient(180deg, rgba(250, 247, 242, 0.08) 0%, transparent 100%)',
   },
   closeBtn: {
     display: 'none',
@@ -186,10 +264,10 @@ const styles = {
   navSectionLabel: {
     fontSize: '10px',
     fontWeight: '800',
-    color: '#d4af37',
+    color: '#F3E5D0',
     letterSpacing: '1px',
     padding: '0 10px 10px 10px',
-    opacity: 0.85,
+    opacity: 0.8,
   },
   navList: {
     listStyle: 'none',
@@ -207,9 +285,9 @@ const styles = {
     border: '1px solid transparent',
   },
   navLinkActive: {
-    background: 'linear-gradient(90deg, rgba(212, 175, 55, 0.18) 0%, rgba(212, 175, 55, 0.04) 100%)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
-    boxShadow: '0 0 15px rgba(212, 175, 55, 0.08)',
+    background: 'linear-gradient(90deg, rgba(250, 247, 242, 0.20) 0%, rgba(250, 247, 242, 0.06) 100%)',
+    border: '1px solid rgba(250, 247, 242, 0.36)',
+    boxShadow: '0 4px 12px rgba(42, 4, 15, 0.25)',
   },
   iconBox: {
     width: '32px',
@@ -234,13 +312,13 @@ const styles = {
     width: '4px',
     height: '18px',
     borderRadius: '4px',
-    background: 'linear-gradient(180deg, #fef08a 0%, #d4af37 100%)',
-    boxShadow: '0 0 8px #fef08a',
+    background: 'linear-gradient(180deg, #FFFFFF 0%, #F3E5D0 100%)',
+    boxShadow: '0 0 8px rgba(250, 247, 242, 0.6)',
   },
   footerContainer: {
     padding: '16px',
-    borderTop: '1px solid rgba(212, 175, 55, 0.18)',
-    backgroundColor: 'rgba(7, 10, 18, 0.7)',
+    borderTop: '1px solid rgba(250, 247, 242, 0.15)',
+    backgroundColor: 'rgba(42, 4, 15, 0.45)',
     display: 'flex',
     flexDirection: 'column',
     gap: '12px',
@@ -254,14 +332,14 @@ const styles = {
     width: '36px',
     height: '36px',
     borderRadius: '10px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
-    color: '#070a12',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
+    color: '#6B0F2A',
     fontWeight: '900',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: '15px',
-    boxShadow: '0 0 10px rgba(212, 175, 55, 0.35)',
+    boxShadow: '0 4px 10px rgba(42, 4, 15, 0.35)',
   },
   userMeta: {
     flex: 1,
@@ -270,7 +348,7 @@ const styles = {
   userName: {
     fontSize: '13px',
     fontWeight: '700',
-    color: '#f8fafc',
+    color: '#FAF7F2',
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -278,7 +356,7 @@ const styles = {
   userRole: {
     fontSize: '9px',
     fontWeight: '800',
-    color: '#fde047',
+    color: '#F3E5D0',
     letterSpacing: '0.6px',
   },
   logoutBtn: {
@@ -287,10 +365,10 @@ const styles = {
     justifyContent: 'center',
     gap: '8px',
     padding: '9px',
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-    border: '1px solid rgba(239, 68, 68, 0.3)',
+    backgroundColor: 'rgba(250, 247, 242, 0.10)',
+    border: '1px solid rgba(250, 247, 242, 0.28)',
     borderRadius: '8px',
-    color: '#fca5a5',
+    color: '#FFE4E6',
     fontSize: '12.5px',
     fontWeight: '700',
     transition: 'all 0.2s ease',

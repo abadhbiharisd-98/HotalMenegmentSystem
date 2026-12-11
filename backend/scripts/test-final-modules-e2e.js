@@ -48,7 +48,7 @@ async function runTests() {
   let testRoom = null;
 
   try {
-    const adminRes = await pool.query("SELECT * FROM users WHERE role = 'admin' LIMIT 1;");
+    const adminRes = await pool.query("SELECT * FROM users WHERE role IN ('SUPER_ADMIN', 'admin') LIMIT 1;");
     const admin = adminRes.rows[0];
     assert(!!admin, 'Admin user exists in PostgreSQL');
     adminToken = generateToken({ id: admin.id, email: admin.email, role: admin.role, fullName: admin.full_name });

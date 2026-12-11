@@ -300,14 +300,14 @@ export default function Invoices() {
         <div
           style={{
             ...styles.toast,
-            backgroundColor: toast.type === 'success' ? '#064e3b' : '#7f1d1d',
-            borderColor: toast.type === 'success' ? '#10b981' : '#f87171',
+            backgroundColor: toast.type === 'success' ? '#15803D' : '#B91C1C',
+            borderColor: toast.type === 'success' ? '#166534' : '#991B1B',
           }}
         >
           {toast.type === 'success' ? (
-            <CheckCircle2 size={18} color="#34d399" />
+            <CheckCircle2 size={18} color="#FFFFFF" />
           ) : (
-            <AlertCircle size={18} color="#fca5a5" />
+            <AlertCircle size={18} color="#FFFFFF" />
           )}
           <span style={styles.toastText}>{toast.message}</span>
           <button style={styles.toastClose} onClick={() => setToast(null)}>
@@ -320,7 +320,7 @@ export default function Invoices() {
       <div style={styles.headerCard}>
         <div style={styles.headerLeft}>
           <div style={styles.headerBadge}>
-            <Receipt size={14} color="#fef08a" />
+            <Receipt size={14} color="#F3E5D0" />
             <span>FINANCIAL BILLING & INVOICING</span>
           </div>
           <h1 style={styles.headerTitle}>Invoices & Billing Hub</h1>
@@ -331,15 +331,15 @@ export default function Invoices() {
 
         <div style={styles.headerRight}>
           <button style={styles.refreshBtn} onClick={handleExportInvoicesExcel} title="Download Excel (.xlsx)">
-            <FileSpreadsheet size={16} color="#4ade80" />
-            <span style={{ color: '#4ade80' }}>Excel</span>
+            <FileSpreadsheet size={16} color="#D1FAE5" />
+            <span style={{ color: '#D1FAE5' }}>Excel</span>
           </button>
           <button style={styles.refreshBtn} onClick={handleExportInvoicesPDF} title="Download Invoices PDF">
-            <Download size={16} color="#fde047" />
+            <Download size={16} color="#FAF7F2" />
             <span>PDF</span>
           </button>
           <button style={styles.generateBtn} onClick={openGenerateModal}>
-            <Plus size={18} color="#070a12" />
+            <Plus size={18} color="#6B0F2A" />
             <span>Generate Invoice</span>
           </button>
           <button
@@ -350,7 +350,7 @@ export default function Invoices() {
           >
             <RefreshCw
               size={16}
-              color="#d4af37"
+              color="#FAF7F2"
               style={{ animation: refreshing ? 'spin 0.8s linear infinite' : 'none' }}
             />
             <span>{refreshing ? 'Syncing...' : 'Sync Live DB'}</span>
@@ -389,37 +389,37 @@ export default function Invoices() {
       {/* Secondary Status Strip */}
       <div style={styles.statusStrip}>
         <div style={styles.statusItem}>
-          <FileText size={15} color="#d4af37" />
+          <FileText size={15} color="#6B0F2A" />
           <span style={styles.statusLabel}>Total Invoices:</span>
           <span style={styles.statusValue}>{stats.totalInvoices}</span>
         </div>
         <div style={styles.statusDivider} />
 
         <div style={styles.statusItem}>
-          <CheckCircle2 size={15} color="#34d399" />
+          <CheckCircle2 size={15} color="#15803D" />
           <span style={styles.statusLabel}>Paid In Full:</span>
-          <span style={{ ...styles.statusValue, color: '#34d399' }}>{stats.countPaid}</span>
+          <span style={{ ...styles.statusValue, color: '#15803D' }}>{stats.countPaid}</span>
         </div>
         <div style={styles.statusDivider} />
 
         <div style={styles.statusItem}>
-          <AlertCircle size={15} color="#fbbf24" />
+          <AlertCircle size={15} color="#B45309" />
           <span style={styles.statusLabel}>Partially Paid:</span>
-          <span style={{ ...styles.statusValue, color: '#fbbf24' }}>{stats.countPartial}</span>
+          <span style={{ ...styles.statusValue, color: '#B45309' }}>{stats.countPartial}</span>
         </div>
         <div style={styles.statusDivider} />
 
         <div style={styles.statusItem}>
-          <Clock size={15} color="#f87171" />
+          <Clock size={15} color="#B91C1C" />
           <span style={styles.statusLabel}>Unpaid / Overdue:</span>
-          <span style={{ ...styles.statusValue, color: '#f87171' }}>{stats.countUnpaid}</span>
+          <span style={{ ...styles.statusValue, color: '#B91C1C' }}>{stats.countUnpaid}</span>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
       <div style={styles.filterBarCard}>
         <div style={styles.searchWrapper}>
-          <Search size={16} color="#94a3b8" style={styles.searchIcon} />
+          <Search size={16} color="#6E5860" style={styles.searchIcon} />
           <input
             type="text"
             placeholder="Search by Invoice #, Guest Name, Mobile, Room #..."
@@ -429,7 +429,7 @@ export default function Invoices() {
           />
           {searchTerm && (
             <button style={styles.clearSearchBtn} onClick={() => setSearchTerm('')}>
-              <X size={14} color="#94a3b8" />
+              <X size={14} color="#6E5860" />
             </button>
           )}
         </div>
@@ -461,7 +461,7 @@ export default function Invoices() {
       <div style={styles.tableCard}>
         <div style={styles.tableHeaderSection}>
           <div style={styles.tableHeading}>
-            <FileText size={18} color="#d4af37" />
+            <FileText size={18} color="#6B0F2A" />
             <h2 style={styles.tableTitleText}>Generated Invoices Ledger</h2>
           </div>
           <span style={styles.tableSubtitleText}>
@@ -471,12 +471,12 @@ export default function Invoices() {
 
         {loading ? (
           <div style={styles.loadingBox}>
-            <RefreshCw size={24} color="#d4af37" style={{ animation: 'spin 1s linear infinite' }} />
+            <RefreshCw size={24} color="#6B0F2A" style={{ animation: 'spin 1s linear infinite' }} />
             <span style={styles.loadingText}>Synchronizing invoices from PostgreSQL...</span>
           </div>
         ) : filteredInvoices.length === 0 ? (
           <div style={styles.emptyBox}>
-            <Receipt size={48} color="#d4af37" style={{ opacity: 0.4 }} />
+            <Receipt size={48} color="#6B0F2A" style={{ opacity: 0.4 }} />
             <h3 style={styles.emptyTitle}>No Invoices Found</h3>
             <p style={styles.emptyDesc}>
               {searchTerm || statusFilter !== 'all'
@@ -603,17 +603,17 @@ export default function Invoices() {
                       <td style={styles.td}>
                         {isPaid ? (
                           <span style={styles.statusPaid}>
-                            <CheckCircle2 size={12} color="#34d399" />
+                            <CheckCircle2 size={12} color="#15803D" />
                             <span>Paid</span>
                           </span>
                         ) : isPartial ? (
                           <span style={styles.statusPartial}>
-                            <AlertCircle size={12} color="#fbbf24" />
+                            <AlertCircle size={12} color="#B45309" />
                             <span>Partial</span>
                           </span>
                         ) : (
                           <span style={styles.statusUnpaid}>
-                            <Clock size={12} color="#f87171" />
+                            <Clock size={12} color="#B91C1C" />
                             <span>Unpaid</span>
                           </span>
                         )}
@@ -626,7 +626,7 @@ export default function Invoices() {
                           onClick={() => handleViewInvoice(inv.id)}
                           title="View & Print Official Invoice"
                         >
-                          <Eye size={14} color="#fef08a" />
+                          <Eye size={14} color="#6B0F2A" />
                           <span>View Invoice</span>
                         </button>
                       </td>
@@ -648,7 +648,7 @@ export default function Invoices() {
             <div style={styles.modalHeader}>
               <div style={styles.modalTitleGroup}>
                 <div style={styles.modalIconWrap}>
-                  <Receipt size={20} color="#070a12" />
+                  <Receipt size={20} color="#FAF7F2" />
                 </div>
                 <div>
                   <h3 style={styles.modalHeading}>Generate Guest Stay Invoice</h3>
@@ -662,7 +662,7 @@ export default function Invoices() {
                 onClick={() => setIsGenerateModalOpen(false)}
                 disabled={generateSubmitting}
               >
-                <X size={18} color="#94a3b8" />
+                <X size={18} color="#6E5860" />
               </button>
             </div>
 
@@ -673,7 +673,7 @@ export default function Invoices() {
                   <label style={styles.label}>Select Reservation (Awaiting Invoice) *</label>
                   {eligibleReservations.length === 0 ? (
                     <div style={styles.noEligibleBox}>
-                      <AlertCircle size={16} color="#fbbf24" />
+                      <AlertCircle size={16} color="#B45309" />
                       <span>All active reservations already have invoices generated.</span>
                     </div>
                   ) : (
@@ -723,7 +723,7 @@ export default function Invoices() {
                       </div>
                       <div>
                         <span style={styles.folioSumLabel}>Payments Reconciled</span>
-                        <span style={{ ...styles.folioSumVal, color: '#34d399' }}>
+                        <span style={{ ...styles.folioSumVal, color: '#15803D' }}>
                           ₹{parseFloat(selectedReservation.total_paid).toLocaleString('en-IN')}
                         </span>
                       </div>
@@ -789,7 +789,7 @@ export default function Invoices() {
                     {modalCalculations.discount > 0 && (
                       <div style={styles.previewRow}>
                         <span>Discount Applied:</span>
-                        <span style={{ color: '#f87171' }}>-₹{modalCalculations.discount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                        <span style={{ color: '#B91C1C' }}>-₹{modalCalculations.discount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                       </div>
                     )}
                     {modalCalculations.tax > 0 && (
@@ -800,19 +800,19 @@ export default function Invoices() {
                     )}
                     <div style={styles.previewRowTotal}>
                       <span>Grand Total:</span>
-                      <span style={{ color: '#fef08a' }}>
+                      <span style={{ color: '#6B0F2A' }}>
                         ₹{modalCalculations.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
                     </div>
                     <div style={styles.previewRowBalance}>
                       <span>Payments Already Recorded:</span>
-                      <span style={{ color: '#34d399' }}>
+                      <span style={{ color: '#15803D' }}>
                         ₹{modalCalculations.paid.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
                     </div>
                     <div style={styles.previewRowBalance}>
                       <span>Balance Due on Invoice:</span>
-                      <span style={{ color: modalCalculations.due > 0 ? '#f87171' : '#34d399', fontWeight: '700' }}>
+                      <span style={{ color: modalCalculations.due > 0 ? '#B91C1C' : '#15803D', fontWeight: '700' }}>
                         ₹{modalCalculations.due.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </span>
                     </div>
@@ -835,7 +835,7 @@ export default function Invoices() {
                   style={styles.submitBtn}
                   disabled={generateSubmitting || eligibleReservations.length === 0}
                 >
-                  <Check size={16} color="#070a12" />
+                  <Check size={16} color="#FAF7F2" />
                   <span>
                     {generateSubmitting ? 'Generating Invoice...' : 'Generate & Issue Invoice'}
                   </span>
@@ -855,7 +855,7 @@ export default function Invoices() {
             <div style={styles.modalHeader} className="no-print">
               <div style={styles.modalTitleGroup}>
                 <div style={styles.modalIconWrap}>
-                  <FileText size={20} color="#070a12" />
+                  <FileText size={20} color="#FAF7F2" />
                 </div>
                 <div>
                   <h3 style={styles.modalHeading}>Guest Tax Invoice</h3>
@@ -866,18 +866,18 @@ export default function Invoices() {
               </div>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button style={styles.printBtn} onClick={() => exportInvoiceFolioPDF(invoiceFolioData)}>
-                  <Download size={16} color="#070a12" />
+                  <Download size={16} color="#FAF7F2" />
                   <span>Download PDF</span>
                 </button>
                 <button style={styles.printBtn} onClick={handlePrint}>
-                  <Printer size={16} color="#070a12" />
+                  <Printer size={16} color="#FAF7F2" />
                   <span>Print Invoice / PDF</span>
                 </button>
                 <button
                   style={styles.modalCloseBtn}
                   onClick={() => setInvoiceFolioData(null)}
                 >
-                  <X size={18} color="#94a3b8" />
+                  <X size={18} color="#6E5860" />
                 </button>
               </div>
             </div>
@@ -891,7 +891,7 @@ export default function Invoices() {
               {/* Hotel Brand Header */}
               <div style={styles.invoiceHeader}>
                 <div style={styles.brandRow}>
-                  <HotelLogo size={46} showText={true} />
+                  <HotelLogo size={46} showText={true} variant="onLight" />
                   <div style={styles.metaRight}>
                     <div style={styles.invoiceNumberBadge}>
                       {invoiceFolioData.invoice_number}
@@ -1049,7 +1049,7 @@ export default function Invoices() {
                 )}
                 <div style={styles.calcSummaryTotalRow}>
                   <span>Grand Total:</span>
-                  <span style={{ color: '#b45309', fontWeight: '800' }}>
+                  <span style={{ color: '#6B0F2A', fontWeight: '800' }}>
                     ₹{parseFloat(invoiceFolioData.total_amount).toLocaleString('en-IN', {
                       minimumFractionDigits: 2,
                     })}
@@ -1139,7 +1139,7 @@ export default function Invoices() {
               {/* Verification Seal & Signatures */}
               <div style={styles.footerRow}>
                 <div style={styles.sealBadge}>
-                  <ShieldCheck size={22} color="#b45309" />
+                  <ShieldCheck size={22} color="#6B0F2A" />
                   <div>
                     <span style={styles.sealTitle}>OFFICIAL HOTEL INVOICE</span>
                     <span style={styles.sealSub}>
@@ -1169,7 +1169,7 @@ export default function Invoices() {
                 Close Invoice
               </button>
               <button type="button" style={styles.printBtn} onClick={handlePrint}>
-                <Printer size={16} color="#070a12" />
+                <Printer size={16} color="#FAF7F2" />
                 <span>Print / Save PDF</span>
               </button>
             </div>
@@ -1180,13 +1180,13 @@ export default function Invoices() {
   )
 }
 
-// GITA DEVI HOTEL Luxury Dark & Gold Styling
+// GITA DEVI HOTEL Royal Burgundy & Off-White Styling
 const styles = {
   container: {
     padding: '24px',
-    backgroundColor: '#060913',
+    backgroundColor: '#FAF7F2',
     minHeight: '100vh',
-    color: '#ffffff',
+    color: '#231419',
     fontFamily: 'Inter, system-ui, sans-serif',
   },
   toast: {
@@ -1200,7 +1200,7 @@ const styles = {
     padding: '14px 20px',
     borderRadius: '8px',
     border: '1px solid',
-    boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+    boxShadow: '0 10px 25px rgba(74, 9, 27, 0.25)',
   },
   toastText: {
     fontSize: '14px',
@@ -1219,13 +1219,13 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '28px 32px',
-    backgroundColor: '#0a1020',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 55%, #4A091B 100%)',
     borderRadius: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    border: '1px solid rgba(243, 229, 208, 0.3)',
     marginBottom: '24px',
     flexWrap: 'wrap',
     gap: '20px',
-    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.4)',
+    boxShadow: '0 16px 32px rgba(74, 9, 27, 0.28)',
   },
   headerLeft: {
     flex: '1',
@@ -1236,25 +1236,25 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '6px 14px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     fontSize: '12px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#F3E5D0',
     letterSpacing: '0.05em',
     marginBottom: '12px',
   },
   headerTitle: {
     fontSize: '28px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#FAF7F2',
     margin: '0 0 8px 0',
     letterSpacing: '-0.02em',
   },
   headerSubtitle: {
     fontSize: '14px',
-    color: '#94a3b8',
+    color: '#F3E5D0',
     margin: 0,
     lineHeight: '1.5',
     maxWidth: '720px',
@@ -1263,19 +1263,21 @@ const styles = {
     display: 'flex',
     gap: '12px',
     alignItems: 'center',
+    flexWrap: 'wrap',
   },
   generateBtn: {
     display: 'inline-flex',
     alignItems: 'center',
     gap: '8px',
     padding: '12px 22px',
-    backgroundColor: '#d4af37',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
     border: 'none',
     borderRadius: '10px',
-    color: '#070a12',
+    color: '#6B0F2A',
     fontSize: '14px',
-    fontWeight: '700',
+    fontWeight: '800',
     cursor: 'pointer',
+    boxShadow: '0 6px 14px rgba(42, 4, 15, 0.25)',
     transition: 'all 0.2s ease',
   },
   refreshBtn: {
@@ -1283,10 +1285,10 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '12px 18px',
-    backgroundColor: 'rgba(212, 175, 55, 0.1)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '10px',
-    color: '#fef08a',
+    color: '#FAF7F2',
     fontSize: '14px',
     fontWeight: '600',
     cursor: 'pointer',
@@ -1303,10 +1305,11 @@ const styles = {
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: '12px',
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     padding: '14px 24px',
     borderRadius: '12px',
-    border: '1px solid rgba(212, 175, 55, 0.18)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
+    boxShadow: '0 4px 14px rgba(74, 9, 27, 0.05)',
     marginBottom: '24px',
   },
   statusItem: {
@@ -1316,17 +1319,17 @@ const styles = {
     fontSize: '13px',
   },
   statusLabel: {
-    color: '#94a3b8',
-    fontWeight: '500',
+    color: '#6E5860',
+    fontWeight: '600',
   },
   statusValue: {
-    color: '#ffffff',
-    fontWeight: '700',
+    color: '#231419',
+    fontWeight: '800',
   },
   statusDivider: {
     width: '1px',
     height: '18px',
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
+    backgroundColor: 'rgba(107, 15, 42, 0.16)',
   },
   filterBarCard: {
     display: 'flex',
@@ -1334,10 +1337,11 @@ const styles = {
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: '16px',
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     padding: '16px 20px',
     borderRadius: '14px',
-    border: '1px solid rgba(212, 175, 55, 0.18)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
+    boxShadow: '0 4px 14px rgba(74, 9, 27, 0.05)',
     marginBottom: '24px',
   },
   searchWrapper: {
@@ -1355,10 +1359,10 @@ const styles = {
   searchInput: {
     width: '100%',
     padding: '10px 36px 10px 38px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     boxSizing: 'border-box',
@@ -1381,28 +1385,29 @@ const styles = {
   },
   filterSelect: {
     padding: '10px 14px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#231419',
     fontSize: '13px',
+    fontWeight: '600',
     outline: 'none',
     cursor: 'pointer',
   },
   tableCard: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     overflow: 'hidden',
-    boxShadow: '0 10px 30px rgba(0,0,0,0.3)',
+    boxShadow: '0 6px 24px rgba(74, 9, 27, 0.06)',
   },
   tableHeaderSection: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '20px 24px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.12)',
-    backgroundColor: '#0d152a',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   tableHeading: {
     display: 'flex',
@@ -1412,12 +1417,12 @@ const styles = {
   tableTitleText: {
     fontSize: '17px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
     margin: 0,
   },
   tableSubtitleText: {
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   loadingBox: {
     display: 'flex',
@@ -1429,7 +1434,7 @@ const styles = {
   },
   loadingText: {
     fontSize: '14px',
-    color: '#cbd5e1',
+    color: '#4A353D',
   },
   emptyBox: {
     display: 'flex',
@@ -1443,12 +1448,12 @@ const styles = {
   emptyTitle: {
     fontSize: '18px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: '8px 0 4px 0',
   },
   emptyDesc: {
     fontSize: '14px',
-    color: '#94a3b8',
+    color: '#6E5860',
     maxWidth: '480px',
     margin: 0,
     lineHeight: '1.5',
@@ -1462,25 +1467,25 @@ const styles = {
     textAlign: 'left',
   },
   thRow: {
-    backgroundColor: 'rgba(212, 175, 55, 0.05)',
+    backgroundColor: '#FAF7F2',
   },
   th: {
     padding: '14px 20px',
     fontSize: '12px',
-    fontWeight: '700',
-    color: '#d4af37',
+    fontWeight: '800',
+    color: '#6B0F2A',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.18)',
   },
   tr: {
-    borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.08)',
     transition: 'background-color 0.15s ease',
   },
   td: {
     padding: '16px 20px',
     fontSize: '13px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     verticalAlign: 'middle',
   },
   invCol: {
@@ -1490,12 +1495,12 @@ const styles = {
   },
   invNumberText: {
     fontSize: '13px',
-    fontWeight: '700',
-    color: '#fef08a',
+    fontWeight: '800',
+    color: '#6B0F2A',
   },
   invDateText: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   guestCol: {
     display: 'flex',
@@ -1505,11 +1510,11 @@ const styles = {
   guestName: {
     fontSize: '14px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
   },
   roomSub: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   dateCol: {
     display: 'flex',
@@ -1519,15 +1524,16 @@ const styles = {
   dateVal: {
     fontSize: '13px',
     fontWeight: '600',
-    color: '#ffffff',
+    color: '#231419',
   },
   categorySub: {
     fontSize: '11px',
-    color: '#d4af37',
+    color: '#6B0F2A',
+    fontWeight: '600',
   },
   subtotalText: {
     fontSize: '13px',
-    color: '#cbd5e1',
+    color: '#3D2830',
   },
   taxDiscCol: {
     display: 'flex',
@@ -1536,20 +1542,20 @@ const styles = {
   },
   discBadge: {
     fontSize: '11px',
-    color: '#f87171',
+    color: '#B91C1C',
   },
   taxBadge: {
     fontSize: '11px',
-    color: '#38bdf8',
+    color: '#1D4ED8',
   },
   noTaxBadge: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   grandTotalText: {
     fontSize: '14px',
-    fontWeight: '700',
-    color: '#fef08a',
+    fontWeight: '800',
+    color: '#6B0F2A',
   },
   folioCol: {
     display: 'flex',
@@ -1558,16 +1564,17 @@ const styles = {
   },
   paidBadge: {
     fontSize: '11px',
-    color: '#34d399',
+    color: '#15803D',
+    fontWeight: '600',
   },
   dueBadge: {
     fontSize: '11px',
-    color: '#f87171',
+    color: '#B91C1C',
     fontWeight: '600',
   },
   settledBadge: {
     fontSize: '11px',
-    color: '#34d399',
+    color: '#15803D',
     fontWeight: '600',
   },
   statusPaid: {
@@ -1575,9 +1582,9 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '4px 8px',
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: 'rgba(21, 128, 61, 0.1)',
     borderRadius: '4px',
-    color: '#34d399',
+    color: '#15803D',
     fontSize: '12px',
     fontWeight: '600',
   },
@@ -1586,9 +1593,9 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '4px 8px',
-    backgroundColor: 'rgba(251, 191, 36, 0.12)',
+    backgroundColor: 'rgba(180, 83, 9, 0.1)',
     borderRadius: '4px',
-    color: '#fbbf24',
+    color: '#B45309',
     fontSize: '12px',
     fontWeight: '600',
   },
@@ -1597,9 +1604,9 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '4px 8px',
-    backgroundColor: 'rgba(248, 113, 113, 0.12)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
     borderRadius: '4px',
-    color: '#f87171',
+    color: '#B91C1C',
     fontSize: '12px',
     fontWeight: '600',
   },
@@ -1608,12 +1615,12 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '6px 12px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '6px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
-    fontWeight: '600',
+    fontWeight: '700',
     cursor: 'pointer',
   },
   // Modal Styles
@@ -1623,7 +1630,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(4, 7, 16, 0.85)',
+    backgroundColor: 'rgba(35, 20, 25, 0.55)',
     backdropFilter: 'blur(6px)',
     display: 'flex',
     alignItems: 'center',
@@ -1632,22 +1639,22 @@ const styles = {
     padding: '20px',
   },
   modalBox: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     width: '100%',
     maxWidth: '620px',
     maxHeight: '90vh',
     overflowY: 'auto',
-    boxShadow: '0 25px 50px rgba(0, 0, 0, 0.6)',
+    boxShadow: '0 25px 50px rgba(74, 9, 27, 0.22)',
   },
   modalHeader: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '20px 24px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.18)',
-    backgroundColor: '#0d152a',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   modalTitleGroup: {
     display: 'flex',
@@ -1658,7 +1665,7 @@ const styles = {
     width: '36px',
     height: '36px',
     borderRadius: '8px',
-    backgroundColor: '#d4af37',
+    backgroundColor: '#6B0F2A',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1666,12 +1673,12 @@ const styles = {
   modalHeading: {
     fontSize: '18px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#6B0F2A',
     margin: '0 0 2px 0',
   },
   modalSubheading: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   modalCloseBtn: {
     background: 'none',
@@ -1693,24 +1700,24 @@ const styles = {
   },
   label: {
     fontSize: '12px',
-    fontWeight: '600',
-    color: '#cbd5e1',
+    fontWeight: '700',
+    color: '#3D2830',
   },
   input: {
     padding: '10px 14px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
   },
   select: {
     padding: '10px 14px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     cursor: 'pointer',
@@ -1722,26 +1729,27 @@ const styles = {
   },
   taxNotice: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     marginTop: '2px',
   },
   errorText: {
     fontSize: '12px',
-    color: '#f87171',
+    color: '#B91C1C',
   },
   noEligibleBox: {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
     padding: '12px',
-    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+    backgroundColor: 'rgba(180, 83, 9, 0.08)',
+    border: '1px solid rgba(180, 83, 9, 0.25)',
     borderRadius: '8px',
-    color: '#fde047',
+    color: '#B45309',
     fontSize: '13px',
   },
   folioSummaryCard: {
-    backgroundColor: 'rgba(212, 175, 55, 0.05)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '10px',
     padding: '14px',
   },
@@ -1753,18 +1761,18 @@ const styles = {
   },
   folioSumLabel: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     display: 'block',
     marginBottom: '2px',
   },
   folioSumVal: {
     fontSize: '13px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
   },
   previewCalculationCard: {
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '10px',
     padding: '14px 18px',
     display: 'flex',
@@ -1775,15 +1783,15 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     fontSize: '13px',
-    color: '#cbd5e1',
+    color: '#4A353D',
   },
   previewRowTotal: {
     display: 'flex',
     justifyContent: 'space-between',
     fontSize: '14px',
     fontWeight: '800',
-    color: '#ffffff',
-    borderTop: '1px solid rgba(212, 175, 55, 0.2)',
+    color: '#231419',
+    borderTop: '1px solid rgba(107, 15, 42, 0.16)',
     paddingTop: '8px',
     marginTop: '4px',
   },
@@ -1797,15 +1805,15 @@ const styles = {
     justifyContent: 'flex-end',
     gap: '12px',
     padding: '18px 24px',
-    borderTop: '1px solid rgba(212, 175, 55, 0.15)',
-    backgroundColor: '#0d152a',
+    borderTop: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   cancelBtn: {
     padding: '10px 18px',
-    backgroundColor: 'transparent',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#94a3b8',
+    color: '#3D2830',
     fontSize: '13px',
     fontWeight: '600',
     cursor: 'pointer',
@@ -1815,10 +1823,10 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 22px',
-    backgroundColor: '#d4af37',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
     border: 'none',
     borderRadius: '8px',
-    color: '#070a12',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '700',
     cursor: 'pointer',
@@ -1828,10 +1836,10 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '8px 16px',
-    backgroundColor: '#d4af37',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
     border: 'none',
     borderRadius: '6px',
-    color: '#070a12',
+    color: '#FAF7F2',
     fontSize: '12px',
     fontWeight: '700',
     cursor: 'pointer',
@@ -1859,7 +1867,7 @@ const styles = {
   invoiceNumberBadge: {
     fontSize: '17px',
     fontWeight: '800',
-    color: '#b45309',
+    color: '#6B0F2A',
     letterSpacing: '0.05em',
   },
   metaDate: {
@@ -1971,21 +1979,21 @@ const styles = {
     alignItems: 'center',
     gap: '10px',
     padding: '10px 16px',
-    border: '2px solid #d97706',
+    border: '2px solid #6B0F2A',
     borderRadius: '8px',
-    backgroundColor: '#fffbeb',
+    backgroundColor: '#FAF7F2',
   },
   sealTitle: {
     fontSize: '11px',
     fontWeight: '800',
-    color: '#92400e',
+    color: '#6B0F2A',
     display: 'block',
     letterSpacing: '0.04em',
   },
   sealSub: {
     fontSize: '10px',
     fontWeight: '700',
-    color: '#b45309',
+    color: '#831434',
     display: 'block',
   },
   signatureBlock: {

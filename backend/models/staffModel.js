@@ -424,7 +424,10 @@ const Staff = {
     }
 
     // Safety guard: if staff is tied to primary admin user, reject deletion
-    if (existing.user_id === 1 || (existing.user_role === "admin" && existing.id === 1)) {
+    if (
+      existing.user_id === 1 ||
+      ((existing.user_role === "admin" || existing.user_role === "SUPER_ADMIN") && existing.id === 1)
+    ) {
       throw new Error("Cannot delete primary System Administrator account.");
     }
 

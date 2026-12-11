@@ -332,8 +332,8 @@ export default function Rooms() {
         <div
           style={{
             ...styles.toast,
-            backgroundColor: toast.type === 'success' ? 'rgba(16, 185, 129, 0.95)' : 'rgba(239, 68, 68, 0.95)',
-            borderColor: toast.type === 'success' ? '#34d399' : '#f87171',
+            backgroundColor: toast.type === 'success' ? 'rgba(21, 128, 61, 0.96)' : 'rgba(185, 28, 28, 0.96)',
+            borderColor: toast.type === 'success' ? '#16a34a' : '#dc2626',
           }}
         >
           {toast.type === 'success' ? (
@@ -352,7 +352,7 @@ export default function Rooms() {
       <div style={styles.headerCard}>
         <div style={styles.headerLeft}>
           <div style={styles.headerBadge}>
-            <Building size={14} color="#fef08a" />
+            <Building size={14} color="#FAF7F2" />
             <span>ROOM INVENTORY MANAGEMENT</span>
           </div>
           <h1 style={styles.headerTitle}>Rooms & Suites Directory</h1>
@@ -363,7 +363,7 @@ export default function Rooms() {
 
         <div style={styles.headerRight}>
           <button style={styles.addBtn} onClick={openAddModal}>
-            <Plus size={18} color="#070a12" />
+            <Plus size={18} color="#6B0F2A" />
             <span>Add New Room</span>
           </button>
           <button
@@ -374,7 +374,7 @@ export default function Rooms() {
           >
             <RefreshCw
               size={16}
-              color="#d4af37"
+              color="#FAF7F2"
               style={{ animation: refreshing ? 'spin 0.8s linear infinite' : 'none' }}
             />
             <span>{refreshing ? 'Syncing...' : 'Sync Live DB'}</span>
@@ -389,12 +389,12 @@ export default function Rooms() {
           value={metrics.total}
           subtitle="Registered in PostgreSQL"
           icon={BedDouble}
-          gradient="linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)"
-          bgSoft="rgba(212, 175, 55, 0.15)"
-          iconColor="#fbbf24"
+          gradient="linear-gradient(135deg, #831434 0%, #6B0F2A 50%, #4A091B 100%)"
+          bgSoft="rgba(107, 15, 42, 0.10)"
+          iconColor="#6B0F2A"
           badge="Total Inventory"
-          badgeColor="#fef08a"
-          badgeBg="rgba(212, 175, 55, 0.2)"
+          badgeColor="#6B0F2A"
+          badgeBg="rgba(107, 15, 42, 0.10)"
           loading={loading}
           delay={50}
         />
@@ -403,12 +403,12 @@ export default function Rooms() {
           value={metrics.available}
           subtitle="Ready for guest check-in"
           icon={DoorOpen}
-          gradient="linear-gradient(135deg, #a7f3d0 0%, #10b981 50%, #047857 100%)"
-          bgSoft="rgba(16, 185, 129, 0.15)"
-          iconColor="#34d399"
+          gradient="linear-gradient(135deg, #16a34a 0%, #15803d 50%, #14532d 100%)"
+          bgSoft="rgba(21, 128, 61, 0.10)"
+          iconColor="#15803D"
           badge={metrics.total > 0 ? `${Math.round((metrics.available / metrics.total) * 100)}% Free` : '0%'}
-          badgeColor="#6ee7b7"
-          badgeBg="rgba(16, 185, 129, 0.2)"
+          badgeColor="#15803D"
+          badgeBg="rgba(21, 128, 61, 0.10)"
           loading={loading}
           delay={100}
         />
@@ -417,12 +417,12 @@ export default function Rooms() {
           value={metrics.occupied}
           subtitle="In-house guest occupancy"
           icon={DoorClosed}
-          gradient="linear-gradient(135deg, #fed7aa 0%, #f59e0b 50%, #b45309 100%)"
-          bgSoft="rgba(245, 158, 11, 0.15)"
-          iconColor="#fbbf24"
+          gradient="linear-gradient(135deg, #d97706 0%, #b45309 50%, #78350f 100%)"
+          bgSoft="rgba(180, 83, 9, 0.10)"
+          iconColor="#B45309"
           badge={metrics.total > 0 ? `${Math.round((metrics.occupied / metrics.total) * 100)}% Booked` : '0%'}
-          badgeColor="#fde047"
-          badgeBg="rgba(245, 158, 11, 0.2)"
+          badgeColor="#B45309"
+          badgeBg="rgba(180, 83, 9, 0.10)"
           loading={loading}
           delay={150}
         />
@@ -431,12 +431,12 @@ export default function Rooms() {
           value={metrics.maintenance}
           subtitle="Repair or cleaning hold"
           icon={Wrench}
-          gradient="linear-gradient(135deg, #fecdd3 0%, #f43f5e 50%, #9f1239 100%)"
-          bgSoft="rgba(244, 63, 94, 0.15)"
-          iconColor="#fb7185"
+          gradient="linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #7f1d1d 100%)"
+          bgSoft="rgba(185, 28, 28, 0.10)"
+          iconColor="#B91C1C"
           badge={metrics.maintenance > 0 ? 'Action Needed' : 'All Clear'}
-          badgeColor="#fda4af"
-          badgeBg="rgba(244, 63, 94, 0.2)"
+          badgeColor="#B91C1C"
+          badgeBg="rgba(185, 28, 28, 0.10)"
           loading={loading}
           delay={200}
         />
@@ -445,7 +445,7 @@ export default function Rooms() {
       {/* API Error Alert if any */}
       {apiError && (
         <div style={styles.errorAlert}>
-          <AlertCircle size={18} color="#f87171" />
+          <AlertCircle size={18} color="#B91C1C" />
           <span>{apiError}</span>
           <button style={styles.retryBtn} onClick={() => setRefreshTrigger((prev) => prev + 1)}>
             Retry
@@ -456,7 +456,7 @@ export default function Rooms() {
       {/* Control Bar: Search, Category Filter, Status Filter, View Mode */}
       <div style={styles.controlsCard}>
         <div style={styles.searchWrapper}>
-          <Search size={18} color="#94a3b8" style={styles.searchIcon} />
+          <Search size={18} color="#6E5860" style={styles.searchIcon} />
           <input
             type="text"
             placeholder="Search by Room Number (e.g. 101, 202)..."
@@ -466,7 +466,7 @@ export default function Rooms() {
           />
           {searchTerm && (
             <button style={styles.clearSearchBtn} onClick={() => setSearchTerm('')}>
-              <X size={15} color="#94a3b8" />
+              <X size={15} color="#6E5860" />
             </button>
           )}
         </div>
@@ -474,7 +474,7 @@ export default function Rooms() {
         <div style={styles.filtersWrapper}>
           {/* Room Type Filter */}
           <div style={styles.filterGroup}>
-            <Layers size={14} color="#d4af37" />
+            <Layers size={14} color="#6B0F2A" />
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
@@ -491,7 +491,7 @@ export default function Rooms() {
 
           {/* Status Filter */}
           <div style={styles.filterGroup}>
-            <Filter size={14} color="#d4af37" />
+            <Filter size={14} color="#6B0F2A" />
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
@@ -506,7 +506,7 @@ export default function Rooms() {
 
           {/* Sort By */}
           <div style={styles.filterGroup}>
-            <ArrowUpDown size={14} color="#d4af37" />
+            <ArrowUpDown size={14} color="#6B0F2A" />
             <select
               value={`${sortBy}-${sortOrder}`}
               onChange={(e) => {
@@ -581,12 +581,12 @@ export default function Rooms() {
 
         {loading ? (
           <div style={styles.loadingState}>
-            <RefreshCw size={26} color="#d4af37" style={{ animation: 'spin 1s linear infinite' }} />
+            <RefreshCw size={26} color="#6B0F2A" style={{ animation: 'spin 1s linear infinite' }} />
             <span>Loading rooms from PostgreSQL...</span>
           </div>
         ) : filteredRooms.length === 0 ? (
           <div style={styles.emptyState}>
-            <BedDouble size={48} color="#94a3b8" style={{ opacity: 0.5 }} />
+            <BedDouble size={48} color="#6B0F2A" style={{ opacity: 0.4 }} />
             <h3 style={styles.emptyTitle}>No Rooms Match Your Criteria</h3>
             <p style={styles.emptyText}>
               Try adjusting your search query, room category, or status filter.
@@ -658,26 +658,26 @@ export default function Rooms() {
                           style={{
                             ...styles.statusBadge,
                             backgroundColor: isAvailable
-                              ? 'rgba(16, 185, 129, 0.15)'
+                              ? 'rgba(21, 128, 61, 0.10)'
                               : isOccupied
-                              ? 'rgba(245, 158, 11, 0.18)'
-                              : 'rgba(244, 63, 94, 0.15)',
+                              ? 'rgba(180, 83, 9, 0.10)'
+                              : 'rgba(185, 28, 28, 0.10)',
                             borderColor: isAvailable
-                              ? 'rgba(16, 185, 129, 0.4)'
+                              ? 'rgba(21, 128, 61, 0.35)'
                               : isOccupied
-                              ? 'rgba(245, 158, 11, 0.45)'
-                              : 'rgba(244, 63, 94, 0.4)',
-                            color: isAvailable ? '#6ee7b7' : isOccupied ? '#fde047' : '#fda4af',
+                              ? 'rgba(180, 83, 9, 0.35)'
+                              : 'rgba(185, 28, 28, 0.35)',
+                            color: isAvailable ? '#15803D' : isOccupied ? '#B45309' : '#B91C1C',
                           }}
                         >
                           <span
                             style={{
                               ...styles.statusDot,
                               backgroundColor: isAvailable
-                                ? '#10b981'
+                                ? '#15803D'
                                 : isOccupied
-                                ? '#f59e0b'
-                                : '#f43f5e',
+                                ? '#B45309'
+                                : '#B91C1C',
                             }}
                           />
                           {room.status.toUpperCase()}
@@ -691,7 +691,7 @@ export default function Rooms() {
                             onClick={() => openEditModal(room)}
                             title="Edit room configuration"
                           >
-                            <Pencil size={15} color="#d4af37" />
+                            <Pencil size={15} color="#6B0F2A" />
                             <span>Edit</span>
                           </button>
 
@@ -707,7 +707,7 @@ export default function Rooms() {
                                 : 'Delete room record'
                             }
                           >
-                            <Trash2 size={15} color={isOccupied ? '#64748b' : '#f87171'} />
+                            <Trash2 size={15} color={isOccupied ? '#9E8B92' : '#B91C1C'} />
                             <span>Delete</span>
                           </button>
                         </div>
@@ -735,22 +735,22 @@ export default function Rooms() {
                       style={{
                         ...styles.statusBadge,
                         backgroundColor: isAvailable
-                          ? 'rgba(16, 185, 129, 0.15)'
+                          ? 'rgba(21, 128, 61, 0.10)'
                           : isOccupied
-                          ? 'rgba(245, 158, 11, 0.18)'
-                          : 'rgba(244, 63, 94, 0.15)',
+                          ? 'rgba(180, 83, 9, 0.10)'
+                          : 'rgba(185, 28, 28, 0.10)',
                         borderColor: isAvailable
-                          ? 'rgba(16, 185, 129, 0.4)'
+                          ? 'rgba(21, 128, 61, 0.35)'
                           : isOccupied
-                          ? 'rgba(245, 158, 11, 0.45)'
-                          : 'rgba(244, 63, 94, 0.4)',
-                        color: isAvailable ? '#6ee7b7' : isOccupied ? '#fde047' : '#fda4af',
+                          ? 'rgba(180, 83, 9, 0.35)'
+                          : 'rgba(185, 28, 28, 0.35)',
+                        color: isAvailable ? '#15803D' : isOccupied ? '#B45309' : '#B91C1C',
                       }}
                     >
                       <span
                         style={{
                           ...styles.statusDot,
-                          backgroundColor: isAvailable ? '#10b981' : isOccupied ? '#f59e0b' : '#f43f5e',
+                          backgroundColor: isAvailable ? '#15803D' : isOccupied ? '#B45309' : '#B91C1C',
                         }}
                       />
                       {room.status.toUpperCase()}
@@ -780,7 +780,7 @@ export default function Rooms() {
                       style={styles.cardEditBtn}
                       onClick={() => openEditModal(room)}
                     >
-                      <Pencil size={14} color="#d4af37" />
+                      <Pencil size={14} color="#6B0F2A" />
                       <span>Edit Room</span>
                     </button>
                     <button
@@ -791,7 +791,7 @@ export default function Rooms() {
                       onClick={() => openDeleteModal(room)}
                       title={isOccupied ? 'Occupied room cannot be deleted' : 'Delete'}
                     >
-                      <Trash2 size={14} color={isOccupied ? '#64748b' : '#f87171'} />
+                      <Trash2 size={14} color={isOccupied ? '#9E8B92' : '#B91C1C'} />
                       <span>Delete</span>
                     </button>
                   </div>
@@ -809,7 +809,7 @@ export default function Rooms() {
             <div style={styles.modalHeader}>
               <div style={styles.modalHeaderLeft}>
                 <div style={styles.modalIconWrap}>
-                  <BedDouble size={20} color="#d4af37" />
+                  <BedDouble size={20} color="#6B0F2A" />
                 </div>
                 <div>
                   <h3 style={styles.modalTitle}>
@@ -828,7 +828,7 @@ export default function Rooms() {
                 onClick={() => setIsModalOpen(false)}
                 disabled={isSubmitting}
               >
-                <X size={20} color="#94a3b8" />
+                <X size={20} color="#6E5860" />
               </button>
             </div>
 
@@ -851,7 +851,7 @@ export default function Rooms() {
                     }}
                     style={{
                       ...styles.input,
-                      borderColor: formErrors.roomNumber ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.roomNumber ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                   />
                   {formErrors.roomNumber && (
@@ -878,7 +878,7 @@ export default function Rooms() {
                     }}
                     style={{
                       ...styles.input,
-                      borderColor: formErrors.floor ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.floor ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                   />
                   {formErrors.floor && <span style={styles.errorText}>{formErrors.floor}</span>}
@@ -895,7 +895,7 @@ export default function Rooms() {
                   onChange={(e) => handleTypeChange(e.target.value)}
                   style={{
                     ...styles.select,
-                    borderColor: formErrors.roomTypeId ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                    borderColor: formErrors.roomTypeId ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                   }}
                 >
                   <option value="">Select Room Type...</option>
@@ -930,7 +930,7 @@ export default function Rooms() {
                     }}
                     style={{
                       ...styles.input,
-                      borderColor: formErrors.pricePerNight ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.pricePerNight ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                   />
                   {formErrors.pricePerNight && (
@@ -968,7 +968,7 @@ export default function Rooms() {
                 <button type="submit" style={styles.submitBtn} disabled={isSubmitting}>
                   {isSubmitting ? (
                     <>
-                      <RefreshCw size={16} color="#070a12" style={{ animation: 'spin 0.8s linear infinite' }} />
+                      <RefreshCw size={16} color="#FAF7F2" style={{ animation: 'spin 0.8s linear infinite' }} />
                       <span>Saving Room...</span>
                     </>
                   ) : (
@@ -987,7 +987,7 @@ export default function Rooms() {
           <div style={styles.deleteModalBox} onClick={(e) => e.stopPropagation()}>
             <div style={styles.deleteHeader}>
               <div style={styles.deleteIconWrap}>
-                <ShieldAlert size={24} color="#f87171" />
+                <ShieldAlert size={24} color="#B91C1C" />
               </div>
               <div>
                 <h3 style={styles.deleteTitle}>Delete Room #{roomToDelete.room_number}</h3>
@@ -1000,7 +1000,7 @@ export default function Rooms() {
             {roomToDelete.status === 'occupied' ? (
               /* Blocked Safeguard Alert */
               <div style={styles.safeguardBlockedBox}>
-                <AlertCircle size={20} color="#f59e0b" style={{ flexShrink: 0 }} />
+                <AlertCircle size={20} color="#B45309" style={{ flexShrink: 0 }} />
                 <div>
                   <h4 style={styles.blockedTitle}>Deletion Blocked by System Safeguard</h4>
                   <p style={styles.blockedDesc}>
@@ -1097,10 +1097,10 @@ const styles = {
     borderRadius: '4px',
   },
   headerCard: {
-    background: 'linear-gradient(135deg, #060913 0%, #0c1326 40%, #131f3c 75%, #080d1a 100%)',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 50%, #4A091B 100%)',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
-    boxShadow: '0 20px 40px -10px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(254, 240, 138, 0.25)',
+    border: '1px solid rgba(243, 229, 208, 0.32)',
+    boxShadow: '0 18px 40px -10px rgba(74, 9, 27, 0.38), inset 0 1px 0 rgba(250, 247, 242, 0.25)',
     padding: '30px 34px',
     display: 'flex',
     alignItems: 'center',
@@ -1120,9 +1120,9 @@ const styles = {
     gap: '8px',
     padding: '5px 14px',
     borderRadius: '20px',
-    background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(180, 83, 9, 0.18) 100%)',
-    border: '1px solid rgba(212, 175, 55, 0.45)',
-    color: '#fef08a',
+    background: 'rgba(250, 247, 242, 0.14)',
+    border: '1px solid rgba(250, 247, 242, 0.36)',
+    color: '#FAF7F2',
     fontSize: '11px',
     fontWeight: '800',
     width: 'fit-content',
@@ -1132,14 +1132,14 @@ const styles = {
   headerTitle: {
     fontSize: '28px',
     fontWeight: '900',
-    color: '#fef08a',
+    color: '#FAF7F2',
     letterSpacing: '0.5px',
-    textShadow: '0 0 20px rgba(212, 175, 55, 0.4), 0 2px 10px rgba(0, 0, 0, 0.7)',
+    textShadow: '0 2px 12px rgba(42, 4, 15, 0.45)',
     margin: 0,
   },
   headerSubtitle: {
     fontSize: '13.5px',
-    color: '#cbd5e1',
+    color: '#F3E5D0',
     lineHeight: '1.5',
     margin: 0,
   },
@@ -1154,13 +1154,13 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '12px 22px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
-    border: '1px solid #fef08a',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #FAF7F2 65%, #F3E5D0 100%)',
+    border: '1px solid rgba(250, 247, 242, 0.9)',
     borderRadius: '12px',
     fontSize: '13.5px',
     fontWeight: '800',
-    color: '#070a12',
-    boxShadow: '0 0 20px rgba(212, 175, 55, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6)',
+    color: '#6B0F2A',
+    boxShadow: '0 8px 20px rgba(42, 4, 15, 0.28)',
     transition: 'all 0.2s ease',
   },
   refreshBtn: {
@@ -1168,12 +1168,12 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '12px 18px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(250, 247, 242, 0.14)',
+    border: '1px solid rgba(250, 247, 242, 0.36)',
     borderRadius: '12px',
     fontSize: '13px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#FAF7F2',
     transition: 'all 0.2s ease',
   },
   summaryGrid: {
@@ -1186,26 +1186,26 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '14px 18px',
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    border: '1px solid rgba(239, 68, 68, 0.4)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.3)',
     borderRadius: '12px',
-    color: '#fca5a5',
+    color: '#B91C1C',
     fontSize: '13.5px',
   },
   retryBtn: {
     padding: '4px 12px',
-    backgroundColor: 'rgba(239, 68, 68, 0.3)',
-    border: '1px solid rgba(239, 68, 68, 0.5)',
+    backgroundColor: '#B91C1C',
+    border: '1px solid #B91C1C',
     borderRadius: '6px',
     color: '#ffffff',
     fontSize: '12px',
     fontWeight: '700',
   },
   controlsCard: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
+    boxShadow: '0 6px 20px rgba(74, 9, 27, 0.06)',
     padding: '18px 22px',
     display: 'flex',
     alignItems: 'center',
@@ -1228,10 +1228,10 @@ const styles = {
   searchInput: {
     width: '100%',
     padding: '11px 40px 11px 42px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '10px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13.5px',
     outline: 'none',
     transition: 'all 0.2s ease',
@@ -1255,15 +1255,15 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '10px',
     padding: '4px 12px',
   },
   selectFilter: {
     backgroundColor: 'transparent',
     border: 'none',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12.5px',
     fontWeight: '700',
     outline: 'none',
@@ -1272,29 +1272,29 @@ const styles = {
   },
   viewToggleGroup: {
     display: 'flex',
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     borderRadius: '10px',
     padding: '3px',
   },
   viewBtn: {
     padding: '6px 10px',
     borderRadius: '7px',
-    color: '#94a3b8',
+    color: '#6E5860',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     transition: 'all 0.15s ease',
   },
   viewBtnActive: {
-    backgroundColor: 'rgba(212, 175, 55, 0.25)',
-    color: '#fef08a',
+    backgroundColor: '#6B0F2A',
+    color: '#FAF7F2',
   },
   tableCard: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '18px',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
-    boxShadow: '0 12px 32px rgba(0, 0, 0, 0.6)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
+    boxShadow: '0 8px 24px rgba(74, 9, 27, 0.06)',
     padding: '24px',
     display: 'flex',
     flexDirection: 'column',
@@ -1310,19 +1310,19 @@ const styles = {
   tableCardTitle: {
     fontSize: '17px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#6B0F2A',
     margin: 0,
   },
   tableCardSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   resetFiltersBtn: {
     padding: '6px 14px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
   },
@@ -1332,7 +1332,7 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
     gap: '14px',
-    color: '#cbd5e1',
+    color: '#4A353D',
     fontSize: '14px',
     fontWeight: '600',
   },
@@ -1347,22 +1347,22 @@ const styles = {
   emptyTitle: {
     fontSize: '17px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: '6px 0 0 0',
   },
   emptyText: {
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
     maxWidth: '400px',
     margin: 0,
   },
   emptyActionBtn: {
     marginTop: '10px',
     padding: '8px 18px',
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
+    backgroundColor: 'rgba(107, 15, 42, 0.10)',
+    border: '1px solid rgba(107, 15, 42, 0.28)',
     borderRadius: '10px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '13px',
     fontWeight: '700',
   },
@@ -1377,15 +1377,16 @@ const styles = {
   },
   th: {
     padding: '14px 16px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.25)',
-    color: '#d4af37',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.18)',
+    backgroundColor: '#FAF7F2',
+    color: '#6B0F2A',
     fontWeight: '800',
     fontSize: '11.5px',
     textTransform: 'uppercase',
     letterSpacing: '0.8px',
   },
   tr: {
-    borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.08)',
     transition: 'background-color 0.15s ease',
   },
   td: {
@@ -1395,13 +1396,13 @@ const styles = {
   roomPill: {
     display: 'inline-flex',
     padding: '5px 12px',
-    background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.2) 0%, rgba(180, 83, 9, 0.15) 100%)',
+    background: 'rgba(107, 15, 42, 0.08)',
     borderRadius: '10px',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
   },
   roomPillText: {
     fontWeight: '900',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '14px',
     letterSpacing: '0.5px',
   },
@@ -1412,16 +1413,16 @@ const styles = {
   },
   typeName: {
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '14px',
   },
   capacityBadge: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontWeight: '500',
   },
   floorText: {
-    color: '#cbd5e1',
+    color: '#4A353D',
     fontWeight: '600',
   },
   priceContainer: {
@@ -1432,12 +1433,12 @@ const styles = {
   priceValue: {
     fontSize: '15px',
     fontWeight: '900',
-    color: '#fde047',
-    textShadow: '0 0 10px rgba(212, 175, 55, 0.2)',
+    color: '#6B0F2A',
+    textShadow: 'none',
   },
   priceUnit: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   statusBadge: {
     display: 'inline-flex',
@@ -1466,10 +1467,10 @@ const styles = {
     alignItems: 'center',
     gap: '5px',
     padding: '6px 12px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
     transition: 'all 0.15s ease',
@@ -1479,19 +1480,19 @@ const styles = {
     alignItems: 'center',
     gap: '5px',
     padding: '6px 12px',
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-    border: '1px solid rgba(239, 68, 68, 0.35)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.28)',
     borderRadius: '8px',
-    color: '#f87171',
+    color: '#B91C1C',
     fontSize: '12px',
     fontWeight: '700',
     transition: 'all 0.15s ease',
   },
   deleteBtnDisabled: {
-    opacity: 0.4,
+    opacity: 0.45,
     cursor: 'not-allowed',
-    borderColor: 'rgba(148, 163, 184, 0.2)',
-    backgroundColor: 'rgba(148, 163, 184, 0.05)',
+    borderColor: 'rgba(110, 88, 96, 0.2)',
+    backgroundColor: 'rgba(110, 88, 96, 0.05)',
   },
   cardsGrid: {
     display: 'grid',
@@ -1499,14 +1500,14 @@ const styles = {
     gap: '18px',
   },
   roomCard: {
-    backgroundColor: '#070c18',
+    backgroundColor: '#FAF7F2',
     borderRadius: '14px',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     padding: '20px',
     display: 'flex',
     flexDirection: 'column',
     gap: '16px',
-    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.5)',
+    boxShadow: '0 4px 14px rgba(74, 9, 27, 0.06)',
   },
   roomCardTop: {
     display: 'flex',
@@ -1521,14 +1522,14 @@ const styles = {
   cardTypeName: {
     fontSize: '16px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
     margin: 0,
   },
   cardDetailsRow: {
     display: 'flex',
     gap: '8px',
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   cardDetailItem: {
     fontWeight: '500',
@@ -1542,17 +1543,17 @@ const styles = {
   cardPrice: {
     fontSize: '18px',
     fontWeight: '900',
-    color: '#fde047',
+    color: '#6B0F2A',
   },
   cardPriceUnit: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   roomCardActions: {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+    borderTop: '1px solid rgba(107, 15, 42, 0.10)',
     paddingTop: '14px',
   },
   cardEditBtn: {
@@ -1562,10 +1563,10 @@ const styles = {
     justifyContent: 'center',
     gap: '6px',
     padding: '8px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
   },
@@ -1575,10 +1576,10 @@ const styles = {
     justifyContent: 'center',
     gap: '6px',
     padding: '8px 14px',
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-    border: '1px solid rgba(239, 68, 68, 0.35)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.28)',
     borderRadius: '8px',
-    color: '#f87171',
+    color: '#B91C1C',
     fontSize: '12px',
     fontWeight: '700',
   },
@@ -1588,7 +1589,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    backgroundColor: 'rgba(35, 20, 25, 0.6)',
     backdropFilter: 'blur(5px)',
     display: 'flex',
     alignItems: 'center',
@@ -1597,10 +1598,10 @@ const styles = {
     padding: '20px',
   },
   modalBox: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.45)',
-    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(212, 175, 55, 0.15)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
+    boxShadow: '0 24px 60px rgba(74, 9, 27, 0.22)',
     width: '100%',
     maxWidth: '560px',
     overflow: 'hidden',
@@ -1608,7 +1609,7 @@ const styles = {
   },
   modalHeader: {
     padding: '22px 26px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -1622,8 +1623,8 @@ const styles = {
     width: '42px',
     height: '42px',
     borderRadius: '12px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1631,12 +1632,12 @@ const styles = {
   modalTitle: {
     fontSize: '18px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: 0,
   },
   modalSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   modalCloseBtn: {
     padding: '6px',
@@ -1664,33 +1665,33 @@ const styles = {
   label: {
     fontSize: '12.5px',
     fontWeight: '700',
-    color: '#cbd5e1',
+    color: '#4A353D',
   },
   requiredMark: {
-    color: '#f87171',
+    color: '#B91C1C',
   },
   input: {
     padding: '11px 14px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '10px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13.5px',
     outline: 'none',
   },
   select: {
     padding: '11px 14px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '10px',
-    color: '#fef08a',
+    color: '#231419',
     fontSize: '13.5px',
     outline: 'none',
     cursor: 'pointer',
   },
   errorText: {
     fontSize: '11.5px',
-    color: '#f87171',
+    color: '#B91C1C',
     fontWeight: '600',
   },
   modalActions: {
@@ -1702,10 +1703,10 @@ const styles = {
   },
   cancelBtn: {
     padding: '10px 20px',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '10px',
-    color: '#cbd5e1',
+    color: '#4A353D',
     fontSize: '13px',
     fontWeight: '700',
   },
@@ -1714,19 +1715,19 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 22px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
-    border: '1px solid #fef08a',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
+    border: '1px solid #6B0F2A',
     borderRadius: '10px',
-    color: '#070a12',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '800',
-    boxShadow: '0 0 16px rgba(212, 175, 55, 0.35)',
+    boxShadow: '0 6px 16px rgba(107, 15, 42, 0.25)',
   },
   deleteModalBox: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '20px',
-    border: '1px solid rgba(239, 68, 68, 0.45)',
-    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(239, 68, 68, 0.15)',
+    border: '1px solid rgba(185, 28, 28, 0.35)',
+    boxShadow: '0 24px 60px rgba(74, 9, 27, 0.22)',
     width: '100%',
     maxWidth: '520px',
     padding: '26px',
@@ -1744,8 +1745,8 @@ const styles = {
     width: '46px',
     height: '46px',
     borderRadius: '14px',
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    border: '1px solid rgba(239, 68, 68, 0.35)',
+    backgroundColor: 'rgba(185, 28, 28, 0.10)',
+    border: '1px solid rgba(185, 28, 28, 0.28)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1753,30 +1754,30 @@ const styles = {
   deleteTitle: {
     fontSize: '18px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#B91C1C',
     margin: 0,
   },
   deleteSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   safeguardBlockedBox: {
     display: 'flex',
     gap: '14px',
     padding: '16px',
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-    border: '1px solid rgba(245, 158, 11, 0.4)',
+    backgroundColor: 'rgba(180, 83, 9, 0.08)',
+    border: '1px solid rgba(180, 83, 9, 0.3)',
     borderRadius: '12px',
   },
   blockedTitle: {
     fontSize: '14px',
     fontWeight: '800',
-    color: '#fde047',
+    color: '#B45309',
     margin: '0 0 6px 0',
   },
   blockedDesc: {
     fontSize: '12.5px',
-    color: '#cbd5e1',
+    color: '#4A353D',
     lineHeight: '1.5',
     margin: 0,
   },
@@ -1787,7 +1788,7 @@ const styles = {
   },
   deleteWarningText: {
     fontSize: '14px',
-    color: '#ffffff',
+    color: '#231419',
     lineHeight: '1.5',
     margin: 0,
   },
@@ -1796,15 +1797,15 @@ const styles = {
     alignItems: 'center',
     gap: '10px',
     padding: '8px 14px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    backgroundColor: '#FAF7F2',
     borderRadius: '8px',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     fontSize: '12px',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   deleteSubtext: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
     margin: 0,
   },
   confirmDeleteBtn: {
@@ -1812,12 +1813,12 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 20px',
-    backgroundColor: '#dc2626',
-    border: '1px solid #ef4444',
+    backgroundColor: '#B91C1C',
+    border: '1px solid #991B1B',
     borderRadius: '10px',
     color: '#ffffff',
     fontSize: '13px',
     fontWeight: '800',
-    boxShadow: '0 0 16px rgba(239, 68, 68, 0.35)',
+    boxShadow: '0 6px 16px rgba(185, 28, 28, 0.28)',
   },
 }

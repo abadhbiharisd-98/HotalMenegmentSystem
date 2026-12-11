@@ -12,25 +12,27 @@ const {
   deleteAttendance,
   getAttendanceReports,
 } = require("../controllers/attendanceController");
-const { authenticateJWT, authorizeRoles } = require("../middleware/authMiddleware");
+const { authenticateJWT, requirePermission } = require("../middleware/authMiddleware");
+const { auditModuleChanges } = require("../middleware/auditMiddleware");
 
 // All attendance routes require valid JWT authentication
 router.use(authenticateJWT);
+router.use(auditModuleChanges("attendance"));
 
 // Specific named collection endpoints (defined before :id to prevent collision)
-router.get("/stats", getAttendanceStats);
-router.get("/daily", getDailyAttendanceSheet);
-router.get("/reports", getAttendanceReports);
-router.get("/staff/:staffId", getEmployeeAttendanceHistory);
+router.get("/stats", requirePermission("attendance", "VIEW"), getAttendanceStats);
+router.get("/daily", requirePermission("attendance", "VIEW"), getDailyAttendanceSheet);
+router.get("/reports", requirePermission("attendance", "VIEW"), getAttendanceReports);
+router.get("/staff/:staffId", requirePermission("attendance", "VIEW"), getEmployeeAttendanceHistory);
 
 // General listing and creation
-router.get("/", getAttendanceDirectory);
-router.post("/", authorizeRoles("admin", "manager"), createAttendance);
-router.post("/batch", authorizeRoles("admin", "manager"), batchMarkAttendance);
+router.get("/", requirePermission("attendance", "VIEW"), getAttendanceDirectory);
+router.post("/", requirePermission("attendance", "CREATE"), createAttendance);
+router.post("/batch", requirePermission("attendance", "CREATE"), batchMarkAttendance);
 
 // Single record operations
-router.get("/:id", getAttendanceById);
-router.put("/:id", authorizeRoles("admin", "manager"), updateAttendance);
-router.delete("/:id", authorizeRoles("admin", "manager"), deleteAttendance);
+router.get("/:id", requirePermission("attendance", "VIEW"), getAttendanceById);
+router.put("/:id", requirePermission("attendance", "EDIT"), updateAttendance);
+router.delete("/:id", requirePermission("attendance", "DELETE"), deleteAttendance);
 
 module.exports = router;

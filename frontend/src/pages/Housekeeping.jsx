@@ -169,12 +169,12 @@ export default function Housekeeping() {
 
   return (
     <div style={styles.container}>
-      {toast && <div style={{ ...styles.toast, borderColor: toast.type === 'error' ? '#ef4444' : '#d4af37' }}>{toast.message}</div>}
+      {toast && <div style={{ ...styles.toast, borderColor: toast.type === 'error' ? '#B91C1C' : '#6B0F2A', color: toast.type === 'error' ? '#B91C1C' : '#6B0F2A' }}>{toast.message}</div>}
 
       <div style={styles.header}>
         <div>
           <div style={styles.badge}>
-            <Crown size={13} color="#fde047" />
+            <Crown size={13} color="#6B0F2A" />
             <span>ROOM TURNOVER &amp; SANITATION TRACKING</span>
           </div>
           <h1 style={styles.title}>Housekeeping Operations</h1>
@@ -200,12 +200,12 @@ export default function Housekeeping() {
       {/* KPIs */}
       <div style={styles.kpiGrid}>
         {[
-          { label: 'TOTAL TASKS', value: stats.total_tasks, color: '#fef08a' },
-          { label: 'PENDING', value: stats.pending_tasks, color: '#fb923c' },
-          { label: 'IN PROGRESS', value: stats.in_progress_tasks, color: '#60a5fa' },
-          { label: 'COMPLETED / VERIFIED', value: stats.completed_tasks, color: '#4ade80' },
-          { label: 'ROOMS CLEANING NOW', value: stats.rooms?.cleaning_rooms || 0, color: '#93c5fd' },
-          { label: 'ROOMS AVAILABLE', value: stats.rooms?.available_rooms || 0, color: '#4ade80' },
+          { label: 'TOTAL TASKS', value: stats.total_tasks, color: '#6B0F2A' },
+          { label: 'PENDING', value: stats.pending_tasks, color: '#B45309' },
+          { label: 'IN PROGRESS', value: stats.in_progress_tasks, color: '#1D4ED8' },
+          { label: 'COMPLETED / VERIFIED', value: stats.completed_tasks, color: '#15803D' },
+          { label: 'ROOMS CLEANING NOW', value: stats.rooms?.cleaning_rooms || 0, color: '#1D4ED8' },
+          { label: 'ROOMS AVAILABLE', value: stats.rooms?.available_rooms || 0, color: '#15803D' },
         ].map((k) => (
           <div key={k.label} style={styles.kpiCard}>
             <div style={styles.kpiLabel}>{k.label}</div>
@@ -220,15 +220,15 @@ export default function Housekeeping() {
         <div style={styles.roomChips}>
           {rooms.map((r) => {
             const colorMap = {
-              available: { bg: 'rgba(34,197,94,0.14)', border: 'rgba(34,197,94,0.4)', text: '#4ade80' },
-              occupied: { bg: 'rgba(212,175,55,0.14)', border: 'rgba(212,175,55,0.45)', text: '#fde047' },
-              cleaning: { bg: 'rgba(59,130,246,0.18)', border: 'rgba(59,130,246,0.45)', text: '#93c5fd' },
-              maintenance: { bg: 'rgba(239,68,68,0.15)', border: 'rgba(239,68,68,0.45)', text: '#fca5a5' },
+              available: { bg: 'rgba(21,128,61,0.10)', border: 'rgba(21,128,61,0.35)', text: '#15803D' },
+              occupied: { bg: 'rgba(107,15,42,0.10)', border: 'rgba(107,15,42,0.35)', text: '#6B0F2A' },
+              cleaning: { bg: 'rgba(29,78,216,0.10)', border: 'rgba(29,78,216,0.35)', text: '#1D4ED8' },
+              maintenance: { bg: 'rgba(185,28,28,0.10)', border: 'rgba(185,28,28,0.35)', text: '#B91C1C' },
             }
             const c = colorMap[r.status] || colorMap.available
             return (
               <div key={r.id} style={{ ...styles.roomChip, backgroundColor: c.bg, borderColor: c.border }}>
-                <div style={{ fontWeight: '800', color: '#f8fafc', fontSize: '13px' }}>Room {r.room_number}</div>
+                <div style={{ fontWeight: '800', color: '#231419', fontSize: '13px' }}>Room {r.room_number}</div>
                 <div style={{ fontSize: '10.5px', fontWeight: '700', color: c.text }}>{String(r.status).toUpperCase()}</div>
               </div>
             )
@@ -239,7 +239,7 @@ export default function Housekeeping() {
       {/* Filters */}
       <div style={styles.filterBar}>
         <div style={styles.searchBox}>
-          <Search size={15} color="#94a3b8" />
+          <Search size={15} color="#6E5860" />
           <input style={styles.searchInput} placeholder="Search room number, staff name, notes..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <select style={styles.input} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
@@ -285,16 +285,16 @@ export default function Housekeeping() {
                   <tr key={t.id} style={styles.tr}>
                     <td style={styles.td}>{String(t.scheduled_date).split('T')[0]}</td>
                     <td style={styles.td}>
-                      <div style={{ fontWeight: '800', color: '#fef08a' }}>Room {t.room_number}</div>
-                      <div style={{ fontSize: '11px', color: '#94a3b8' }}>{t.room_type} • {t.room_status}</div>
+                      <div style={{ fontWeight: '800', color: '#6B0F2A' }}>Room {t.room_number}</div>
+                      <div style={{ fontSize: '11px', color: '#6E5860' }}>{t.room_type} • {t.room_status}</div>
                     </td>
                     <td style={styles.td}>{String(t.task_type).replace('_', ' ').toUpperCase()}</td>
-                    <td style={styles.td}>{t.staff_name || <span style={{ color: '#64748b' }}>Unassigned</span>}</td>
+                    <td style={styles.td}>{t.staff_name || <span style={{ color: '#7C656D' }}>Unassigned</span>}</td>
                     <td style={styles.td}>
                       <span style={{
                         ...styles.pill,
-                        color: t.priority === 'urgent' || t.priority === 'high' ? '#fca5a5' : '#fde047',
-                        backgroundColor: t.priority === 'urgent' || t.priority === 'high' ? 'rgba(239,68,68,0.18)' : 'rgba(212,175,55,0.14)',
+                        color: t.priority === 'urgent' || t.priority === 'high' ? '#B91C1C' : '#6B0F2A',
+                        backgroundColor: t.priority === 'urgent' || t.priority === 'high' ? 'rgba(185,28,28,0.10)' : 'rgba(107,15,42,0.10)',
                       }}>
                         {String(t.priority).toUpperCase()}
                       </span>
@@ -328,7 +328,7 @@ export default function Housekeeping() {
         <div style={styles.modalOverlay}>
           <div style={styles.modalBox}>
             <div style={styles.modalHeader}>
-              <h2 style={styles.modalTitle}><Sparkles size={18} color="#d4af37" /><span>{editing ? 'Edit Housekeeping Task' : 'Assign Housekeeping Task'}</span></h2>
+              <h2 style={styles.modalTitle}><Sparkles size={18} color="#6B0F2A" /><span>{editing ? 'Edit Housekeeping Task' : 'Assign Housekeeping Task'}</span></h2>
               <button style={styles.closeBtn} onClick={() => setModalOpen(false)}><X size={18} /></button>
             </div>
             <form onSubmit={handleSave} style={styles.modalForm}>
@@ -377,7 +377,7 @@ export default function Housekeeping() {
                   </select>
                 </div>
               </div>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#e2e8f0' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#231419' }}>
                 <input type="checkbox" checked={Boolean(form.sync_room_status)} onChange={(e) => setForm({ ...form, sync_room_status: e.target.checked })} />
                 <span>Auto-sync Room Status (Cleaning when In Progress → Available when Completed)</span>
               </label>
@@ -398,47 +398,47 @@ export default function Housekeeping() {
 }
 
 const styles = {
-  container: { padding: '24px', color: '#f8fafc', maxWidth: '1440px', margin: '0 auto' },
-  toast: { position: 'fixed', top: '24px', right: '24px', zIndex: 1000, padding: '12px 18px', borderRadius: '12px', backgroundColor: '#0f172a', border: '1px solid #d4af37', color: '#fef08a', fontWeight: '700', fontSize: '13px' },
+  container: { padding: '24px', color: '#231419', maxWidth: '1440px', margin: '0 auto' },
+  toast: { position: 'fixed', top: '24px', right: '24px', zIndex: 1000, padding: '12px 18px', borderRadius: '12px', backgroundColor: '#FFFFFF', border: '1px solid #6B0F2A', color: '#6B0F2A', fontWeight: '700', fontSize: '13px', boxShadow: '0 10px 28px rgba(74, 9, 27, 0.16)' },
   header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '18px' },
-  badge: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 12px', borderRadius: '999px', backgroundColor: 'rgba(212, 175, 55, 0.14)', border: '1px solid rgba(212, 175, 55, 0.35)', fontSize: '11px', fontWeight: '700', color: '#fde047' },
-  title: { fontSize: '28px', fontWeight: '900', color: '#fef08a', margin: '8px 0 4px' },
-  subtitle: { fontSize: '13.5px', color: '#94a3b8', margin: 0 },
+  badge: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 12px', borderRadius: '999px', backgroundColor: 'rgba(107, 15, 42, 0.08)', border: '1px solid rgba(107, 15, 42, 0.25)', fontSize: '11px', fontWeight: '700', color: '#6B0F2A' },
+  title: { fontSize: '28px', fontWeight: '900', color: '#6B0F2A', margin: '8px 0 4px' },
+  subtitle: { fontSize: '13.5px', color: '#6E5860', margin: 0 },
   actions: { display: 'flex', gap: '8px', flexWrap: 'wrap' },
-  btnGold: { display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '10px 16px', borderRadius: '10px', border: 'none', background: 'linear-gradient(135deg, #fde047, #d4af37)', color: '#090d16', fontWeight: '800', fontSize: '13px', cursor: 'pointer' },
-  btnExcel: { display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(34,197,94,0.4)', backgroundColor: 'rgba(34,197,94,0.14)', color: '#4ade80', fontWeight: '700', fontSize: '13px', cursor: 'pointer' },
-  btnSecondary: { display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(212, 175, 55, 0.3)', backgroundColor: '#0f172a', color: '#fde047', fontWeight: '600', fontSize: '13px', cursor: 'pointer' },
+  btnGold: { display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '10px 16px', borderRadius: '10px', border: 'none', background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)', color: '#FAF7F2', fontWeight: '800', fontSize: '13px', cursor: 'pointer' },
+  btnExcel: { display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(21,128,61,0.35)', backgroundColor: 'rgba(21,128,61,0.10)', color: '#15803D', fontWeight: '700', fontSize: '13px', cursor: 'pointer' },
+  btnSecondary: { display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(107, 15, 42, 0.25)', backgroundColor: '#FFFFFF', color: '#6B0F2A', fontWeight: '600', fontSize: '13px', cursor: 'pointer' },
   kpiGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px', marginBottom: '18px' },
-  kpiCard: { backgroundColor: '#0f172a', borderRadius: '12px', padding: '14px', border: '1px solid rgba(212, 175, 55, 0.22)' },
-  kpiLabel: { fontSize: '10.5px', fontWeight: '800', color: '#94a3b8', marginBottom: '6px' },
+  kpiCard: { backgroundColor: '#FFFFFF', borderRadius: '12px', padding: '14px', border: '1px solid rgba(107, 15, 42, 0.16)', boxShadow: '0 4px 14px rgba(74, 9, 27, 0.05)' },
+  kpiLabel: { fontSize: '10.5px', fontWeight: '800', color: '#6E5860', marginBottom: '6px' },
   kpiVal: { fontSize: '22px', fontWeight: '900' },
-  card: { backgroundColor: '#0f172a', borderRadius: '16px', padding: '18px', border: '1px solid rgba(212, 175, 55, 0.22)', marginBottom: '18px' },
-  cardTitle: { fontSize: '15px', fontWeight: '800', color: '#fef08a', margin: '0 0 12px' },
+  card: { backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '18px', border: '1px solid rgba(107, 15, 42, 0.16)', boxShadow: '0 6px 20px rgba(74, 9, 27, 0.06)', marginBottom: '18px' },
+  cardTitle: { fontSize: '15px', fontWeight: '800', color: '#6B0F2A', margin: '0 0 12px' },
   roomChips: { display: 'flex', flexWrap: 'wrap', gap: '10px' },
   roomChip: { padding: '8px 14px', borderRadius: '10px', border: '1px solid', minWidth: '105px' },
-  filterBar: { display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '10px', padding: '14px', borderRadius: '14px', backgroundColor: '#0f172a', border: '1px solid rgba(212, 175, 55, 0.22)', marginBottom: '18px' },
-  searchBox: { display: 'flex', alignItems: 'center', gap: '8px', padding: '0 12px', borderRadius: '9px', border: '1px solid rgba(212, 175, 55, 0.28)', backgroundColor: '#090d16' },
-  searchInput: { background: 'transparent', border: 'none', color: '#f8fafc', outline: 'none', width: '100%', fontSize: '13px', padding: '9px 0' },
-  input: { padding: '9px 11px', borderRadius: '9px', border: '1px solid rgba(212, 175, 55, 0.28)', backgroundColor: '#090d16', color: '#f8fafc', fontSize: '13px', width: '100%', boxSizing: 'border-box' },
+  filterBar: { display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '10px', padding: '14px', borderRadius: '14px', backgroundColor: '#FFFFFF', border: '1px solid rgba(107, 15, 42, 0.16)', boxShadow: '0 4px 14px rgba(74, 9, 27, 0.05)', marginBottom: '18px' },
+  searchBox: { display: 'flex', alignItems: 'center', gap: '8px', padding: '0 12px', borderRadius: '9px', border: '1px solid rgba(107, 15, 42, 0.24)', backgroundColor: '#FAF7F2' },
+  searchInput: { background: 'transparent', border: 'none', color: '#231419', outline: 'none', width: '100%', fontSize: '13px', padding: '9px 0' },
+  input: { padding: '9px 11px', borderRadius: '9px', border: '1px solid rgba(107, 15, 42, 0.24)', backgroundColor: '#FAF7F2', color: '#231419', fontSize: '13px', width: '100%', boxSizing: 'border-box' },
   tableWrap: { overflowX: 'auto' },
   table: { width: '100%', borderCollapse: 'collapse' },
-  th: { textAlign: 'left', padding: '11px 12px', fontSize: '11px', fontWeight: '800', color: '#d4af37', borderBottom: '1px solid rgba(212, 175, 55, 0.25)', whiteSpace: 'nowrap' },
-  tr: { borderBottom: '1px solid rgba(255, 255, 255, 0.05)' },
-  td: { padding: '11px 12px', fontSize: '13px', color: '#cbd5e1', whiteSpace: 'nowrap' },
-  emptyTd: { textAlign: 'center', padding: '32px', color: '#94a3b8' },
-  pill: { padding: '3px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: '700', backgroundColor: 'rgba(212,175,55,0.15)', color: '#fef08a' },
-  iconBtn: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(212,175,55,0.3)', backgroundColor: '#090d16', color: '#fde047', cursor: 'pointer' },
-  iconBtnBlue: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(59,130,246,0.4)', backgroundColor: 'rgba(59,130,246,0.15)', color: '#93c5fd', cursor: 'pointer' },
-  iconBtnGreen: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(34,197,94,0.4)', backgroundColor: 'rgba(34,197,94,0.15)', color: '#4ade80', cursor: 'pointer' },
-  iconBtnRed: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(239,68,68,0.4)', backgroundColor: 'rgba(239,68,68,0.15)', color: '#fca5a5', cursor: 'pointer' },
-  modalOverlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' },
-  modalBox: { width: '100%', maxWidth: '660px', backgroundColor: '#0f172a', borderRadius: '16px', border: '1px solid rgba(212,175,55,0.4)', padding: '22px', maxHeight: '90vh', overflowY: 'auto' },
+  th: { textAlign: 'left', padding: '11px 12px', fontSize: '11px', fontWeight: '800', color: '#6B0F2A', backgroundColor: '#FAF7F2', borderBottom: '1px solid rgba(107, 15, 42, 0.18)', whiteSpace: 'nowrap' },
+  tr: { borderBottom: '1px solid rgba(107, 15, 42, 0.08)' },
+  td: { padding: '11px 12px', fontSize: '13px', color: '#3D2830', whiteSpace: 'nowrap' },
+  emptyTd: { textAlign: 'center', padding: '32px', color: '#6E5860' },
+  pill: { padding: '3px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: '700', backgroundColor: 'rgba(107,15,42,0.10)', color: '#6B0F2A' },
+  iconBtn: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(107,15,42,0.28)', backgroundColor: '#FAF7F2', color: '#6B0F2A', cursor: 'pointer' },
+  iconBtnBlue: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(29,78,216,0.3)', backgroundColor: 'rgba(29,78,216,0.08)', color: '#1D4ED8', cursor: 'pointer' },
+  iconBtnGreen: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(21,128,61,0.3)', backgroundColor: 'rgba(21,128,61,0.08)', color: '#15803D', cursor: 'pointer' },
+  iconBtnRed: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(185,28,28,0.3)', backgroundColor: 'rgba(185,28,28,0.08)', color: '#B91C1C', cursor: 'pointer' },
+  modalOverlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(35,20,25,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' },
+  modalBox: { width: '100%', maxWidth: '660px', backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid rgba(107,15,42,0.25)', boxShadow: '0 24px 50px rgba(74,9,27,0.2)', padding: '22px', color: '#231419', maxHeight: '90vh', overflowY: 'auto' },
   modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' },
-  modalTitle: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '18px', fontWeight: '800', color: '#fef08a', margin: 0 },
-  closeBtn: { background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer' },
+  modalTitle: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '18px', fontWeight: '800', color: '#6B0F2A', margin: 0 },
+  closeBtn: { background: 'transparent', border: 'none', color: '#6E5860', cursor: 'pointer' },
   modalForm: { display: 'flex', flexDirection: 'column', gap: '12px' },
   formGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' },
   field: { display: 'flex', flexDirection: 'column', gap: '5px' },
-  label: { fontSize: '12px', fontWeight: '700', color: '#cbd5e1' },
+  label: { fontSize: '12px', fontWeight: '700', color: '#4A353D' },
   modalFooter: { display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '8px' },
 }

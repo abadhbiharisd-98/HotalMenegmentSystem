@@ -27,9 +27,9 @@ async function seedAdmin() {
     process.exit(1);
   }
 
-  // 2. Check if an admin already exists (Prevent duplicate/overwriting)
+  // 2. Check if a Super Admin already exists (Prevent duplicate/overwriting)
   const existingAdminRes = await pool.query(
-    "SELECT id, full_name, email, role, created_at FROM users WHERE role = 'admin' LIMIT 1;"
+    "SELECT id, full_name, email, role, created_at FROM users WHERE role IN ('SUPER_ADMIN', 'admin') LIMIT 1;"
   );
 
   if (existingAdminRes.rows.length > 0) {
@@ -69,15 +69,21 @@ async function seedAdmin() {
   // 5. Hash password with bcrypt
   const passwordHash = await hashPassword(password);
 
-  // 6. Insert admin into PostgreSQL
+  // 6. Insert Super Admin into PostgreSQL
   const insertRes = await pool.query(
     `INSERT INTO users (full_name, email, password_hash, role, phone, status)
-     VALUES ($1, $2, $3, 'admin', $4, 'active')
+     VALUES ($1, $2, $3, 'SUPER_ADMIN', $4, 'active')
      RETURNING id, full_name, email, role, status, created_at`,
     [fullName, email, passwordHash, phone]
   );
 
   const newAdmin = insertRes.rows[0];
+  await pool.query(
+    `INSERT INTO user_roles (user_id, role_id)
+     SELECT $1, id FROM roles WHERE code = 'SUPER_ADMIN'
+     ON CONFLICT DO NOTHING;`,
+    [newAdmin.id]
+  ).catch(() => {});
   console.log("SUCCESS: Initial Admin user created successfully!");
   console.log(`- Admin ID: ${newAdmin.id}`);
   console.log(`- Name    : ${newAdmin.full_name}`);

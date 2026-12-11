@@ -281,35 +281,35 @@ export default function Payments() {
       case 'cash':
         return (
           <span style={styles.methodBadgeCash}>
-            <Banknote size={12} color="#34d399" />
+            <Banknote size={12} color="#15803D" />
             <span>Cash</span>
           </span>
         )
       case 'upi':
         return (
           <span style={styles.methodBadgeUpi}>
-            <QrCode size={12} color="#38bdf8" />
+            <QrCode size={12} color="#1D4ED8" />
             <span>UPI</span>
           </span>
         )
       case 'credit_card':
         return (
           <span style={styles.methodBadgeCard}>
-            <CreditCard size={12} color="#fef08a" />
+            <CreditCard size={12} color="#6B0F2A" />
             <span>Credit Card</span>
           </span>
         )
       case 'debit_card':
         return (
           <span style={styles.methodBadgeCard}>
-            <CreditCard size={12} color="#fde047" />
+            <CreditCard size={12} color="#B45309" />
             <span>Debit Card</span>
           </span>
         )
       case 'bank_transfer':
         return (
           <span style={styles.methodBadgeBank}>
-            <Building2 size={12} color="#c084fc" />
+            <Building2 size={12} color="#6D28D9" />
             <span>Bank Transfer</span>
           </span>
         )
@@ -351,14 +351,14 @@ export default function Payments() {
         <div
           style={{
             ...styles.toast,
-            backgroundColor: toast.type === 'success' ? '#064e3b' : '#7f1d1d',
-            borderColor: toast.type === 'success' ? '#10b981' : '#f87171',
+            backgroundColor: toast.type === 'success' ? '#15803D' : '#B91C1C',
+            borderColor: toast.type === 'success' ? '#166534' : '#991B1B',
           }}
         >
           {toast.type === 'success' ? (
-            <CheckCircle2 size={18} color="#34d399" />
+            <CheckCircle2 size={18} color="#FFFFFF" />
           ) : (
-            <AlertCircle size={18} color="#fca5a5" />
+            <AlertCircle size={18} color="#FFFFFF" />
           )}
           <span style={styles.toastText}>{toast.message}</span>
           <button style={styles.toastClose} onClick={() => setToast(null)}>
@@ -371,7 +371,7 @@ export default function Payments() {
       <div style={styles.headerCard}>
         <div style={styles.headerLeft}>
           <div style={styles.headerBadge}>
-            <Wallet size={14} color="#fef08a" />
+            <Wallet size={14} color="#F3E5D0" />
             <span>FINANCIAL TREASURY & COLLECTIONS</span>
           </div>
           <h1 style={styles.headerTitle}>Payments & Revenue Ledger</h1>
@@ -401,8 +401,8 @@ export default function Payments() {
               })
             }
           >
-            <FileSpreadsheet size={16} color="#4ade80" />
-            <span style={{ color: '#4ade80' }}>Excel</span>
+            <FileSpreadsheet size={16} color="#D1FAE5" />
+            <span style={{ color: '#D1FAE5' }}>Excel</span>
           </button>
           <button
             style={styles.refreshBtn}
@@ -424,11 +424,11 @@ export default function Payments() {
               })
             }
           >
-            <Download size={16} color="#fde047" />
+            <Download size={16} color="#FAF7F2" />
             <span>PDF</span>
           </button>
           <button style={styles.recordBtn} onClick={openRecordModal}>
-            <Plus size={18} color="#070a12" />
+            <Plus size={18} color="#6B0F2A" />
             <span>Record Payment</span>
           </button>
           <button
@@ -439,7 +439,7 @@ export default function Payments() {
           >
             <RefreshCw
               size={16}
-              color="#d4af37"
+              color="#FAF7F2"
               style={{ animation: refreshing ? 'spin 0.8s linear infinite' : 'none' }}
             />
             <span>{refreshing ? 'Syncing...' : 'Sync Live DB'}</span>
@@ -478,7 +478,7 @@ export default function Payments() {
       {/* Secondary Channels Breakdown Strip */}
       <div style={styles.channelStrip}>
         <div style={styles.channelItem}>
-          <Banknote size={15} color="#34d399" />
+          <Banknote size={15} color="#15803D" />
           <span style={styles.channelLabel}>Cash:</span>
           <span style={styles.channelValue}>
             ₹{(stats.methodTotals?.cash || 0).toLocaleString('en-IN')}
@@ -487,7 +487,7 @@ export default function Payments() {
         <div style={styles.channelDivider} />
 
         <div style={styles.channelItem}>
-          <QrCode size={15} color="#38bdf8" />
+          <QrCode size={15} color="#1D4ED8" />
           <span style={styles.channelLabel}>UPI / QR:</span>
           <span style={styles.channelValue}>
             ₹{(stats.methodTotals?.upi || 0).toLocaleString('en-IN')}
@@ -496,7 +496,7 @@ export default function Payments() {
         <div style={styles.channelDivider} />
 
         <div style={styles.channelItem}>
-          <CreditCard size={15} color="#fef08a" />
+          <CreditCard size={15} color="#6B0F2A" />
           <span style={styles.channelLabel}>Credit Card:</span>
           <span style={styles.channelValue}>
             ₹{(stats.methodTotals?.credit_card || 0).toLocaleString('en-IN')}
@@ -505,7 +505,7 @@ export default function Payments() {
         <div style={styles.channelDivider} />
 
         <div style={styles.channelItem}>
-          <CreditCard size={15} color="#fde047" />
+          <CreditCard size={15} color="#B45309" />
           <span style={styles.channelLabel}>Debit Card:</span>
           <span style={styles.channelValue}>
             ₹{(stats.methodTotals?.debit_card || 0).toLocaleString('en-IN')}
@@ -514,7 +514,7 @@ export default function Payments() {
         <div style={styles.channelDivider} />
 
         <div style={styles.channelItem}>
-          <Building2 size={15} color="#c084fc" />
+          <Building2 size={15} color="#6D28D9" />
           <span style={styles.channelLabel}>Bank Transfer:</span>
           <span style={styles.channelValue}>
             ₹{(stats.methodTotals?.bank_transfer || 0).toLocaleString('en-IN')}
@@ -523,9 +523,9 @@ export default function Payments() {
         <div style={styles.channelDivider} />
 
         <div style={styles.channelItem}>
-          <RotateCcw size={15} color="#f87171" />
+          <RotateCcw size={15} color="#B91C1C" />
           <span style={styles.channelLabel}>Refunds:</span>
-          <span style={{ ...styles.channelValue, color: '#f87171' }}>
+          <span style={{ ...styles.channelValue, color: '#B91C1C' }}>
             ₹{stats.totalRefunds.toLocaleString('en-IN')} ({stats.countRefunded})
           </span>
         </div>
@@ -534,7 +534,7 @@ export default function Payments() {
       {/* Filter and Search Bar */}
       <div style={styles.filterBarCard}>
         <div style={styles.searchWrapper}>
-          <Search size={16} color="#94a3b8" style={styles.searchIcon} />
+          <Search size={16} color="#6E5860" style={styles.searchIcon} />
           <input
             type="text"
             placeholder="Search by Payment ID, Guest, Phone, Room #, Ref #..."
@@ -544,7 +544,7 @@ export default function Payments() {
           />
           {searchTerm && (
             <button style={styles.clearSearchBtn} onClick={() => setSearchTerm('')}>
-              <X size={14} color="#94a3b8" />
+              <X size={14} color="#6E5860" />
             </button>
           )}
         </div>
@@ -589,7 +589,7 @@ export default function Payments() {
       <div style={styles.tableCard}>
         <div style={styles.tableHeaderSection}>
           <div style={styles.tableHeading}>
-            <Receipt size={18} color="#d4af37" />
+            <Receipt size={18} color="#6B0F2A" />
             <h2 style={styles.tableTitleText}>Transaction History Ledger</h2>
           </div>
           <span style={styles.tableSubtitleText}>
@@ -599,12 +599,12 @@ export default function Payments() {
 
         {loading ? (
           <div style={styles.loadingBox}>
-            <RefreshCw size={24} color="#d4af37" style={{ animation: 'spin 1s linear infinite' }} />
+            <RefreshCw size={24} color="#6B0F2A" style={{ animation: 'spin 1s linear infinite' }} />
             <span style={styles.loadingText}>Synchronizing payments from PostgreSQL...</span>
           </div>
         ) : filteredPayments.length === 0 ? (
           <div style={styles.emptyBox}>
-            <Wallet size={48} color="#d4af37" style={{ opacity: 0.4 }} />
+            <Wallet size={48} color="#6B0F2A" style={{ opacity: 0.4 }} />
             <h3 style={styles.emptyTitle}>No Payment Transactions Found</h3>
             <p style={styles.emptyDesc}>
               {searchTerm || methodFilter !== 'all' || statusFilter !== 'all'
@@ -686,7 +686,7 @@ export default function Payments() {
                         <span
                           style={{
                             ...styles.amountText,
-                            color: isRefunded ? '#f87171' : '#fef08a',
+                            color: isRefunded ? '#B91C1C' : '#6B0F2A',
                             textDecoration: isRefunded ? 'line-through' : 'none',
                           }}
                         >
@@ -698,12 +698,12 @@ export default function Payments() {
                       <td style={styles.td}>
                         {isCompleted ? (
                           <span style={styles.completedBadge}>
-                            <CheckCircle2 size={12} color="#34d399" />
+                            <CheckCircle2 size={12} color="#15803D" />
                             <span>Completed</span>
                           </span>
                         ) : isRefunded ? (
                           <span style={styles.refundedBadge}>
-                            <RotateCcw size={12} color="#f87171" />
+                            <RotateCcw size={12} color="#B91C1C" />
                             <span>Refunded</span>
                           </span>
                         ) : (
@@ -721,7 +721,7 @@ export default function Payments() {
                             onClick={() => handleViewReceipt(p.id)}
                             title="Generate Official Receipt"
                           >
-                            <Receipt size={14} color="#fef08a" />
+                            <Receipt size={14} color="#6B0F2A" />
                             <span>Receipt</span>
                           </button>
 
@@ -731,7 +731,7 @@ export default function Payments() {
                               onClick={() => openRefundModal(p)}
                               title="Process Controlled Refund"
                             >
-                              <RotateCcw size={14} color="#f87171" />
+                              <RotateCcw size={14} color="#B91C1C" />
                             </button>
                           )}
                         </div>
@@ -754,7 +754,7 @@ export default function Payments() {
             <div style={styles.modalHeader}>
               <div style={styles.modalTitleGroup}>
                 <div style={styles.modalIconWrap}>
-                  <IndianRupee size={20} color="#070a12" />
+                  <IndianRupee size={20} color="#FAF7F2" />
                 </div>
                 <div>
                   <h3 style={styles.modalHeading}>Record Guest Payment</h3>
@@ -768,7 +768,7 @@ export default function Payments() {
                 onClick={() => setIsRecordModalOpen(false)}
                 disabled={recordSubmitting}
               >
-                <X size={18} color="#94a3b8" />
+                <X size={18} color="#6E5860" />
               </button>
             </div>
 
@@ -779,7 +779,7 @@ export default function Payments() {
                   <label style={styles.label}>Select Guest Reservation / Folio *</label>
                   {pendingReservations.length === 0 ? (
                     <div style={styles.noPendingBox}>
-                      <AlertCircle size={16} color="#fbbf24" />
+                      <AlertCircle size={16} color="#B45309" />
                       <span>No reservations with outstanding balance found in database.</span>
                     </div>
                   ) : (
@@ -829,13 +829,13 @@ export default function Payments() {
                       </div>
                       <div>
                         <span style={styles.folioSumLabel}>Paid so far</span>
-                        <span style={{ ...styles.folioSumVal, color: '#34d399' }}>
+                        <span style={{ ...styles.folioSumVal, color: '#15803D' }}>
                           ₹{parseFloat(selectedReservation.total_paid).toLocaleString('en-IN')}
                         </span>
                       </div>
                       <div>
                         <span style={styles.folioSumLabel}>Outstanding Due</span>
-                        <span style={{ ...styles.folioSumVal, color: '#f87171' }}>
+                        <span style={{ ...styles.folioSumVal, color: '#B91C1C' }}>
                           ₹{parseFloat(selectedReservation.outstanding_balance).toLocaleString('en-IN')}
                         </span>
                       </div>
@@ -930,7 +930,7 @@ export default function Payments() {
                   style={styles.submitBtn}
                   disabled={recordSubmitting}
                 >
-                  <Check size={16} color="#070a12" />
+                  <Check size={16} color="#FAF7F2" />
                   <span>
                     {recordSubmitting ? 'Recording Payment...' : 'Confirm & Save Payment'}
                   </span>
@@ -950,7 +950,7 @@ export default function Payments() {
             <div style={styles.modalHeader} className="no-print">
               <div style={styles.modalTitleGroup}>
                 <div style={styles.modalIconWrap}>
-                  <Receipt size={20} color="#070a12" />
+                  <Receipt size={20} color="#FAF7F2" />
                 </div>
                 <div>
                   <h3 style={styles.modalHeading}>Guest Payment Receipt</h3>
@@ -961,14 +961,14 @@ export default function Payments() {
               </div>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button style={styles.printBtn} onClick={handlePrint}>
-                  <Printer size={16} color="#070a12" />
+                  <Printer size={16} color="#FAF7F2" />
                   <span>Print Receipt / PDF</span>
                 </button>
                 <button
                   style={styles.modalCloseBtn}
                   onClick={() => setReceiptData(null)}
                 >
-                  <X size={18} color="#94a3b8" />
+                  <X size={18} color="#6E5860" />
                 </button>
               </div>
             </div>
@@ -982,7 +982,7 @@ export default function Payments() {
               {/* Hotel Header */}
               <div style={styles.receiptHeader}>
                 <div style={styles.receiptBrandRow}>
-                  <HotelLogo size={42} showText={true} />
+                  <HotelLogo size={42} showText={true} variant="onLight" />
                   <div style={styles.receiptMetaRight}>
                     <div style={styles.receiptNumberBadge}>RECEIPT #{receiptData.id}</div>
                     <span style={styles.receiptDate}>
@@ -1074,7 +1074,7 @@ export default function Payments() {
                 </div>
                 <div style={styles.rcptSummaryRow}>
                   <span>Cumulative Paid To Date:</span>
-                  <span style={{ color: '#10b981', fontWeight: '700' }}>
+                  <span style={{ color: '#15803D', fontWeight: '700' }}>
                     ₹{parseFloat(receiptData.total_paid_so_far || receiptData.amount).toLocaleString('en-IN', {
                       minimumFractionDigits: 2,
                     })}
@@ -1095,7 +1095,7 @@ export default function Payments() {
               {/* Verification Stamp & Signature */}
               <div style={styles.rcptFooterRow}>
                 <div style={styles.rcptSealBadge}>
-                  <ShieldCheck size={20} color="#d4af37" />
+                  <ShieldCheck size={20} color="#6B0F2A" />
                   <div>
                     <span style={styles.sealTitle}>PAYMENT RECEIVED & VERIFIED</span>
                     <span style={styles.sealSub}>
@@ -1127,7 +1127,7 @@ export default function Payments() {
                 Close Receipt
               </button>
               <button type="button" style={styles.printBtn} onClick={handlePrint}>
-                <Printer size={16} color="#070a12" />
+                <Printer size={16} color="#FAF7F2" />
                 <span>Print / Save PDF</span>
               </button>
             </div>
@@ -1143,8 +1143,8 @@ export default function Payments() {
           <div style={styles.modalBox}>
             <div style={styles.modalHeader}>
               <div style={styles.modalTitleGroup}>
-                <div style={{ ...styles.modalIconWrap, backgroundColor: '#f87171' }}>
-                  <RotateCcw size={20} color="#070a12" />
+                <div style={{ ...styles.modalIconWrap, backgroundColor: '#B91C1C' }}>
+                  <RotateCcw size={20} color="#FFFFFF" />
                 </div>
                 <div>
                   <h3 style={styles.modalHeading}>Process Payment Refund</h3>
@@ -1158,14 +1158,14 @@ export default function Payments() {
                 onClick={() => setRefundTargetPayment(null)}
                 disabled={refundSubmitting}
               >
-                <X size={18} color="#94a3b8" />
+                <X size={18} color="#6E5860" />
               </button>
             </div>
 
             <form onSubmit={handleProcessRefund}>
               <div style={styles.modalBody}>
                 <div style={styles.refundWarningBox}>
-                  <AlertCircle size={20} color="#f87171" style={{ flexShrink: 0 }} />
+                  <AlertCircle size={20} color="#B91C1C" style={{ flexShrink: 0 }} />
                   <div>
                     <span style={styles.refundWarnTitle}>Confirm Refund Reversal</span>
                     <p style={styles.refundWarnDesc}>
@@ -1205,10 +1205,10 @@ export default function Payments() {
                 </button>
                 <button
                   type="submit"
-                  style={{ ...styles.submitBtn, backgroundColor: '#f87171' }}
+                  style={{ ...styles.submitBtn, background: 'none', backgroundColor: '#B91C1C' }}
                   disabled={refundSubmitting}
                 >
-                  <RotateCcw size={16} color="#070a12" />
+                  <RotateCcw size={16} color="#FFFFFF" />
                   <span>{refundSubmitting ? 'Processing Refund...' : 'Authorize Refund'}</span>
                 </button>
               </div>
@@ -1220,13 +1220,13 @@ export default function Payments() {
   )
 }
 
-// GITA DEVI HOTEL Luxury Dark & Gold Styling
+// GITA DEVI HOTEL Royal Burgundy & Off-White Styling
 const styles = {
   container: {
     padding: '24px',
-    backgroundColor: '#060913',
+    backgroundColor: '#FAF7F2',
     minHeight: '100vh',
-    color: '#ffffff',
+    color: '#231419',
     fontFamily: 'Inter, system-ui, sans-serif',
   },
   toast: {
@@ -1240,7 +1240,7 @@ const styles = {
     padding: '14px 20px',
     borderRadius: '8px',
     border: '1px solid',
-    boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+    boxShadow: '0 10px 25px rgba(74, 9, 27, 0.25)',
   },
   toastText: {
     fontSize: '14px',
@@ -1259,13 +1259,13 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '28px 32px',
-    backgroundColor: '#0a1020',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 55%, #4A091B 100%)',
     borderRadius: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    border: '1px solid rgba(243, 229, 208, 0.3)',
     marginBottom: '24px',
     flexWrap: 'wrap',
     gap: '20px',
-    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.4)',
+    boxShadow: '0 16px 32px rgba(74, 9, 27, 0.28)',
   },
   headerLeft: {
     flex: '1',
@@ -1276,25 +1276,25 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '6px 14px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     fontSize: '12px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#F3E5D0',
     letterSpacing: '0.05em',
     marginBottom: '12px',
   },
   headerTitle: {
     fontSize: '28px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#FAF7F2',
     margin: '0 0 8px 0',
     letterSpacing: '-0.02em',
   },
   headerSubtitle: {
     fontSize: '14px',
-    color: '#94a3b8',
+    color: '#F3E5D0',
     margin: 0,
     lineHeight: '1.5',
     maxWidth: '720px',
@@ -1303,19 +1303,21 @@ const styles = {
     display: 'flex',
     gap: '12px',
     alignItems: 'center',
+    flexWrap: 'wrap',
   },
   recordBtn: {
     display: 'inline-flex',
     alignItems: 'center',
     gap: '8px',
     padding: '12px 22px',
-    backgroundColor: '#d4af37',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
     border: 'none',
     borderRadius: '10px',
-    color: '#070a12',
+    color: '#6B0F2A',
     fontSize: '14px',
-    fontWeight: '700',
+    fontWeight: '800',
     cursor: 'pointer',
+    boxShadow: '0 6px 14px rgba(42, 4, 15, 0.25)',
     transition: 'all 0.2s ease',
   },
   refreshBtn: {
@@ -1323,10 +1325,10 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '12px 18px',
-    backgroundColor: 'rgba(212, 175, 55, 0.1)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '10px',
-    color: '#fef08a',
+    color: '#FAF7F2',
     fontSize: '14px',
     fontWeight: '600',
     cursor: 'pointer',
@@ -1343,10 +1345,11 @@ const styles = {
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: '12px',
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     padding: '14px 24px',
     borderRadius: '12px',
-    border: '1px solid rgba(212, 175, 55, 0.18)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
+    boxShadow: '0 4px 14px rgba(74, 9, 27, 0.05)',
     marginBottom: '24px',
   },
   channelItem: {
@@ -1356,17 +1359,17 @@ const styles = {
     fontSize: '13px',
   },
   channelLabel: {
-    color: '#94a3b8',
-    fontWeight: '500',
+    color: '#6E5860',
+    fontWeight: '600',
   },
   channelValue: {
-    color: '#ffffff',
-    fontWeight: '700',
+    color: '#231419',
+    fontWeight: '800',
   },
   channelDivider: {
     width: '1px',
     height: '18px',
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
+    backgroundColor: 'rgba(107, 15, 42, 0.16)',
   },
   filterBarCard: {
     display: 'flex',
@@ -1374,10 +1377,11 @@ const styles = {
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: '16px',
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     padding: '16px 20px',
     borderRadius: '14px',
-    border: '1px solid rgba(212, 175, 55, 0.18)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
+    boxShadow: '0 4px 14px rgba(74, 9, 27, 0.05)',
     marginBottom: '24px',
   },
   searchWrapper: {
@@ -1395,10 +1399,10 @@ const styles = {
   searchInput: {
     width: '100%',
     padding: '10px 36px 10px 38px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     boxSizing: 'border-box',
@@ -1421,28 +1425,29 @@ const styles = {
   },
   filterSelect: {
     padding: '10px 14px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#231419',
     fontSize: '13px',
+    fontWeight: '600',
     outline: 'none',
     cursor: 'pointer',
   },
   tableCard: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     overflow: 'hidden',
-    boxShadow: '0 10px 30px rgba(0,0,0,0.3)',
+    boxShadow: '0 6px 24px rgba(74, 9, 27, 0.06)',
   },
   tableHeaderSection: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '20px 24px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.12)',
-    backgroundColor: '#0d152a',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   tableHeading: {
     display: 'flex',
@@ -1452,12 +1457,12 @@ const styles = {
   tableTitleText: {
     fontSize: '17px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
     margin: 0,
   },
   tableSubtitleText: {
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   loadingBox: {
     display: 'flex',
@@ -1469,7 +1474,7 @@ const styles = {
   },
   loadingText: {
     fontSize: '14px',
-    color: '#cbd5e1',
+    color: '#4A353D',
   },
   emptyBox: {
     display: 'flex',
@@ -1483,12 +1488,12 @@ const styles = {
   emptyTitle: {
     fontSize: '18px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: '8px 0 4px 0',
   },
   emptyDesc: {
     fontSize: '14px',
-    color: '#94a3b8',
+    color: '#6E5860',
     maxWidth: '480px',
     margin: 0,
     lineHeight: '1.5',
@@ -1502,33 +1507,34 @@ const styles = {
     textAlign: 'left',
   },
   thRow: {
-    backgroundColor: 'rgba(212, 175, 55, 0.05)',
+    backgroundColor: '#FAF7F2',
   },
   th: {
     padding: '14px 20px',
     fontSize: '12px',
-    fontWeight: '700',
-    color: '#d4af37',
+    fontWeight: '800',
+    color: '#6B0F2A',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.18)',
   },
   tr: {
-    borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.08)',
     transition: 'background-color 0.15s ease',
   },
   td: {
     padding: '16px 20px',
     fontSize: '13px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     verticalAlign: 'middle',
   },
   payIdPill: {
     display: 'inline-block',
     padding: '4px 8px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '4px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontWeight: '700',
     fontSize: '12px',
   },
@@ -1540,11 +1546,11 @@ const styles = {
   guestName: {
     fontSize: '14px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
   },
   roomSub: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   dateCol: {
     display: 'flex',
@@ -1554,19 +1560,19 @@ const styles = {
   dateVal: {
     fontSize: '13px',
     fontWeight: '600',
-    color: '#ffffff',
+    color: '#231419',
   },
   timeVal: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   methodBadgeCash: {
     display: 'inline-flex',
     alignItems: 'center',
     gap: '6px',
     padding: '3px 8px',
-    backgroundColor: 'rgba(52, 211, 153, 0.1)',
-    color: '#34d399',
+    backgroundColor: 'rgba(21, 128, 61, 0.1)',
+    color: '#15803D',
     borderRadius: '4px',
     fontSize: '12px',
     fontWeight: '600',
@@ -1576,8 +1582,8 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '3px 8px',
-    backgroundColor: 'rgba(56, 189, 248, 0.1)',
-    color: '#38bdf8',
+    backgroundColor: 'rgba(29, 78, 216, 0.1)',
+    color: '#1D4ED8',
     borderRadius: '4px',
     fontSize: '12px',
     fontWeight: '600',
@@ -1587,8 +1593,8 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '3px 8px',
-    backgroundColor: 'rgba(254, 240, 138, 0.1)',
-    color: '#fef08a',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    color: '#6B0F2A',
     borderRadius: '4px',
     fontSize: '12px',
     fontWeight: '600',
@@ -1598,15 +1604,15 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '3px 8px',
-    backgroundColor: 'rgba(192, 132, 252, 0.1)',
-    color: '#c084fc',
+    backgroundColor: 'rgba(109, 40, 217, 0.1)',
+    color: '#6D28D9',
     borderRadius: '4px',
     fontSize: '12px',
     fontWeight: '600',
   },
   txIdText: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
     maxWidth: '180px',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -1615,16 +1621,16 @@ const styles = {
   },
   amountText: {
     fontSize: '14px',
-    fontWeight: '700',
+    fontWeight: '800',
   },
   completedBadge: {
     display: 'inline-flex',
     alignItems: 'center',
     gap: '6px',
     padding: '4px 8px',
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: 'rgba(21, 128, 61, 0.1)',
     borderRadius: '4px',
-    color: '#34d399',
+    color: '#15803D',
     fontSize: '12px',
     fontWeight: '600',
   },
@@ -1633,18 +1639,18 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '4px 8px',
-    backgroundColor: 'rgba(248, 113, 113, 0.12)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
     borderRadius: '4px',
-    color: '#f87171',
+    color: '#B91C1C',
     fontSize: '12px',
     fontWeight: '600',
   },
   pendingBadge: {
     display: 'inline-block',
     padding: '4px 8px',
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    backgroundColor: 'rgba(180, 83, 9, 0.1)',
     borderRadius: '4px',
-    color: '#fbbf24',
+    color: '#B45309',
     fontSize: '12px',
     fontWeight: '600',
   },
@@ -1659,20 +1665,20 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '6px 12px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '6px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
-    fontWeight: '600',
+    fontWeight: '700',
     cursor: 'pointer',
   },
   refundActionBtn: {
     padding: '6px',
-    backgroundColor: 'rgba(248, 113, 113, 0.1)',
-    border: '1px solid rgba(248, 113, 113, 0.25)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.25)',
     borderRadius: '6px',
-    color: '#f87171',
+    color: '#B91C1C',
     cursor: 'pointer',
     display: 'flex',
   },
@@ -1683,7 +1689,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(4, 7, 16, 0.85)',
+    backgroundColor: 'rgba(35, 20, 25, 0.55)',
     backdropFilter: 'blur(6px)',
     display: 'flex',
     alignItems: 'center',
@@ -1692,22 +1698,22 @@ const styles = {
     padding: '20px',
   },
   modalBox: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     width: '100%',
     maxWidth: '600px',
     maxHeight: '90vh',
     overflowY: 'auto',
-    boxShadow: '0 25px 50px rgba(0, 0, 0, 0.6)',
+    boxShadow: '0 25px 50px rgba(74, 9, 27, 0.22)',
   },
   modalHeader: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '20px 24px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.18)',
-    backgroundColor: '#0d152a',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   modalTitleGroup: {
     display: 'flex',
@@ -1718,7 +1724,7 @@ const styles = {
     width: '36px',
     height: '36px',
     borderRadius: '8px',
-    backgroundColor: '#d4af37',
+    backgroundColor: '#6B0F2A',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1726,12 +1732,12 @@ const styles = {
   modalHeading: {
     fontSize: '18px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#6B0F2A',
     margin: '0 0 2px 0',
   },
   modalSubheading: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   modalCloseBtn: {
     background: 'none',
@@ -1753,8 +1759,8 @@ const styles = {
   },
   label: {
     fontSize: '12px',
-    fontWeight: '600',
-    color: '#cbd5e1',
+    fontWeight: '700',
+    color: '#3D2830',
   },
   labelWithAction: {
     display: 'flex',
@@ -1764,38 +1770,38 @@ const styles = {
   quickFillBtn: {
     background: 'none',
     border: 'none',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
-    fontWeight: '600',
+    fontWeight: '700',
     cursor: 'pointer',
     textDecoration: 'underline',
     padding: 0,
   },
   input: {
     padding: '10px 14px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
   },
   select: {
     padding: '10px 14px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     cursor: 'pointer',
   },
   textarea: {
     padding: '10px 14px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     resize: 'vertical',
@@ -1807,21 +1813,22 @@ const styles = {
   },
   errorText: {
     fontSize: '12px',
-    color: '#f87171',
+    color: '#B91C1C',
   },
   noPendingBox: {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
     padding: '12px',
-    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+    backgroundColor: 'rgba(180, 83, 9, 0.08)',
+    border: '1px solid rgba(180, 83, 9, 0.25)',
     borderRadius: '8px',
-    color: '#fde047',
+    color: '#B45309',
     fontSize: '13px',
   },
   folioSummaryCard: {
-    backgroundColor: 'rgba(212, 175, 55, 0.05)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '10px',
     padding: '14px',
   },
@@ -1833,29 +1840,29 @@ const styles = {
   },
   folioSumLabel: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     display: 'block',
     marginBottom: '2px',
   },
   folioSumVal: {
     fontSize: '13px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
   },
   modalFooter: {
     display: 'flex',
     justifyContent: 'flex-end',
     gap: '12px',
     padding: '18px 24px',
-    borderTop: '1px solid rgba(212, 175, 55, 0.15)',
-    backgroundColor: '#0d152a',
+    borderTop: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   cancelBtn: {
     padding: '10px 18px',
-    backgroundColor: 'transparent',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#94a3b8',
+    color: '#3D2830',
     fontSize: '13px',
     fontWeight: '600',
     cursor: 'pointer',
@@ -1865,10 +1872,10 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 22px',
-    backgroundColor: '#d4af37',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
     border: 'none',
     borderRadius: '8px',
-    color: '#070a12',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '700',
     cursor: 'pointer',
@@ -1878,10 +1885,10 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '8px 16px',
-    backgroundColor: '#d4af37',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
     border: 'none',
     borderRadius: '6px',
-    color: '#070a12',
+    color: '#FAF7F2',
     fontSize: '12px',
     fontWeight: '700',
     cursor: 'pointer',
@@ -1909,7 +1916,7 @@ const styles = {
   receiptNumberBadge: {
     fontSize: '16px',
     fontWeight: '800',
-    color: '#b45309',
+    color: '#6B0F2A',
     letterSpacing: '0.05em',
   },
   receiptDate: {
@@ -2010,20 +2017,20 @@ const styles = {
     alignItems: 'center',
     gap: '10px',
     padding: '8px 14px',
-    border: '2px solid #d97706',
+    border: '2px solid #6B0F2A',
     borderRadius: '8px',
-    backgroundColor: '#fffbeb',
+    backgroundColor: '#FAF7F2',
   },
   sealTitle: {
     fontSize: '11px',
     fontWeight: '800',
-    color: '#92400e',
+    color: '#6B0F2A',
     display: 'block',
     letterSpacing: '0.04em',
   },
   sealSub: {
     fontSize: '10px',
-    color: '#b45309',
+    color: '#831434',
     display: 'block',
   },
   signatureBlock: {
@@ -2057,20 +2064,20 @@ const styles = {
     display: 'flex',
     gap: '14px',
     padding: '16px',
-    backgroundColor: 'rgba(248, 113, 113, 0.08)',
-    border: '1px solid rgba(248, 113, 113, 0.3)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.25)',
     borderRadius: '10px',
   },
   refundWarnTitle: {
     fontSize: '14px',
     fontWeight: '700',
-    color: '#f87171',
+    color: '#B91C1C',
     display: 'block',
     marginBottom: '4px',
   },
   refundWarnDesc: {
     fontSize: '13px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     lineHeight: '1.5',
     margin: 0,
   },

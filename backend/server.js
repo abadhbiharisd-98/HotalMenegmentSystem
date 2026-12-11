@@ -25,6 +25,7 @@ const settingsRoutes = require("./routes/settingsRoutes");
 const digitalRegisterRoutes = require("./routes/digitalRegisterRoutes");
 const housekeepingRoutes = require("./routes/housekeepingRoutes");
 const maintenanceRoutes = require("./routes/maintenanceRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 
 const app = express();
 
@@ -70,6 +71,7 @@ app.use("/api/settings", settingsRoutes);
 app.use("/api/digital-register", digitalRegisterRoutes);
 app.use("/api/housekeeping", housekeepingRoutes);
 app.use("/api/maintenance", maintenanceRoutes);
+app.use("/api/admin", adminRoutes);
 
 // Error Handling Middleware
 app.use(notFoundHandler);

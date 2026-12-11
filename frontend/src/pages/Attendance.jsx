@@ -28,22 +28,22 @@ import SummaryCard from '../components/dashboard/SummaryCard'
 import HotelLogo from '../components/common/HotelLogo'
 
 const STATUS_CONFIG = {
-  present: { label: 'Present', color: '#4ade80', bg: 'rgba(74, 222, 128, 0.12)', border: 'rgba(74, 222, 128, 0.3)' },
-  absent: { label: 'Absent', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.12)', border: 'rgba(239, 68, 68, 0.3)' },
-  half_day: { label: 'Half Day', color: '#fbbf24', bg: 'rgba(251, 191, 36, 0.12)', border: 'rgba(251, 191, 36, 0.3)' },
-  on_leave: { label: 'On Leave', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.12)', border: 'rgba(56, 189, 248, 0.3)' },
+  present: { label: 'Present', color: '#15803D', bg: 'rgba(21, 128, 61, 0.1)', border: 'rgba(21, 128, 61, 0.28)' },
+  absent: { label: 'Absent', color: '#B91C1C', bg: 'rgba(185, 28, 28, 0.1)', border: 'rgba(185, 28, 28, 0.28)' },
+  half_day: { label: 'Half Day', color: '#B45309', bg: 'rgba(180, 83, 9, 0.1)', border: 'rgba(180, 83, 9, 0.28)' },
+  on_leave: { label: 'On Leave', color: '#1D4ED8', bg: 'rgba(29, 78, 216, 0.1)', border: 'rgba(29, 78, 216, 0.28)' },
 }
 
 const DEPARTMENT_CONFIG = {
-  'Front Desk': { color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.12)', border: 'rgba(56, 189, 248, 0.3)' },
-  'Housekeeping': { color: '#a855f7', bg: 'rgba(168, 85, 247, 0.12)', border: 'rgba(168, 85, 247, 0.3)' },
-  'Food & Beverage': { color: '#34d399', bg: 'rgba(52, 211, 153, 0.12)', border: 'rgba(52, 211, 153, 0.3)' },
-  'Kitchen': { color: '#fb923c', bg: 'rgba(251, 146, 60, 0.12)', border: 'rgba(251, 146, 60, 0.3)' },
-  'Maintenance': { color: '#facc15', bg: 'rgba(250, 204, 21, 0.12)', border: 'rgba(250, 204, 21, 0.3)' },
-  'Security': { color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.12)', border: 'rgba(244, 63, 94, 0.3)' },
-  'Management': { color: '#fef08a', bg: 'rgba(254, 240, 138, 0.15)', border: 'rgba(212, 175, 55, 0.4)' },
-  'Accounts': { color: '#818cf8', bg: 'rgba(129, 140, 248, 0.12)', border: 'rgba(129, 140, 248, 0.3)' },
-  'Other': { color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.12)', border: 'rgba(148, 163, 184, 0.3)' },
+  'Front Desk': { color: '#1D4ED8', bg: 'rgba(29, 78, 216, 0.08)', border: 'rgba(29, 78, 216, 0.25)' },
+  'Housekeeping': { color: '#6D28D9', bg: 'rgba(109, 40, 217, 0.08)', border: 'rgba(109, 40, 217, 0.25)' },
+  'Food & Beverage': { color: '#15803D', bg: 'rgba(21, 128, 61, 0.08)', border: 'rgba(21, 128, 61, 0.25)' },
+  'Kitchen': { color: '#C2410C', bg: 'rgba(194, 65, 12, 0.08)', border: 'rgba(194, 65, 12, 0.25)' },
+  'Maintenance': { color: '#B45309', bg: 'rgba(180, 83, 9, 0.08)', border: 'rgba(180, 83, 9, 0.25)' },
+  'Security': { color: '#BE123C', bg: 'rgba(190, 18, 60, 0.08)', border: 'rgba(190, 18, 60, 0.25)' },
+  'Management': { color: '#6B0F2A', bg: 'rgba(107, 15, 42, 0.1)', border: 'rgba(107, 15, 42, 0.28)' },
+  'Accounts': { color: '#4338CA', bg: 'rgba(67, 56, 202, 0.08)', border: 'rgba(67, 56, 202, 0.25)' },
+  'Other': { color: '#6E5860', bg: 'rgba(110, 88, 96, 0.08)', border: 'rgba(110, 88, 96, 0.25)' },
 }
 
 export default function Attendance() {
@@ -415,8 +415,8 @@ export default function Attendance() {
         <div
           style={{
             ...styles.toast,
-            backgroundColor: toast.type === 'error' ? 'rgba(239, 68, 68, 0.95)' : 'rgba(16, 185, 129, 0.95)',
-            borderColor: toast.type === 'error' ? '#ef4444' : '#10b981',
+            backgroundColor: toast.type === 'error' ? '#B91C1C' : '#15803D',
+            borderColor: toast.type === 'error' ? '#991B1B' : '#166534',
           }}
         >
           {toast.type === 'error' ? <AlertCircle size={20} color="#fff" /> : <CheckCircle2 size={20} color="#fff" />}
@@ -447,7 +447,7 @@ export default function Attendance() {
             disabled={refreshing || loading}
             title="Refresh database records"
           >
-            <RefreshCw size={18} color="#d4af37" className={refreshing ? 'animate-spin' : ''} />
+            <RefreshCw size={18} color="#FAF7F2" className={refreshing ? 'animate-spin' : ''} />
             <span>{refreshing ? 'Syncing...' : 'Live Sync'}</span>
           </button>
 
@@ -456,7 +456,7 @@ export default function Attendance() {
             onClick={() => setIsPrintModalOpen(true)}
             title="Print Attendance Sheet or Report"
           >
-            <Printer size={18} color="#fef08a" />
+            <Printer size={18} color="#6B0F2A" />
             <span>Print Report</span>
           </button>
         </div>
@@ -470,8 +470,9 @@ export default function Attendance() {
           subtitle="On active property roll"
           icon={CalendarDays}
           badge="Headcount"
-          badgeColor="#d4af37"
-          badgeBg="rgba(212, 175, 55, 0.15)"
+          badgeColor="#6B0F2A"
+          badgeBg="rgba(107, 15, 42, 0.1)"
+          iconColor="#6B0F2A"
           loading={loading}
           delay={0}
         />
@@ -481,9 +482,10 @@ export default function Attendance() {
           subtitle={`${stats.halfDayCount} half-day marked`}
           icon={UserCheck}
           badge="On Duty"
-          badgeColor="#4ade80"
-          badgeBg="rgba(74, 222, 128, 0.15)"
-          iconColor="#4ade80"
+          badgeColor="#15803D"
+          badgeBg="rgba(21, 128, 61, 0.1)"
+          iconColor="#15803D"
+          gradient="linear-gradient(135deg, #16A34A 0%, #15803D 100%)"
           loading={loading}
           delay={100}
         />
@@ -493,9 +495,10 @@ export default function Attendance() {
           subtitle={`${stats.unmarkedCount} pending marking`}
           icon={UserX}
           badge="Absenteeism"
-          badgeColor="#ef4444"
-          badgeBg="rgba(239, 68, 68, 0.15)"
-          iconColor="#ef4444"
+          badgeColor="#B91C1C"
+          badgeBg="rgba(185, 28, 28, 0.1)"
+          iconColor="#B91C1C"
+          gradient="linear-gradient(135deg, #DC2626 0%, #B91C1C 100%)"
           loading={loading}
           delay={200}
         />
@@ -505,9 +508,10 @@ export default function Attendance() {
           subtitle="Beyond 15-min shift grace"
           icon={Clock}
           badge="Punctuality Alert"
-          badgeColor="#fb923c"
-          badgeBg="rgba(251, 146, 60, 0.15)"
-          iconColor="#fb923c"
+          badgeColor="#C2410C"
+          badgeBg="rgba(194, 65, 12, 0.1)"
+          iconColor="#C2410C"
+          gradient="linear-gradient(135deg, #EA580C 0%, #C2410C 100%)"
           loading={loading}
           delay={300}
         />
@@ -517,9 +521,10 @@ export default function Attendance() {
           subtitle="Authorized absences"
           icon={Calendar}
           badge="Leave Registry"
-          badgeColor="#38bdf8"
-          badgeBg="rgba(56, 189, 248, 0.15)"
-          iconColor="#38bdf8"
+          badgeColor="#1D4ED8"
+          badgeBg="rgba(29, 78, 216, 0.1)"
+          iconColor="#1D4ED8"
+          gradient="linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)"
           loading={loading}
           delay={400}
         />
@@ -529,9 +534,10 @@ export default function Attendance() {
           subtitle={`${stats.totalHoursWorked} hrs logged`}
           icon={Percent}
           badge="Turnout"
-          badgeColor="#facc15"
-          badgeBg="rgba(250, 204, 21, 0.15)"
-          iconColor="#facc15"
+          badgeColor="#B45309"
+          badgeBg="rgba(180, 83, 9, 0.1)"
+          iconColor="#B45309"
+          gradient="linear-gradient(135deg, #D97706 0%, #B45309 100%)"
           loading={loading}
           delay={500}
         />
@@ -542,7 +548,7 @@ export default function Attendance() {
         <div style={styles.deptStripCard}>
           <div style={styles.deptStripHeader}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Building size={16} color="#d4af37" />
+              <Building size={16} color="#6B0F2A" />
               <span style={styles.deptStripTitle}>DEPARTMENT TURNOUT ON {selectedDate}:</span>
             </div>
             <span style={styles.deptStripSub}>Calculated from recorded daily attendance</span>
@@ -562,15 +568,15 @@ export default function Attendance() {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
                     <strong style={{ color: conf.color, fontSize: '12px' }}>{dept.department}</strong>
-                    <span style={{ color: '#ffffff', fontWeight: '800', fontSize: '12px' }}>
+                    <span style={{ color: '#231419', fontWeight: '800', fontSize: '12px' }}>
                       {dept.attendanceRate}%
                     </span>
                   </div>
                   <div style={styles.deptPillStats}>
-                    <span style={{ color: '#4ade80' }}>✓ {dept.present}</span>
-                    <span style={{ color: '#ef4444' }}>✗ {dept.absent}</span>
-                    <span style={{ color: '#fb923c' }}>🕒 {dept.late}</span>
-                    <span style={{ color: '#94a3b8' }}>Total: {dept.totalStaff}</span>
+                    <span style={{ color: '#15803D' }}>✓ {dept.present}</span>
+                    <span style={{ color: '#B91C1C' }}>✗ {dept.absent}</span>
+                    <span style={{ color: '#C2410C' }}>🕒 {dept.late}</span>
+                    <span style={{ color: '#6E5860' }}>Total: {dept.totalStaff}</span>
                   </div>
                 </div>
               )
@@ -683,7 +689,7 @@ export default function Attendance() {
 
             {/* Search */}
             <div style={styles.searchBox}>
-              <Search size={16} color="#94a3b8" />
+              <Search size={16} color="#6E5860" />
               <input
                 type="text"
                 placeholder="Search staff in roster..."
@@ -693,7 +699,7 @@ export default function Attendance() {
               />
               {searchTerm && (
                 <button style={styles.clearSearchBtn} onClick={() => setSearchTerm('')}>
-                  <X size={14} color="#94a3b8" />
+                  <X size={14} color="#6E5860" />
                 </button>
               )}
             </div>
@@ -718,7 +724,7 @@ export default function Attendance() {
                   <tr>
                     <td colSpan={7} style={styles.loadingCell}>
                       <div style={styles.loadingWrapper}>
-                        <RefreshCw size={24} color="#d4af37" className="animate-spin" />
+                        <RefreshCw size={24} color="#6B0F2A" className="animate-spin" />
                         <span>Fetching daily attendance roster from PostgreSQL...</span>
                       </div>
                     </td>
@@ -727,7 +733,7 @@ export default function Attendance() {
                   <tr>
                     <td colSpan={7} style={styles.emptyCell}>
                       <div style={styles.emptyWrapper}>
-                        <CalendarDays size={44} color="rgba(212, 175, 55, 0.4)" />
+                        <CalendarDays size={44} color="rgba(107, 15, 42, 0.4)" />
                         <h3 style={styles.emptyTitle}>No Active Staff in Roster</h3>
                         <p style={styles.emptyDesc}>
                           No active staff records found matching the selected filter.
@@ -803,21 +809,21 @@ export default function Attendance() {
                           {item.check_in_time ? (
                             <div style={styles.timeInfo}>
                               <span>
-                                In: <strong style={{ color: '#ffffff' }}>{item.check_in_time}</strong>
+                                In: <strong style={{ color: '#231419' }}>{item.check_in_time}</strong>
                               </span>
                               {item.check_out_time ? (
                                 <span>
-                                  Out: <strong style={{ color: '#ffffff' }}>{item.check_out_time}</strong>
+                                  Out: <strong style={{ color: '#231419' }}>{item.check_out_time}</strong>
                                 </span>
                               ) : (
-                                <span style={{ color: '#fbbf24' }}>(Working)</span>
+                                <span style={{ color: '#B45309', fontWeight: '600' }}>(Working)</span>
                               )}
                               {item.total_hours > 0 && (
                                 <span style={styles.hoursTag}>{item.total_hours} hrs</span>
                               )}
                             </div>
                           ) : (
-                            <span style={{ color: '#94a3b8', fontSize: '12px' }}>—</span>
+                            <span style={{ color: '#6E5860', fontSize: '12px' }}>—</span>
                           )}
                         </td>
 
@@ -830,7 +836,7 @@ export default function Attendance() {
                           ) : item.attendance_status === 'present' ? (
                             <span style={styles.onTimeBadge}>On Time</span>
                           ) : (
-                            <span style={{ color: '#94a3b8', fontSize: '12px' }}>—</span>
+                            <span style={{ color: '#6E5860', fontSize: '12px' }}>—</span>
                           )}
                         </td>
 
@@ -842,15 +848,16 @@ export default function Attendance() {
                                 ...styles.quickBtn,
                                 backgroundColor:
                                   item.attendance_status === 'present'
-                                    ? 'rgba(74, 222, 128, 0.3)'
-                                    : 'rgba(255, 255, 255, 0.03)',
+                                    ? 'rgba(21, 128, 61, 0.14)'
+                                    : '#FAF7F2',
                                 borderColor:
-                                  item.attendance_status === 'present' ? '#4ade80' : 'rgba(255, 255, 255, 0.1)',
+                                  item.attendance_status === 'present' ? '#15803D' : 'rgba(107, 15, 42, 0.18)',
+                                color: item.attendance_status === 'present' ? '#15803D' : '#3D2830',
                               }}
                               onClick={() => handleQuickMark(item, 'present')}
                               title="Mark Present (09:00 - 18:00)"
                             >
-                              <Check size={14} color="#4ade80" />
+                              <Check size={14} color="#15803D" />
                               <span>Present</span>
                             </button>
 
@@ -859,15 +866,16 @@ export default function Attendance() {
                                 ...styles.quickBtn,
                                 backgroundColor:
                                   item.attendance_status === 'absent'
-                                    ? 'rgba(239, 68, 68, 0.3)'
-                                    : 'rgba(255, 255, 255, 0.03)',
+                                    ? 'rgba(185, 28, 28, 0.12)'
+                                    : '#FAF7F2',
                                 borderColor:
-                                  item.attendance_status === 'absent' ? '#ef4444' : 'rgba(255, 255, 255, 0.1)',
+                                  item.attendance_status === 'absent' ? '#B91C1C' : 'rgba(107, 15, 42, 0.18)',
+                                color: item.attendance_status === 'absent' ? '#B91C1C' : '#3D2830',
                               }}
                               onClick={() => handleQuickMark(item, 'absent')}
                               title="Mark Absent"
                             >
-                              <XCircle size={14} color="#ef4444" />
+                              <XCircle size={14} color="#B91C1C" />
                               <span>Absent</span>
                             </button>
 
@@ -876,15 +884,16 @@ export default function Attendance() {
                                 ...styles.quickBtn,
                                 backgroundColor:
                                   item.attendance_status === 'half_day'
-                                    ? 'rgba(251, 191, 36, 0.3)'
-                                    : 'rgba(255, 255, 255, 0.03)',
+                                    ? 'rgba(180, 83, 9, 0.14)'
+                                    : '#FAF7F2',
                                 borderColor:
-                                  item.attendance_status === 'half_day' ? '#fbbf24' : 'rgba(255, 255, 255, 0.1)',
+                                  item.attendance_status === 'half_day' ? '#B45309' : 'rgba(107, 15, 42, 0.18)',
+                                color: item.attendance_status === 'half_day' ? '#B45309' : '#3D2830',
                               }}
                               onClick={() => handleQuickMark(item, 'half_day')}
                               title="Mark Half Day (09:00 - 13:30)"
                             >
-                              <Clock size={14} color="#fbbf24" />
+                              <Clock size={14} color="#B45309" />
                               <span>Half</span>
                             </button>
 
@@ -893,15 +902,16 @@ export default function Attendance() {
                                 ...styles.quickBtn,
                                 backgroundColor:
                                   item.attendance_status === 'on_leave'
-                                    ? 'rgba(56, 189, 248, 0.3)'
-                                    : 'rgba(255, 255, 255, 0.03)',
+                                    ? 'rgba(29, 78, 216, 0.12)'
+                                    : '#FAF7F2',
                                 borderColor:
-                                  item.attendance_status === 'on_leave' ? '#38bdf8' : 'rgba(255, 255, 255, 0.1)',
+                                  item.attendance_status === 'on_leave' ? '#1D4ED8' : 'rgba(107, 15, 42, 0.18)',
+                                color: item.attendance_status === 'on_leave' ? '#1D4ED8' : '#3D2830',
                               }}
                               onClick={() => handleQuickMark(item, 'on_leave')}
                               title="Mark On Leave"
                             >
-                              <Calendar size={14} color="#38bdf8" />
+                              <Calendar size={14} color="#1D4ED8" />
                               <span>Leave</span>
                             </button>
                           </div>
@@ -915,7 +925,7 @@ export default function Attendance() {
                               onClick={() => openDetailedMarkModal(item)}
                               title="Detailed Timing & Remarks"
                             >
-                              <Edit2 size={15} color="#d4af37" />
+                              <Edit2 size={15} color="#6B0F2A" />
                             </button>
 
                             <button
@@ -923,7 +933,7 @@ export default function Attendance() {
                               onClick={() => viewEmployeeHistory(item.staff_id)}
                               title="View Monthly Attendance Profile"
                             >
-                              <Eye size={15} color="#38bdf8" />
+                              <Eye size={15} color="#1D4ED8" />
                             </button>
                           </div>
                         </td>
@@ -945,7 +955,7 @@ export default function Attendance() {
           <div style={styles.filterBar}>
             {/* Search */}
             <div style={styles.searchBox}>
-              <Search size={16} color="#94a3b8" />
+              <Search size={16} color="#6E5860" />
               <input
                 type="text"
                 placeholder="Search by employee name, ID, remarks..."
@@ -958,7 +968,7 @@ export default function Attendance() {
               />
               {searchTerm && (
                 <button style={styles.clearSearchBtn} onClick={() => setSearchTerm('')}>
-                  <X size={14} color="#94a3b8" />
+                  <X size={14} color="#6E5860" />
                 </button>
               )}
             </div>
@@ -1029,7 +1039,7 @@ export default function Attendance() {
               onClick={() => setSortBy((prev) => (prev === 'date_desc' ? 'date_asc' : 'date_desc'))}
               title="Toggle sort order"
             >
-              <ArrowUpDown size={15} color="#d4af37" />
+              <ArrowUpDown size={15} color="#6B0F2A" />
               <span>{sortBy === 'date_desc' ? 'Newest Date' : 'Oldest Date'}</span>
             </button>
           </div>
@@ -1054,7 +1064,7 @@ export default function Attendance() {
                   <tr>
                     <td colSpan={8} style={styles.loadingCell}>
                       <div style={styles.loadingWrapper}>
-                        <RefreshCw size={24} color="#d4af37" className="animate-spin" />
+                        <RefreshCw size={24} color="#6B0F2A" className="animate-spin" />
                         <span>Fetching attendance directory from PostgreSQL...</span>
                       </div>
                     </td>
@@ -1063,7 +1073,7 @@ export default function Attendance() {
                   <tr>
                     <td colSpan={8} style={styles.emptyCell}>
                       <div style={styles.emptyWrapper}>
-                        <CalendarDays size={44} color="rgba(212, 175, 55, 0.4)" />
+                        <CalendarDays size={44} color="rgba(107, 15, 42, 0.4)" />
                         <h3 style={styles.emptyTitle}>No Attendance Records Found</h3>
                         <p style={styles.emptyDesc}>No attendance logs matched your filter criteria.</p>
                       </div>
@@ -1138,7 +1148,7 @@ export default function Attendance() {
                         </td>
 
                         <td style={styles.td}>
-                          <strong style={{ color: '#ffffff' }}>{rec.total_hours || 0} hrs</strong>
+                          <strong style={{ color: '#231419' }}>{rec.total_hours || 0} hrs</strong>
                         </td>
 
                         <td style={styles.td}>
@@ -1152,7 +1162,7 @@ export default function Attendance() {
                               onClick={() => viewEmployeeHistory(rec.staff_id)}
                               title="View Monthly Attendance Profile"
                             >
-                              <Eye size={15} color="#38bdf8" />
+                              <Eye size={15} color="#1D4ED8" />
                             </button>
 
                             <button
@@ -1160,15 +1170,15 @@ export default function Attendance() {
                               onClick={() => openDirectoryEditModal(rec)}
                               title="Edit Attendance Entry"
                             >
-                              <Edit2 size={15} color="#facc15" />
+                              <Edit2 size={15} color="#B45309" />
                             </button>
 
                             <button
-                              style={{ ...styles.actionBtn, borderColor: 'rgba(239, 68, 68, 0.3)' }}
+                              style={{ ...styles.actionBtn, borderColor: 'rgba(185, 28, 28, 0.28)' }}
                               onClick={() => setDeletingRecord(rec)}
                               title="Delete Record"
                             >
-                              <Trash2 size={15} color="#ef4444" />
+                              <Trash2 size={15} color="#B91C1C" />
                             </button>
                           </div>
                         </td>
@@ -1284,7 +1294,7 @@ export default function Attendance() {
           {reportType === 'monthly' && reportsData && (
             <div style={styles.tableCard}>
               <div style={styles.reportTableTitleRow}>
-                <FileSpreadsheet size={18} color="#d4af37" />
+                <FileSpreadsheet size={18} color="#6B0F2A" />
                 <h3 style={styles.reportTableTitle}>
                   Monthly Employee Attendance Summary (
                   {new Date(reportsData.year, reportsData.month - 1, 1).toLocaleString('default', {
@@ -1313,7 +1323,7 @@ export default function Attendance() {
                     {reportLoading ? (
                       <tr>
                         <td colSpan={8} style={styles.loadingCell}>
-                          <RefreshCw size={22} color="#d4af37" className="animate-spin" />
+                          <RefreshCw size={22} color="#6B0F2A" className="animate-spin" />
                         </td>
                       </tr>
                     ) : reportsData.records.length === 0 ? (
@@ -1327,26 +1337,26 @@ export default function Attendance() {
                         <tr key={r.staff_id} style={styles.tableRow}>
                           <td style={styles.td}>
                             <strong>{r.full_name}</strong>
-                            <div style={{ fontSize: '11px', color: '#94a3b8' }}>{r.employee_id}</div>
+                            <div style={{ fontSize: '11px', color: '#6E5860' }}>{r.employee_id}</div>
                           </td>
                           <td style={styles.td}>{r.department}</td>
                           <td style={styles.td}>
-                            <span style={{ color: '#4ade80', fontWeight: '800' }}>{r.present_days} d</span>
+                            <span style={{ color: '#15803D', fontWeight: '800' }}>{r.present_days} d</span>
                           </td>
                           <td style={styles.td}>
-                            <span style={{ color: '#ef4444', fontWeight: '800' }}>{r.absent_days} d</span>
+                            <span style={{ color: '#B91C1C', fontWeight: '800' }}>{r.absent_days} d</span>
                           </td>
                           <td style={styles.td}>
-                            <span style={{ color: '#fbbf24', fontWeight: '800' }}>{r.half_days} d</span>
+                            <span style={{ color: '#B45309', fontWeight: '800' }}>{r.half_days} d</span>
                           </td>
                           <td style={styles.td}>
-                            <span style={{ color: '#38bdf8', fontWeight: '800' }}>{r.leave_days} d</span>
+                            <span style={{ color: '#1D4ED8', fontWeight: '800' }}>{r.leave_days} d</span>
                           </td>
                           <td style={styles.td}>
-                            <span style={{ color: '#fb923c', fontWeight: '800' }}>{r.late_days} d</span>
+                            <span style={{ color: '#C2410C', fontWeight: '800' }}>{r.late_days} d</span>
                           </td>
                           <td style={{ ...styles.td, textAlign: 'right' }}>
-                            <strong style={{ color: '#fef08a' }}>{r.total_hours} hrs</strong>
+                            <strong style={{ color: '#6B0F2A' }}>{r.total_hours} hrs</strong>
                           </td>
                         </tr>
                       ))
@@ -1368,7 +1378,7 @@ export default function Attendance() {
             <div style={styles.modalHeader}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={styles.modalIconBox}>
-                  <Clock size={22} color="#d4af37" />
+                  <Clock size={22} color="#6B0F2A" />
                 </div>
                 <div>
                   <h2 style={styles.modalTitle}>
@@ -1381,7 +1391,7 @@ export default function Attendance() {
                 </div>
               </div>
               <button style={styles.modalCloseBtn} onClick={() => setIsMarkModalOpen(false)}>
-                <X size={20} color="#94a3b8" />
+                <X size={20} color="#6E5860" />
               </button>
             </div>
 
@@ -1488,7 +1498,7 @@ export default function Attendance() {
             <div style={styles.modalHeader}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={styles.modalIconBox}>
-                  <CalendarDays size={22} color="#d4af37" />
+                  <CalendarDays size={22} color="#6B0F2A" />
                 </div>
                 <div>
                   <h2 style={styles.modalTitle}>Employee Monthly Attendance Profile</h2>
@@ -1496,15 +1506,15 @@ export default function Attendance() {
                 </div>
               </div>
               <button style={styles.modalCloseBtn} onClick={() => setIsEmployeeProfileModalOpen(false)}>
-                <X size={20} color="#94a3b8" />
+                <X size={20} color="#6E5860" />
               </button>
             </div>
 
             <div style={styles.profileContent}>
               {employeeProfileLoading || !employeeProfileData ? (
                 <div style={styles.loadingCell}>
-                  <RefreshCw size={24} color="#d4af37" className="animate-spin" />
-                  <p style={{ marginTop: '10px', color: '#94a3b8' }}>Loading monthly attendance profile...</p>
+                  <RefreshCw size={24} color="#6B0F2A" className="animate-spin" />
+                  <p style={{ marginTop: '10px', color: '#6E5860' }}>Loading monthly attendance profile...</p>
                 </div>
               ) : (
                 <div>
@@ -1518,9 +1528,9 @@ export default function Attendance() {
                       <div style={styles.profileHeroRole}>
                         <span>{employeeProfileData.staff?.employee_id}</span>
                         <span>•</span>
-                        <span style={{ color: '#fef08a' }}>{employeeProfileData.staff?.designation}</span>
+                        <span style={{ color: '#6B0F2A', fontWeight: '700' }}>{employeeProfileData.staff?.designation}</span>
                         <span>•</span>
-                        <span style={{ color: '#38bdf8' }}>{employeeProfileData.staff?.department}</span>
+                        <span style={{ color: '#1D4ED8', fontWeight: '600' }}>{employeeProfileData.staff?.department}</span>
                       </div>
                     </div>
                   </div>
@@ -1529,37 +1539,37 @@ export default function Attendance() {
                   <div style={styles.profileStatsRow}>
                     <div style={styles.statMetricPill}>
                       <span style={styles.statMetricLabel}>PRESENT</span>
-                      <strong style={{ color: '#4ade80', fontSize: '18px' }}>
+                      <strong style={{ color: '#15803D', fontSize: '18px' }}>
                         {employeeProfileData.presentDays} days
                       </strong>
                     </div>
                     <div style={styles.statMetricPill}>
                       <span style={styles.statMetricLabel}>ABSENT</span>
-                      <strong style={{ color: '#ef4444', fontSize: '18px' }}>
+                      <strong style={{ color: '#B91C1C', fontSize: '18px' }}>
                         {employeeProfileData.absentDays} days
                       </strong>
                     </div>
                     <div style={styles.statMetricPill}>
                       <span style={styles.statMetricLabel}>HALF DAY</span>
-                      <strong style={{ color: '#fbbf24', fontSize: '18px' }}>
+                      <strong style={{ color: '#B45309', fontSize: '18px' }}>
                         {employeeProfileData.halfDays} days
                       </strong>
                     </div>
                     <div style={styles.statMetricPill}>
                       <span style={styles.statMetricLabel}>LEAVE</span>
-                      <strong style={{ color: '#38bdf8', fontSize: '18px' }}>
+                      <strong style={{ color: '#1D4ED8', fontSize: '18px' }}>
                         {employeeProfileData.leaveDays} days
                       </strong>
                     </div>
                     <div style={styles.statMetricPill}>
                       <span style={styles.statMetricLabel}>LATE DAYS</span>
-                      <strong style={{ color: '#fb923c', fontSize: '18px' }}>
+                      <strong style={{ color: '#C2410C', fontSize: '18px' }}>
                         {employeeProfileData.lateDays} days
                       </strong>
                     </div>
                     <div style={styles.statMetricPill}>
                       <span style={styles.statMetricLabel}>TOTAL HOURS</span>
-                      <strong style={{ color: '#fef08a', fontSize: '18px' }}>
+                      <strong style={{ color: '#6B0F2A', fontSize: '18px' }}>
                         {employeeProfileData.totalWorkingHours} hrs
                       </strong>
                     </div>
@@ -1616,11 +1626,11 @@ export default function Attendance() {
                                 </td>
                                 <td style={styles.td}>
                                   {r.is_late ? (
-                                    <span style={{ color: '#fb923c', fontWeight: '700' }}>
+                                    <span style={{ color: '#C2410C', fontWeight: '700' }}>
                                       Yes ({r.late_minutes}m)
                                     </span>
                                   ) : (
-                                    <span style={{ color: '#94a3b8' }}>No</span>
+                                    <span style={{ color: '#6E5860' }}>No</span>
                                   )}
                                 </td>
                                 <td style={styles.td}>
@@ -1659,13 +1669,13 @@ export default function Attendance() {
         <div style={styles.modalOverlay} onClick={() => setDeletingRecord(null)}>
           <div style={styles.confirmModalBox} onClick={(e) => e.stopPropagation()}>
             <div style={styles.confirmIconBox}>
-              <AlertCircle size={32} color="#ef4444" />
+              <AlertCircle size={32} color="#B91C1C" />
             </div>
             <h2 style={styles.confirmTitle}>Confirm Attendance Deletion</h2>
             <p style={styles.confirmText}>
               Are you sure you want to delete the attendance log for{' '}
-              <strong style={{ color: '#fef08a' }}>{deletingRecord.full_name}</strong> on{' '}
-              <strong style={{ color: '#fbbf24' }}>
+              <strong style={{ color: '#6B0F2A' }}>{deletingRecord.full_name}</strong> on{' '}
+              <strong style={{ color: '#6B0F2A' }}>
                 {new Date(deletingRecord.attendance_date).toLocaleDateString('en-IN')}
               </strong>?
             </p>
@@ -1693,7 +1703,7 @@ export default function Attendance() {
           <div style={styles.printModalBox} onClick={(e) => e.stopPropagation()} ref={printAreaRef}>
             <div style={styles.printActionBar} className="no-print">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Printer size={18} color="#d4af37" />
+                <Printer size={18} color="#FAF7F2" />
                 <span style={styles.printActionTitle}>Official Hotel Attendance Register</span>
               </div>
               <div style={{ display: 'flex', gap: '8px' }}>
@@ -1702,7 +1712,7 @@ export default function Attendance() {
                   <span>Print / Save as PDF</span>
                 </button>
                 <button style={styles.modalCloseBtn} onClick={() => setIsPrintModalOpen(false)}>
-                  <X size={20} color="#94a3b8" />
+                  <X size={20} color="#F3E5D0" />
                 </button>
               </div>
             </div>
@@ -1824,14 +1834,14 @@ export default function Attendance() {
 }
 
 // =========================================================================
-// LUXURY DARK & GOLD STYLES
+// ROYAL BURGUNDY & OFF-WHITE STYLES
 // =========================================================================
 const styles = {
   container: {
     padding: '24px 32px',
-    backgroundColor: '#060913',
+    backgroundColor: '#FAF7F2',
     minHeight: '100vh',
-    color: '#e2e8f0',
+    color: '#231419',
     fontFamily: "'Inter', sans-serif",
   },
   toast: {
@@ -1847,7 +1857,7 @@ const styles = {
     color: '#ffffff',
     fontSize: '14px',
     fontWeight: '600',
-    boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+    boxShadow: '0 10px 25px rgba(74, 9, 27, 0.25)',
     border: '1px solid',
   },
   toastText: {
@@ -1856,8 +1866,13 @@ const styles = {
   header: {
     display: 'flex',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: '28px',
+    alignItems: 'center',
+    padding: '26px 30px',
+    borderRadius: '18px',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 55%, #4A091B 100%)',
+    border: '1px solid rgba(243, 229, 208, 0.3)',
+    boxShadow: '0 16px 32px rgba(74, 9, 27, 0.28)',
+    marginBottom: '26px',
     flexWrap: 'wrap',
     gap: '20px',
   },
@@ -1872,42 +1887,41 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '4px 10px',
-    backgroundColor: 'rgba(56, 189, 248, 0.1)',
-    border: '1px solid rgba(56, 189, 248, 0.3)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '100px',
     fontSize: '11px',
     fontWeight: '700',
-    color: '#38bdf8',
+    color: '#FAF7F2',
     letterSpacing: '0.5px',
   },
   livePulse: {
     width: '6px',
     height: '6px',
     borderRadius: '50%',
-    backgroundColor: '#38bdf8',
+    backgroundColor: '#34D399',
   },
   royalPill: {
     display: 'inline-block',
     padding: '4px 10px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '100px',
     fontSize: '11px',
     fontWeight: '700',
-    color: '#d4af37',
+    color: '#F3E5D0',
     letterSpacing: '0.5px',
   },
   title: {
     fontSize: '26px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#FAF7F2',
     margin: '0 0 6px 0',
     letterSpacing: '-0.3px',
-    textShadow: '0 2px 10px rgba(212, 175, 55, 0.2)',
   },
   subtitle: {
     fontSize: '14px',
-    color: '#94a3b8',
+    color: '#F3E5D0',
     margin: 0,
     maxWidth: '680px',
     lineHeight: '1.5',
@@ -1923,10 +1937,10 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 16px',
-    backgroundColor: 'rgba(212, 175, 55, 0.08)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '10px',
-    color: '#d4af37',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '600',
     cursor: 'pointer',
@@ -1937,13 +1951,14 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 18px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
+    border: 'none',
     borderRadius: '10px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '13px',
-    fontWeight: '700',
+    fontWeight: '800',
     cursor: 'pointer',
+    boxShadow: '0 4px 14px rgba(42, 4, 15, 0.25)',
     transition: 'all 0.2s',
   },
   kpiGrid: {
@@ -1953,11 +1968,12 @@ const styles = {
     marginBottom: '20px',
   },
   deptStripCard: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '14px',
     padding: '14px 20px',
     marginBottom: '20px',
+    boxShadow: '0 4px 16px rgba(74, 9, 27, 0.05)',
   },
   deptStripHeader: {
     display: 'flex',
@@ -1970,12 +1986,12 @@ const styles = {
   deptStripTitle: {
     fontSize: '12px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     letterSpacing: '0.6px',
   },
   deptStripSub: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   deptPillsRow: {
     display: 'flex',
@@ -2002,7 +2018,7 @@ const styles = {
     display: 'flex',
     gap: '10px',
     marginBottom: '16px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.16)',
     paddingBottom: '8px',
   },
   tabNavBtn: {
@@ -2013,23 +2029,23 @@ const styles = {
     backgroundColor: 'transparent',
     border: 'none',
     borderBottom: '2px solid transparent',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontSize: '13px',
     fontWeight: '600',
     cursor: 'pointer',
     transition: 'all 0.2s',
   },
   tabNavBtnActive: {
-    color: '#fef08a',
-    borderBottomColor: '#d4af37',
+    color: '#6B0F2A',
+    borderBottomColor: '#6B0F2A',
     fontWeight: '800',
   },
   tableCard: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '14px',
     overflow: 'hidden',
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
+    boxShadow: '0 6px 24px rgba(74, 9, 27, 0.06)',
   },
   rosterFilterBar: {
     padding: '16px 20px',
@@ -2037,21 +2053,21 @@ const styles = {
     alignItems: 'center',
     gap: '14px',
     flexWrap: 'wrap',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.12)',
-    backgroundColor: '#0d152a',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   dateNavGroup: {
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
     padding: '4px 8px',
   },
   dateNavLabel: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontWeight: '700',
     marginRight: '2px',
   },
@@ -2059,7 +2075,7 @@ const styles = {
     padding: '4px',
     backgroundColor: 'transparent',
     border: 'none',
-    color: '#d4af37',
+    color: '#6B0F2A',
     cursor: 'pointer',
     display: 'flex',
     alignItems: 'center',
@@ -2067,17 +2083,17 @@ const styles = {
   rosterDateInput: {
     backgroundColor: 'transparent',
     border: 'none',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
     outline: 'none',
   },
   todayBtn: {
     padding: '3px 8px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: 'rgba(107, 15, 42, 0.1)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '4px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '11px',
     fontWeight: '700',
     cursor: 'pointer',
@@ -2088,16 +2104,16 @@ const styles = {
     alignItems: 'center',
     gap: '12px',
     flexWrap: 'wrap',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.12)',
-    backgroundColor: '#0d152a',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   searchBox: {
     flex: '1 1 240px',
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
     padding: '8px 12px',
   },
@@ -2106,7 +2122,7 @@ const styles = {
     backgroundColor: 'transparent',
     border: 'none',
     outline: 'none',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
   },
   clearSearchBtn: {
@@ -2118,10 +2134,10 @@ const styles = {
   },
   filterSelect: {
     padding: '8px 12px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#231419',
     fontSize: '13px',
     fontWeight: '600',
     outline: 'none',
@@ -2131,20 +2147,20 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '8px',
     padding: '6px 10px',
   },
   dateLabel: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontWeight: '600',
   },
   dateInput: {
     backgroundColor: 'transparent',
     border: 'none',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '12px',
     outline: 'none',
   },
@@ -2153,10 +2169,10 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '8px 12px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#d4af37',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
     cursor: 'pointer',
@@ -2171,23 +2187,23 @@ const styles = {
     fontSize: '13px',
   },
   tableHeadRow: {
-    backgroundColor: '#0d152a',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.18)',
   },
   th: {
     padding: '14px 16px',
     fontSize: '11px',
     fontWeight: '800',
-    color: '#d4af37',
+    color: '#6B0F2A',
     letterSpacing: '0.6px',
   },
   tableRow: {
-    borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.08)',
     transition: 'background-color 0.15s',
   },
   td: {
     padding: '12px 16px',
-    color: '#cbd5e1',
+    color: '#3D2830',
   },
   staffCol: {
     display: 'flex',
@@ -2198,9 +2214,9 @@ const styles = {
     width: '32px',
     height: '32px',
     borderRadius: '50%',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid #d4af37',
-    color: '#fef08a',
+    backgroundColor: 'rgba(107, 15, 42, 0.1)',
+    border: '1px solid #6B0F2A',
+    color: '#6B0F2A',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2211,14 +2227,14 @@ const styles = {
   staffNameText: {
     fontSize: '13px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
   },
   empIdBadge: {
     padding: '2px 6px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '4px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '11px',
     fontWeight: '700',
   },
@@ -2232,7 +2248,7 @@ const styles = {
   },
   shiftText: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     marginTop: '2px',
   },
   statusBadge: {
@@ -2253,10 +2269,10 @@ const styles = {
   unmarkedBadge: {
     display: 'inline-block',
     padding: '4px 8px',
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '6px',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontSize: '11px',
   },
   timeInfo: {
@@ -2266,7 +2282,7 @@ const styles = {
     fontSize: '11px',
   },
   hoursTag: {
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontWeight: '700',
   },
   lateAlertBadge: {
@@ -2274,19 +2290,19 @@ const styles = {
     alignItems: 'center',
     gap: '4px',
     padding: '3px 8px',
-    backgroundColor: 'rgba(251, 146, 60, 0.12)',
-    border: '1px solid rgba(251, 146, 60, 0.3)',
+    backgroundColor: 'rgba(194, 65, 12, 0.1)',
+    border: '1px solid rgba(194, 65, 12, 0.28)',
     borderRadius: '6px',
-    color: '#fb923c',
+    color: '#C2410C',
     fontSize: '11px',
     fontWeight: '700',
   },
   onTimeBadge: {
     display: 'inline-block',
     padding: '3px 8px',
-    backgroundColor: 'rgba(74, 222, 128, 0.1)',
+    backgroundColor: 'rgba(21, 128, 61, 0.1)',
     borderRadius: '6px',
-    color: '#4ade80',
+    color: '#15803D',
     fontSize: '11px',
     fontWeight: '700',
   },
@@ -2304,7 +2320,7 @@ const styles = {
     fontSize: '11px',
     fontWeight: '700',
     cursor: 'pointer',
-    color: '#cbd5e1',
+    color: '#3D2830',
     transition: 'all 0.15s',
   },
   actionBtnGroup: {
@@ -2314,8 +2330,8 @@ const styles = {
   },
   actionBtn: {
     padding: '6px 8px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     borderRadius: '6px',
     cursor: 'pointer',
     display: 'flex',
@@ -2325,7 +2341,7 @@ const styles = {
   },
   remarksText: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     maxWidth: '160px',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -2333,7 +2349,7 @@ const styles = {
     display: 'inline-block',
   },
   dateGoldText: {
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontWeight: '700',
     fontSize: '12px',
   },
@@ -2342,14 +2358,14 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#0d152a',
-    borderTop: '1px solid rgba(212, 175, 55, 0.12)',
+    backgroundColor: '#FAF7F2',
+    borderTop: '1px solid rgba(107, 15, 42, 0.14)',
     flexWrap: 'wrap',
     gap: '12px',
   },
   pageInfoText: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   paginationControls: {
     display: 'flex',
@@ -2361,10 +2377,10 @@ const styles = {
     alignItems: 'center',
     gap: '4px',
     padding: '6px 12px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '6px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     fontSize: '12px',
     fontWeight: '600',
     cursor: 'pointer',
@@ -2372,7 +2388,7 @@ const styles = {
   pageNumberBadge: {
     fontSize: '12px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
     padding: '0 8px',
   },
   loadingCell: {
@@ -2384,7 +2400,7 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
     gap: '12px',
-    color: '#94a3b8',
+    color: '#4A353D',
     fontSize: '14px',
   },
   emptyCell: {
@@ -2400,12 +2416,12 @@ const styles = {
   emptyTitle: {
     fontSize: '18px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: '6px 0 0 0',
   },
   emptyDesc: {
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
     margin: 0,
     maxWidth: '400px',
   },
@@ -2416,10 +2432,11 @@ const styles = {
     gap: '20px',
   },
   reportsHeaderCard: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '14px',
     padding: '20px 24px',
+    boxShadow: '0 4px 16px rgba(74, 9, 27, 0.05)',
   },
   reportControls: {
     display: 'flex',
@@ -2435,23 +2452,23 @@ const styles = {
   },
   periodLabel: {
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontWeight: '600',
   },
   periodBtn: {
     padding: '6px 14px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '6px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     fontSize: '12px',
     fontWeight: '600',
     cursor: 'pointer',
   },
   periodBtnActive: {
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
-    borderColor: '#d4af37',
-    color: '#fef08a',
+    backgroundColor: '#6B0F2A',
+    borderColor: '#6B0F2A',
+    color: '#FAF7F2',
     fontWeight: '800',
   },
   reportTableTitleRow: {
@@ -2459,13 +2476,13 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '10px',
-    backgroundColor: '#0d152a',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+    backgroundColor: '#FAF7F2',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
   },
   reportTableTitle: {
     fontSize: '13px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     letterSpacing: '0.6px',
     margin: 0,
   },
@@ -2476,7 +2493,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    backgroundColor: 'rgba(35, 20, 25, 0.55)',
     backdropFilter: 'blur(5px)',
     zIndex: 9990,
     display: 'flex',
@@ -2487,10 +2504,10 @@ const styles = {
   modalBox: {
     width: '100%',
     maxWidth: '560px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '16px',
-    boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)',
+    boxShadow: '0 20px 50px rgba(74, 9, 27, 0.24)',
     overflow: 'hidden',
     maxHeight: '92vh',
     display: 'flex',
@@ -2499,10 +2516,10 @@ const styles = {
   profileModalBox: {
     width: '100%',
     maxWidth: '720px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '16px',
-    boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)',
+    boxShadow: '0 20px 50px rgba(74, 9, 27, 0.24)',
     overflow: 'hidden',
     maxHeight: '92vh',
     display: 'flex',
@@ -2510,8 +2527,8 @@ const styles = {
   },
   modalHeader: {
     padding: '20px 24px',
-    backgroundColor: '#0d152a',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -2520,8 +2537,8 @@ const styles = {
     width: '42px',
     height: '42px',
     borderRadius: '10px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: 'rgba(107, 15, 42, 0.1)',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2529,12 +2546,12 @@ const styles = {
   modalTitle: {
     fontSize: '18px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: '0 0 2px 0',
   },
   modalSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
     margin: 0,
   },
   modalCloseBtn: {
@@ -2570,47 +2587,47 @@ const styles = {
   formLabel: {
     fontSize: '12px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#3D2830',
   },
   reqStar: {
-    color: '#ef4444',
+    color: '#B91C1C',
   },
   hintSubText: {
     fontSize: '10px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   formInput: {
     padding: '10px 14px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
   },
   formSelect: {
     padding: '10px 12px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     cursor: 'pointer',
   },
   formTextarea: {
     padding: '10px 14px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     resize: 'vertical',
   },
   errorText: {
     fontSize: '11px',
-    color: '#ef4444',
+    color: '#B91C1C',
     fontWeight: '600',
   },
   modalActions: {
@@ -2621,10 +2638,10 @@ const styles = {
   },
   modalCancelBtn: {
     padding: '10px 18px',
-    backgroundColor: 'transparent',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     fontSize: '13px',
     fontWeight: '600',
     cursor: 'pointer',
@@ -2634,14 +2651,14 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 22px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
     border: 'none',
     borderRadius: '8px',
-    color: '#060913',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '800',
     cursor: 'pointer',
-    boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)',
+    boxShadow: '0 4px 14px rgba(107, 15, 42, 0.25)',
   },
   // Profile Modal
   profileContent: {
@@ -2653,8 +2670,8 @@ const styles = {
     alignItems: 'center',
     gap: '16px',
     padding: '16px 20px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '12px',
     marginBottom: '18px',
   },
@@ -2662,9 +2679,9 @@ const styles = {
     width: '54px',
     height: '54px',
     borderRadius: '50%',
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
-    border: '2px solid #d4af37',
-    color: '#fef08a',
+    backgroundColor: '#6B0F2A',
+    border: '2px solid #6B0F2A',
+    color: '#FAF7F2',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2677,7 +2694,7 @@ const styles = {
   profileHeroName: {
     fontSize: '18px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
     margin: '0 0 4px 0',
   },
   profileHeroRole: {
@@ -2685,7 +2702,7 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     fontSize: '12px',
-    color: '#cbd5e1',
+    color: '#4A353D',
   },
   profileStatsRow: {
     display: 'grid',
@@ -2695,8 +2712,8 @@ const styles = {
   },
   statMetricPill: {
     padding: '10px 12px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '8px',
     display: 'flex',
     flexDirection: 'column',
@@ -2707,13 +2724,13 @@ const styles = {
   statMetricLabel: {
     fontSize: '10px',
     fontWeight: '800',
-    color: '#94a3b8',
+    color: '#6E5860',
     letterSpacing: '0.5px',
   },
   sectionTitle: {
     fontSize: '12px',
     fontWeight: '800',
-    color: '#d4af37',
+    color: '#6B0F2A',
     margin: '0 0 10px 0',
     letterSpacing: '0.6px',
   },
@@ -2721,18 +2738,18 @@ const styles = {
   confirmModalBox: {
     width: '100%',
     maxWidth: '460px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(239, 68, 68, 0.4)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(185, 28, 28, 0.35)',
     borderRadius: '16px',
     padding: '28px',
     textAlign: 'center',
-    boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)',
+    boxShadow: '0 20px 50px rgba(74, 9, 27, 0.24)',
   },
   confirmIconBox: {
     width: '60px',
     height: '60px',
     borderRadius: '50%',
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+    backgroundColor: 'rgba(185, 28, 28, 0.1)',
     margin: '0 auto 16px auto',
     display: 'flex',
     alignItems: 'center',
@@ -2741,18 +2758,18 @@ const styles = {
   confirmTitle: {
     fontSize: '20px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
     margin: '0 0 10px 0',
   },
   confirmText: {
     fontSize: '14px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     lineHeight: '1.5',
     margin: '0 0 8px 0',
   },
   confirmWarning: {
     fontSize: '12px',
-    color: '#ef4444',
+    color: '#B91C1C',
     margin: '0 0 20px 0',
     fontWeight: '600',
   },
@@ -2763,7 +2780,7 @@ const styles = {
   },
   confirmDeleteBtn: {
     padding: '10px 20px',
-    backgroundColor: '#ef4444',
+    backgroundColor: '#B91C1C',
     border: 'none',
     borderRadius: '8px',
     color: '#ffffff',
@@ -2778,7 +2795,7 @@ const styles = {
     backgroundColor: '#ffffff',
     color: '#0f172a',
     borderRadius: '12px',
-    boxShadow: '0 25px 60px rgba(0, 0, 0, 0.85)',
+    boxShadow: '0 25px 60px rgba(74, 9, 27, 0.3)',
     overflow: 'hidden',
     maxHeight: '94vh',
     display: 'flex',
@@ -2786,8 +2803,8 @@ const styles = {
   },
   printActionBar: {
     padding: '14px 20px',
-    backgroundColor: '#0a1020',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.3)',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 100%)',
+    borderBottom: '1px solid rgba(243, 229, 208, 0.3)',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -2795,17 +2812,17 @@ const styles = {
   printActionTitle: {
     fontSize: '14px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#FAF7F2',
   },
   printTriggerBtn: {
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
     padding: '8px 16px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 100%)',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
     border: 'none',
     borderRadius: '6px',
-    color: '#060913',
+    color: '#6B0F2A',
     fontWeight: '800',
     fontSize: '12px',
     cursor: 'pointer',
@@ -2831,14 +2848,14 @@ const styles = {
   paperHotelTitle: {
     fontSize: '22px',
     fontWeight: '900',
-    color: '#854d0e',
+    color: '#6B0F2A',
     margin: '0 0 2px 0',
     letterSpacing: '0.5px',
   },
   paperHotelSubtitle: {
     fontSize: '12px',
     fontWeight: '700',
-    color: '#b45309',
+    color: '#831434',
     margin: '0 0 4px 0',
   },
   paperAddress: {
@@ -2852,12 +2869,12 @@ const styles = {
   paperDocBadge: {
     display: 'inline-block',
     padding: '5px 12px',
-    backgroundColor: '#fef3c7',
-    border: '1px solid #d97706',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid #6B0F2A',
     borderRadius: '4px',
     fontSize: '12px',
     fontWeight: '800',
-    color: '#92400e',
+    color: '#6B0F2A',
     marginBottom: '6px',
   },
   paperMetaRow: {

@@ -16,11 +16,18 @@ import {
   Eye,
   DoorOpen,
   CalendarCheck,
+  UserPlus,
+  Receipt,
 } from 'lucide-react'
-import { checkInOutAPI } from '../services/api'
+import { checkInOutAPI, guestAPI, roomAPI } from '../services/api'
+import { useAuth } from '../context/useAuth'
 import SummaryCard from '../components/dashboard/SummaryCard'
 
 export default function CheckInOut() {
+  const { hasPermission } = useAuth()
+  const canCheckIn = hasPermission('check_in_out', 'CREATE')
+  const canCheckOut = hasPermission('check_in_out', 'EDIT')
+
   // Navigation / Tabs: 'active' (in-house), 'eligible' (pending check-ins), 'history'
   const [activeTab, setActiveTab] = useState('active')
 
@@ -28,6 +35,8 @@ export default function CheckInOut() {
   const [activeStays, setActiveStays] = useState([])
   const [eligibleReservations, setEligibleReservations] = useState([])
   const [historyRecords, setHistoryRecords] = useState([])
+  const [guestsList, setGuestsList] = useState([])
+  const [roomsList, setRoomsList] = useState([])
   const [summaryMetrics, setSummaryMetrics] = useState({
     activeStays: 0,
     todayCheckIns: 0,
@@ -47,7 +56,11 @@ export default function CheckInOut() {
   // Modals state
   const [checkInModalData, setCheckInModalData] = useState(null) // reservation obj
   const [checkOutModalData, setCheckOutModalData] = useState(null) // stay obj
+  const [checkOutFolio, setCheckOutFolio] = useState(null)
+  const [folioLoading, setFolioLoading] = useState(false)
   const [viewFolioData, setViewFolioData] = useState(null) // stay obj
+  const [viewFolioDetails, setViewFolioDetails] = useState(null)
+  const [walkInModalOpen, setWalkInModalOpen] = useState(false)
 
   // Form states for Check-in Modal
   const [checkInForm, setCheckInForm] = useState({
@@ -58,10 +71,38 @@ export default function CheckInOut() {
   })
   const [checkInSubmitting, setCheckInSubmitting] = useState(false)
 
+  // Form states for Walk-in Check-in Modal
+  const tomorrowDefault = new Date()
+  tomorrowDefault.setDate(tomorrowDefault.getDate() + 1)
+  const tomorrowIso = tomorrowDefault.toISOString().split('T')[0]
+
+  const [walkInForm, setWalkInForm] = useState({
+    guestMode: 'existing',
+    guestId: '',
+    firstName: '',
+    lastName: '',
+    phone: '',
+    email: '',
+    idType: 'Aadhar Card',
+    idNumber: '',
+    address: '',
+    nationality: 'Indian',
+    roomId: '',
+    checkOutDate: tomorrowIso,
+    numberOfGuests: 1,
+    advanceAmount: '',
+    paymentMethod: 'cash',
+    roomKeyStatus: 'issued',
+    keyNumber: '',
+    notes: '',
+  })
+  const [walkInSubmitting, setWalkInSubmitting] = useState(false)
+
   // Form states for Check-out Modal
   const [checkOutForm, setCheckOutForm] = useState({
     roomKeyStatus: 'returned',
     settleBalance: true,
+    settleAmount: '',
     paymentMethod: 'cash',
     notes: '',
   })
@@ -81,17 +122,21 @@ export default function CheckInOut() {
 
     async function loadData() {
       try {
-        const [staysRes, eligibleRes, historyRes, summaryRes] = await Promise.all([
+        const [staysRes, eligibleRes, historyRes, summaryRes, guestsRes, roomsRes] = await Promise.all([
           checkInOutAPI.getActiveStays(),
           checkInOutAPI.getEligible(),
           checkInOutAPI.getHistory(),
           checkInOutAPI.getSummary(),
+          guestAPI.getGuests().catch(() => ({ data: [] })),
+          roomAPI.getRooms().catch(() => ({ data: [] })),
         ])
 
         if (isMounted) {
           setActiveStays(staysRes?.data || [])
           setEligibleReservations(eligibleRes?.data || [])
           setHistoryRecords(historyRes?.data || [])
+          setGuestsList(guestsRes?.data || [])
+          setRoomsList(roomsRes?.data || [])
           setSummaryMetrics(
             summaryRes?.data || {
               activeStays: 0,
@@ -178,6 +223,17 @@ export default function CheckInOut() {
 
   // Check-in Modal Handlers
   const openCheckInModal = (reservation) => {
+    if (!canCheckIn) {
+      showToast('Permission denied: You do not have permission to perform check-in.', 'error')
+      return
+    }
+    if (reservation.room_status !== 'available') {
+      showToast(
+        `Room #${reservation.room_number} is currently '${reservation.room_status}'. Only available rooms can be checked in.`,
+        'error'
+      )
+      return
+    }
     setCheckInModalData(reservation)
     setCheckInForm({
       roomKeyStatus: 'issued',
@@ -187,11 +243,148 @@ export default function CheckInOut() {
     })
   }
 
+  // Walk-in Check-in Handlers
+  const openWalkInModal = () => {
+    if (!canCheckIn) {
+      showToast('Permission denied: You do not have permission to perform check-in.', 'error')
+      return
+    }
+    const firstAvailableRoom = roomsList.find((r) => r.status === 'available')
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+
+    setWalkInForm({
+      guestMode: guestsList.length > 0 ? 'existing' : 'new',
+      guestId: guestsList[0]?.id ? String(guestsList[0].id) : '',
+      firstName: '',
+      lastName: '',
+      phone: '',
+      email: '',
+      idType: 'Aadhar Card',
+      idNumber: '',
+      address: '',
+      nationality: 'Indian',
+      roomId: firstAvailableRoom ? String(firstAvailableRoom.id) : '',
+      checkOutDate: tomorrow.toISOString().split('T')[0],
+      numberOfGuests: 1,
+      advanceAmount: '',
+      paymentMethod: 'cash',
+      roomKeyStatus: 'issued',
+      keyNumber: firstAvailableRoom ? `KEY-${firstAvailableRoom.room_number}` : '',
+      notes: '',
+    })
+    setWalkInModalOpen(true)
+  }
+
+  const walkInSelectedRoom = useMemo(
+    () => roomsList.find((r) => String(r.id) === String(walkInForm.roomId)) || null,
+    [roomsList, walkInForm.roomId]
+  )
+
+  const walkInEstimatedTotal = useMemo(() => {
+    if (!walkInSelectedRoom || !walkInForm.checkOutDate) return { nights: 0, total: 0 }
+    const todayStr = new Date().toISOString().slice(0, 10)
+    if (walkInForm.checkOutDate <= todayStr) return { nights: 0, total: 0 }
+    const nights = Math.max(
+      1,
+      Math.ceil((new Date(walkInForm.checkOutDate) - new Date(todayStr)) / (1000 * 60 * 60 * 24))
+    )
+    return { nights, total: nights * parseFloat(walkInSelectedRoom.price_per_night || 0) }
+  }, [walkInSelectedRoom, walkInForm.checkOutDate])
+
+  const handleConfirmWalkIn = async (e) => {
+    e.preventDefault()
+    if (!walkInForm.roomId) {
+      showToast('Please select an available room for walk-in check-in.', 'error')
+      return
+    }
+    if (!walkInSelectedRoom || walkInSelectedRoom.status !== 'available') {
+      showToast('Selected room is not available for check-in.', 'error')
+      return
+    }
+    const todayStr = new Date().toISOString().slice(0, 10)
+    if (!walkInForm.checkOutDate || walkInForm.checkOutDate <= todayStr) {
+      showToast('Check-out date must be strictly after today.', 'error')
+      return
+    }
+
+    const advVal = walkInForm.advanceAmount !== '' ? Number(walkInForm.advanceAmount) : 0
+    if (!Number.isFinite(advVal) || advVal < 0) {
+      showToast('Advance payment cannot be negative.', 'error')
+      return
+    }
+    if (advVal > walkInEstimatedTotal.total) {
+      showToast(
+        `Advance payment (₹${advVal.toFixed(2)}) cannot exceed estimated stay charges (₹${walkInEstimatedTotal.total.toFixed(2)}).`,
+        'error'
+      )
+      return
+    }
+
+    const payload = {
+      roomId: parseInt(walkInForm.roomId, 10),
+      checkOutDate: walkInForm.checkOutDate,
+      numberOfGuests: parseInt(walkInForm.numberOfGuests, 10) || 1,
+      advanceAmount: advVal,
+      paymentMethod: walkInForm.paymentMethod,
+      roomKeyStatus: walkInForm.roomKeyStatus,
+      notes: [
+        walkInForm.keyNumber ? `Key: ${walkInForm.keyNumber}` : null,
+        walkInForm.notes.trim() || null,
+      ]
+        .filter(Boolean)
+        .join(' | '),
+    }
+
+    if (walkInForm.guestMode === 'existing') {
+      if (!walkInForm.guestId) {
+        showToast('Please select a guest profile or switch to New Guest.', 'error')
+        return
+      }
+      payload.guestId = parseInt(walkInForm.guestId, 10)
+    } else {
+      if (!walkInForm.firstName.trim() || !walkInForm.lastName.trim() || !walkInForm.phone.trim() || !walkInForm.idNumber.trim()) {
+        showToast('First Name, Last Name, Phone, and ID Number are required for walk-in guest.', 'error')
+        return
+      }
+      payload.guest = {
+        firstName: walkInForm.firstName.trim(),
+        lastName: walkInForm.lastName.trim(),
+        phone: walkInForm.phone.trim(),
+        email: walkInForm.email.trim() || null,
+        idType: walkInForm.idType,
+        idNumber: walkInForm.idNumber.trim(),
+        address: walkInForm.address.trim() || null,
+        nationality: walkInForm.nationality.trim() || 'Indian',
+      }
+    }
+
+    setWalkInSubmitting(true)
+    try {
+      await checkInOutAPI.walkInCheckIn(payload)
+      showToast(`Walk-in guest checked into Room #${walkInSelectedRoom.room_number} successfully!`, 'success')
+      setWalkInModalOpen(false)
+      setActiveTab('active')
+      handleRefresh()
+    } catch (err) {
+      showToast(err.message || 'Walk-in check-in failed.', 'error')
+    } finally {
+      setWalkInSubmitting(false)
+    }
+  }
+
   const handleConfirmCheckIn = async (e) => {
     e.preventDefault()
     if (!checkInModalData) return
     if (!checkInForm.idVerified) {
       showToast('Please confirm guest identity verification before proceeding.', 'error')
+      return
+    }
+    if (checkInModalData.room_status !== 'available') {
+      showToast(
+        `Cannot check in: Room #${checkInModalData.room_number} is currently '${checkInModalData.room_status}'.`,
+        'error'
+      )
       return
     }
 
@@ -214,6 +407,7 @@ export default function CheckInOut() {
         'success'
       )
       setCheckInModalData(null)
+      setActiveTab('active')
       handleRefresh()
     } catch (err) {
       showToast(err.message || 'Check-in failed. Please verify room status.', 'error')
@@ -222,49 +416,102 @@ export default function CheckInOut() {
     }
   }
 
-  // Check-out Modal Handlers
-  const openCheckOutModal = (stay) => {
+  // Check-out & Folio Modal Handlers
+  const openCheckOutModal = async (stay) => {
+    if (!canCheckOut) {
+      showToast('Permission denied: You do not have permission to process check-out.', 'error')
+      return
+    }
     const total = parseFloat(stay.total_amount || 0)
     const paid = parseFloat(stay.total_paid || 0)
-    const balance = Math.max(0, total - paid)
+    const balance = Math.max(0, Math.round((total - paid) * 100) / 100)
 
     setCheckOutModalData(stay)
+    setCheckOutFolio(null)
     setCheckOutForm({
       roomKeyStatus: 'returned',
       settleBalance: balance > 0,
+      settleAmount: balance > 0 ? balance.toFixed(2) : '0.00',
       paymentMethod: 'cash',
       notes: '',
     })
+
+    setFolioLoading(true)
+    try {
+      const res = await checkInOutAPI.getFolio(stay.reservation_id)
+      const folioData = res?.data || null
+      setCheckOutFolio(folioData)
+      if (folioData?.breakdown) {
+        const rem = Math.max(0, Number(folioData.breakdown.remainingBalance || 0))
+        setCheckOutForm((prev) => ({
+          ...prev,
+          settleBalance: rem > 0,
+          settleAmount: rem > 0 ? rem.toFixed(2) : '0.00',
+        }))
+      }
+    } catch {
+      // Fallback to pre-loaded stay metrics if folio fetch fails
+    } finally {
+      setFolioLoading(false)
+    }
+  }
+
+  const openViewFolioModal = async (stay) => {
+    setViewFolioData(stay)
+    setViewFolioDetails(null)
+    try {
+      const res = await checkInOutAPI.getFolio(stay.reservation_id)
+      setViewFolioDetails(res?.data || null)
+    } catch {
+      setViewFolioDetails(null)
+    }
   }
 
   const handleConfirmCheckOut = async (e) => {
     e.preventDefault()
     if (!checkOutModalData) return
 
-    const total = parseFloat(checkOutModalData.total_amount || 0)
-    const paid = parseFloat(checkOutModalData.total_paid || 0)
-    const balance = Math.max(0, total - paid)
+    const total = checkOutFolio?.breakdown
+      ? Number(checkOutFolio.breakdown.grandTotal || 0)
+      : parseFloat(checkOutModalData.total_amount || 0)
+    const paid = checkOutFolio?.breakdown
+      ? Number(checkOutFolio.breakdown.totalPaid || 0)
+      : parseFloat(checkOutModalData.total_paid || 0)
+    const balance = Math.max(0, Math.round((total - paid) * 100) / 100)
+
+    const payload = {
+      checkInOutId: checkOutModalData.id,
+      reservationId: checkOutModalData.reservation_id,
+      roomKeyStatus: checkOutForm.roomKeyStatus,
+      notes: checkOutForm.notes.trim() || null,
+    }
+
+    if (checkOutForm.settleBalance && balance > 0) {
+      const settleNum = Number(checkOutForm.settleAmount)
+      if (!Number.isFinite(settleNum) || settleNum <= 0) {
+        showToast('Please enter a valid positive settlement amount.', 'error')
+        return
+      }
+      if (Math.round(settleNum * 100) / 100 > balance) {
+        showToast(
+          `Settlement amount (₹${settleNum.toFixed(2)}) cannot exceed remaining balance of ₹${balance.toFixed(2)}.`,
+          'error'
+        )
+        return
+      }
+      payload.settlePayment = Math.round(settleNum * 100) / 100
+      payload.paymentMethod = checkOutForm.paymentMethod
+    }
 
     setCheckOutSubmitting(true)
     try {
-      const payload = {
-        checkInOutId: checkOutModalData.id,
-        reservationId: checkOutModalData.reservation_id,
-        roomKeyStatus: checkOutForm.roomKeyStatus,
-        notes: checkOutForm.notes.trim() || null,
-      }
-
-      if (checkOutForm.settleBalance && balance > 0) {
-        payload.settlePayment = balance
-        payload.paymentMethod = checkOutForm.paymentMethod
-      }
-
       await checkInOutAPI.checkOut(payload)
       showToast(
         `Guest ${checkOutModalData.first_name} ${checkOutModalData.last_name} checked out. Room #${checkOutModalData.room_number} is now Available.`,
         'success'
       )
       setCheckOutModalData(null)
+      setCheckOutFolio(null)
       handleRefresh()
     } catch (err) {
       showToast(err.message || 'Checkout failed. Please try again.', 'error')
@@ -294,14 +541,14 @@ export default function CheckInOut() {
         <div
           style={{
             ...styles.toast,
-            backgroundColor: toast.type === 'success' ? '#064e3b' : '#7f1d1d',
-            borderColor: toast.type === 'success' ? '#10b981' : '#f87171',
+            backgroundColor: toast.type === 'success' ? '#15803D' : '#B91C1C',
+            borderColor: toast.type === 'success' ? '#16a34a' : '#dc2626',
           }}
         >
           {toast.type === 'success' ? (
-            <CheckCircle2 size={18} color="#34d399" />
+            <CheckCircle2 size={18} color="#ffffff" />
           ) : (
-            <AlertCircle size={18} color="#fca5a5" />
+            <AlertCircle size={18} color="#ffffff" />
           )}
           <span style={styles.toastText}>{toast.message}</span>
           <button style={styles.toastClose} onClick={() => setToast(null)}>
@@ -314,7 +561,7 @@ export default function CheckInOut() {
       <div style={styles.headerCard}>
         <div style={styles.headerLeft}>
           <div style={styles.headerBadge}>
-            <Key size={14} color="#fef08a" />
+            <Key size={14} color="#FAF7F2" />
             <span>FRONT DESK OPERATIONS COMMAND</span>
           </div>
           <h1 style={styles.headerTitle}>Check-in & Check-out Hub</h1>
@@ -324,6 +571,16 @@ export default function CheckInOut() {
         </div>
 
         <div style={styles.headerRight}>
+          {canCheckIn && (
+            <button
+              style={styles.walkInHeaderBtn}
+              onClick={openWalkInModal}
+              title="Check in a walk-in or existing guest directly"
+            >
+              <LogIn size={16} color="#6B0F2A" />
+              <span>Walk-in Check-in</span>
+            </button>
+          )}
           <button
             style={styles.refreshBtn}
             onClick={handleRefresh}
@@ -332,7 +589,7 @@ export default function CheckInOut() {
           >
             <RefreshCw
               size={16}
-              color="#d4af37"
+              color="#6B0F2A"
               style={{ animation: refreshing ? 'spin 0.8s linear infinite' : 'none' }}
             />
             <span>{refreshing ? 'Syncing...' : 'Sync Live DB'}</span>
@@ -378,7 +635,7 @@ export default function CheckInOut() {
             }}
             onClick={() => setActiveTab('active')}
           >
-            <BedDouble size={16} color={activeTab === 'active' ? '#070a12' : '#d4af37'} />
+            <BedDouble size={16} color={activeTab === 'active' ? '#FAF7F2' : '#6B0F2A'} />
             <span>Active In-House Guests ({activeStays.length})</span>
           </button>
 
@@ -389,7 +646,7 @@ export default function CheckInOut() {
             }}
             onClick={() => setActiveTab('eligible')}
           >
-            <LogIn size={16} color={activeTab === 'eligible' ? '#070a12' : '#d4af37'} />
+            <LogIn size={16} color={activeTab === 'eligible' ? '#FAF7F2' : '#6B0F2A'} />
             <span>Pending Arrivals ({eligibleReservations.length})</span>
           </button>
 
@@ -400,7 +657,7 @@ export default function CheckInOut() {
             }}
             onClick={() => setActiveTab('history')}
           >
-            <Clock size={16} color={activeTab === 'history' ? '#070a12' : '#d4af37'} />
+            <Clock size={16} color={activeTab === 'history' ? '#FAF7F2' : '#6B0F2A'} />
             <span>Stays & History ({historyRecords.length})</span>
           </button>
         </div>
@@ -408,7 +665,7 @@ export default function CheckInOut() {
         {/* Search & Filter Controls */}
         <div style={styles.filterControlsGroup}>
           <div style={styles.searchWrapper}>
-            <Search size={16} color="#94a3b8" style={styles.searchIcon} />
+            <Search size={16} color="#6E5860" style={styles.searchIcon} />
             <input
               type="text"
               placeholder="Search guest, mobile, room #..."
@@ -418,7 +675,7 @@ export default function CheckInOut() {
             />
             {searchTerm && (
               <button style={styles.clearSearchBtn} onClick={() => setSearchTerm('')}>
-                <X size={14} color="#94a3b8" />
+                <X size={14} color="#6E5860" />
               </button>
             )}
           </div>
@@ -442,7 +699,7 @@ export default function CheckInOut() {
         <div style={styles.tableCard}>
           <div style={styles.tableHeaderSection}>
             <div style={styles.tableHeading}>
-              <BedDouble size={18} color="#d4af37" />
+              <BedDouble size={18} color="#6B0F2A" />
               <h2 style={styles.tableTitleText}>Occupied Rooms & In-House Guests</h2>
             </div>
             <span style={styles.tableSubtitleText}>
@@ -452,16 +709,31 @@ export default function CheckInOut() {
 
           {loading ? (
             <div style={styles.loadingBox}>
-              <RefreshCw size={24} color="#d4af37" style={{ animation: 'spin 1s linear infinite' }} />
+              <RefreshCw size={24} color="#6B0F2A" style={{ animation: 'spin 1s linear infinite' }} />
               <span style={styles.loadingText}>Synchronizing in-house stays from PostgreSQL...</span>
             </div>
           ) : filteredActiveStays.length === 0 ? (
             <div style={styles.emptyBox}>
-              <DoorOpen size={48} color="#d4af37" style={{ opacity: 0.4 }} />
+              <DoorOpen size={48} color="#6B0F2A" style={{ opacity: 0.4 }} />
               <h3 style={styles.emptyTitle}>No In-House Guests Currently</h3>
               <p style={styles.emptyDesc}>
-                All hotel rooms are vacant or departures are completed. Check the "Pending Arrivals" tab to check in arriving guests.
+                All hotel rooms are vacant or departures are completed. Process a Walk-in Check-in or review Pending Arrivals to check in guests.
               </p>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '6px' }}>
+                {canCheckIn && (
+                  <button style={styles.checkinActionBtn} onClick={openWalkInModal}>
+                    <LogIn size={15} color="#FAF7F2" />
+                    <span>Walk-in Check-in</span>
+                  </button>
+                )}
+                <button
+                  style={styles.cancelBtn}
+                  onClick={() => setActiveTab('eligible')}
+                >
+                  <CalendarCheck size={15} color="#4A353D" style={{ marginRight: '6px', verticalAlign: 'text-bottom' }} />
+                  Pending Arrivals ({eligibleReservations.length})
+                </button>
+              </div>
             </div>
           ) : (
             <div style={styles.tableWrapper}>
@@ -491,7 +763,7 @@ export default function CheckInOut() {
                         <td style={styles.td}>
                           <div style={styles.roomCol}>
                             <div style={styles.roomBadge}>
-                              <BedDouble size={14} color="#fef08a" />
+                              <BedDouble size={14} color="#6B0F2A" />
                               <span style={styles.roomBadgeText}>#{stay.room_number}</span>
                             </div>
                             <span style={styles.roomTypeSub}>{stay.room_type} (Fl {stay.floor})</span>
@@ -515,7 +787,7 @@ export default function CheckInOut() {
                         <td style={styles.td}>
                           <div style={styles.durationCol}>
                             <div style={styles.durationBadge}>
-                              <Clock size={12} color="#38bdf8" />
+                              <Clock size={12} color="#1D4ED8" />
                               <span>{formatDuration(stay.actual_check_in)}</span>
                             </div>
                             <span style={styles.dateSub}>
@@ -556,7 +828,7 @@ export default function CheckInOut() {
                         {/* Room Key Status */}
                         <td style={styles.td}>
                           <span style={styles.keyBadge}>
-                            <Key size={12} color="#fef08a" />
+                            <Key size={12} color="#6B0F2A" />
                             <span>{stay.room_key_status || 'issued'}</span>
                           </span>
                         </td>
@@ -566,19 +838,21 @@ export default function CheckInOut() {
                           <div style={styles.actionBtnsGroup}>
                             <button
                               style={styles.viewBtn}
-                              onClick={() => setViewFolioData(stay)}
+                              onClick={() => openViewFolioModal(stay)}
                               title="View Stay Folio"
                             >
-                              <Eye size={15} color="#94a3b8" />
+                              <Eye size={15} color="#6B0F2A" />
                             </button>
-                            <button
-                              style={styles.checkoutBtn}
-                              onClick={() => openCheckOutModal(stay)}
-                              title="Express Checkout & Release Room"
-                            >
-                              <LogOut size={14} color="#070a12" />
-                              <span>Checkout</span>
-                            </button>
+                            {canCheckOut && (
+                              <button
+                                style={styles.checkoutBtn}
+                                onClick={() => openCheckOutModal(stay)}
+                                title="Express Checkout & Release Room"
+                              >
+                                <LogOut size={14} color="#FAF7F2" />
+                                <span>Checkout</span>
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -596,7 +870,7 @@ export default function CheckInOut() {
         <div style={styles.tableCard}>
           <div style={styles.tableHeaderSection}>
             <div style={styles.tableHeading}>
-              <LogIn size={18} color="#d4af37" />
+              <LogIn size={18} color="#6B0F2A" />
               <h2 style={styles.tableTitleText}>Confirmed Reservations Ready for Check-in</h2>
             </div>
             <span style={styles.tableSubtitleText}>
@@ -606,16 +880,22 @@ export default function CheckInOut() {
 
           {loading ? (
             <div style={styles.loadingBox}>
-              <RefreshCw size={24} color="#d4af37" style={{ animation: 'spin 1s linear infinite' }} />
+              <RefreshCw size={24} color="#6B0F2A" style={{ animation: 'spin 1s linear infinite' }} />
               <span style={styles.loadingText}>Loading eligible reservations...</span>
             </div>
           ) : filteredEligible.length === 0 ? (
             <div style={styles.emptyBox}>
-              <CalendarCheck size={48} color="#d4af37" style={{ opacity: 0.4 }} />
+              <CalendarCheck size={48} color="#6B0F2A" style={{ opacity: 0.4 }} />
               <h3 style={styles.emptyTitle}>No Pending Arrivals</h3>
               <p style={styles.emptyDesc}>
-                There are currently no pending arrivals waiting for check-in. New bookings created in Reservations will appear here.
+                There are currently no pending arrivals waiting for check-in. You can start a direct Walk-in Check-in or create a booking in Reservations.
               </p>
+              {canCheckIn && (
+                <button style={styles.checkinActionBtn} onClick={openWalkInModal}>
+                  <LogIn size={15} color="#FAF7F2" />
+                  <span>Walk-in Check-in</span>
+                </button>
+              )}
             </div>
           ) : (
             <div style={styles.tableWrapper}>
@@ -665,7 +945,7 @@ export default function CheckInOut() {
                         <td style={styles.td}>
                           <div style={styles.roomCol}>
                             <div style={styles.roomBadge}>
-                              <BedDouble size={14} color="#fef08a" />
+                              <BedDouble size={14} color="#6B0F2A" />
                               <span style={styles.roomBadgeText}>#{res.room_number}</span>
                             </div>
                             <span style={styles.roomTypeSub}>{res.room_type}</span>
@@ -710,12 +990,12 @@ export default function CheckInOut() {
                         <td style={styles.td}>
                           {isRoomAvailable ? (
                             <span style={styles.readyBadge}>
-                              <CheckCircle2 size={12} color="#10b981" />
+                              <CheckCircle2 size={12} color="#15803D" />
                               <span>Ready & Vacant</span>
                             </span>
                           ) : (
                             <span style={styles.occupiedBadge}>
-                              <AlertCircle size={12} color="#f59e0b" />
+                              <AlertCircle size={12} color="#B45309" />
                               <span>Current: {res.room_status}</span>
                             </span>
                           )}
@@ -723,14 +1003,32 @@ export default function CheckInOut() {
 
                         {/* Check-in Action Button */}
                         <td style={{ ...styles.td, textAlign: 'right' }}>
-                          <button
-                            style={styles.checkinActionBtn}
-                            onClick={() => openCheckInModal(res)}
-                            title="Process Guest Check-in"
-                          >
-                            <LogIn size={14} color="#070a12" />
-                            <span>Check-in</span>
-                          </button>
+                          {canCheckIn ? (
+                            <button
+                              style={{
+                                ...styles.checkinActionBtn,
+                                ...(!isRoomAvailable
+                                  ? {
+                                      opacity: 0.5,
+                                      cursor: 'not-allowed',
+                                      background: '#9E8B92',
+                                    }
+                                  : {}),
+                              }}
+                              onClick={() => openCheckInModal(res)}
+                              disabled={!isRoomAvailable}
+                              title={
+                                isRoomAvailable
+                                  ? 'Process Guest Check-in'
+                                  : `Disabled: Room #${res.room_number} is currently '${res.room_status}'`
+                              }
+                            >
+                              <LogIn size={14} color="#FAF7F2" />
+                              <span>{isRoomAvailable ? 'Check-in' : 'Room Unavailable'}</span>
+                            </button>
+                          ) : (
+                            <span style={{ fontSize: '11.5px', color: '#6E5860' }}>View Only</span>
+                          )}
                         </td>
                       </tr>
                     )
@@ -747,7 +1045,7 @@ export default function CheckInOut() {
         <div style={styles.tableCard}>
           <div style={styles.tableHeaderSection}>
             <div style={styles.tableHeading}>
-              <Clock size={18} color="#d4af37" />
+              <Clock size={18} color="#6B0F2A" />
               <h2 style={styles.tableTitleText}>Complete Guest Stays Log & Archive</h2>
             </div>
             <span style={styles.tableSubtitleText}>
@@ -757,12 +1055,12 @@ export default function CheckInOut() {
 
           {loading ? (
             <div style={styles.loadingBox}>
-              <RefreshCw size={24} color="#d4af37" style={{ animation: 'spin 1s linear infinite' }} />
+              <RefreshCw size={24} color="#6B0F2A" style={{ animation: 'spin 1s linear infinite' }} />
               <span style={styles.loadingText}>Loading stays archive...</span>
             </div>
           ) : filteredHistory.length === 0 ? (
             <div style={styles.emptyBox}>
-              <FileText size={48} color="#d4af37" style={{ opacity: 0.4 }} />
+              <FileText size={48} color="#6B0F2A" style={{ opacity: 0.4 }} />
               <h3 style={styles.emptyTitle}>No History Records Found</h3>
               <p style={styles.emptyDesc}>No previous check-in or checkout logs match your search.</p>
             </div>
@@ -828,10 +1126,10 @@ export default function CheckInOut() {
                         <td style={{ ...styles.td, textAlign: 'right' }}>
                           <button
                             style={styles.viewBtn}
-                            onClick={() => setViewFolioData(rec)}
+                            onClick={() => openViewFolioModal(rec)}
                             title="View Stay Details"
                           >
-                            <Eye size={15} color="#94a3b8" />
+                            <Eye size={15} color="#6B0F2A" />
                           </button>
                         </td>
                       </tr>
@@ -854,7 +1152,7 @@ export default function CheckInOut() {
             <div style={styles.modalHeader}>
               <div style={styles.modalTitleGroup}>
                 <div style={styles.modalIconWrap}>
-                  <LogIn size={20} color="#070a12" />
+                  <LogIn size={20} color="#FAF7F2" />
                 </div>
                 <div>
                   <h3 style={styles.modalHeading}>Guest Arrival & Check-in</h3>
@@ -868,7 +1166,7 @@ export default function CheckInOut() {
                 onClick={() => setCheckInModalData(null)}
                 disabled={checkInSubmitting}
               >
-                <X size={18} color="#94a3b8" />
+                <X size={18} color="#6E5860" />
               </button>
             </div>
 
@@ -878,7 +1176,7 @@ export default function CheckInOut() {
                 {/* Guest Identity Card */}
                 <div style={styles.guestVerifyCard}>
                   <div style={styles.verifyCardHeader}>
-                    <ShieldCheck size={16} color="#d4af37" />
+                    <ShieldCheck size={16} color="#6B0F2A" />
                     <span style={styles.verifyCardTitle}>Registered Guest Verification</span>
                   </div>
                   <div style={styles.verifyGrid}>
@@ -1005,7 +1303,7 @@ export default function CheckInOut() {
                   style={styles.submitBtn}
                   disabled={checkInSubmitting}
                 >
-                  <LogIn size={16} color="#070a12" />
+                  <LogIn size={16} color="#FAF7F2" />
                   <span>
                     {checkInSubmitting ? 'Confirming Arrival...' : 'Confirm Check-in & Occupy Room'}
                   </span>
@@ -1025,8 +1323,8 @@ export default function CheckInOut() {
             {/* Modal Header */}
             <div style={styles.modalHeader}>
               <div style={styles.modalTitleGroup}>
-                <div style={{ ...styles.modalIconWrap, backgroundColor: '#f59e0b' }}>
-                  <LogOut size={20} color="#070a12" />
+                <div style={{ ...styles.modalIconWrap, backgroundColor: '#B45309' }}>
+                  <LogOut size={20} color="#FAF7F2" />
                 </div>
                 <div>
                   <h3 style={styles.modalHeading}>Guest Departure & Checkout</h3>
@@ -1040,7 +1338,7 @@ export default function CheckInOut() {
                 onClick={() => setCheckOutModalData(null)}
                 disabled={checkOutSubmitting}
               >
-                <X size={18} color="#94a3b8" />
+                <X size={18} color="#6E5860" />
               </button>
             </div>
 
@@ -1071,35 +1369,82 @@ export default function CheckInOut() {
 
                 {/* Financial Folio Settlement Card */}
                 {(() => {
-                  const total = parseFloat(checkOutModalData.total_amount || 0)
-                  const paid = parseFloat(checkOutModalData.total_paid || 0)
-                  const balance = Math.max(0, total - paid)
+                  const b = checkOutFolio?.breakdown
+                  const roomCharges = b ? Number(b.roomCharges || 0) : parseFloat(checkOutModalData.room_charges ?? checkOutModalData.total_amount ?? 0)
+                  const itemsTotal = b ? Number(b.itemsSubtotal || 0) : parseFloat(checkOutModalData.items_subtotal || 0)
+                  const servicesTotal = b ? Number(b.servicesSubtotal || 0) : parseFloat(checkOutModalData.services_subtotal || 0)
+                  const taxAmount = b ? Number(b.taxAmount || 0) : parseFloat(checkOutModalData.tax_amount || 0)
+                  const discountAmount = b ? Number(b.discountAmount || 0) : parseFloat(checkOutModalData.discount_amount || 0)
+                  const total = b ? Number(b.grandTotal || 0) : parseFloat(checkOutModalData.total_amount || 0)
+                  const paid = b ? Number(b.totalPaid || 0) : parseFloat(checkOutModalData.total_paid || 0)
+                  const balance = b ? Number(b.remainingBalance || 0) : Math.max(0, Math.round((total - paid) * 100) / 100)
 
                   return (
                     <div style={styles.folioSettlementCard}>
                       <div style={styles.folioSettlementHeader}>
-                        <IndianRupee size={16} color="#d4af37" />
-                        <span style={styles.folioSettlementTitle}>Folio Settlement Balance</span>
+                        <Receipt size={16} color="#6B0F2A" />
+                        <span style={styles.folioSettlementTitle}>
+                          Folio Settlement Balance
+                          {checkOutFolio?.invoiceNumber ? ` (${checkOutFolio.invoiceNumber})` : ''}
+                        </span>
                       </div>
+
+                      {folioLoading ? (
+                        <div style={{ fontSize: '12px', color: '#6E5860', padding: '8px 0' }}>
+                          Loading itemized charges, services & GST from PostgreSQL...
+                        </div>
+                      ) : (
+                        <div style={styles.folioBreakdownBox}>
+                          <div style={styles.folioBreakdownRow}>
+                            <span>Room Stay Charges</span>
+                            <strong>₹{roomCharges.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                          </div>
+                          {itemsTotal > 0 && (
+                            <div style={styles.folioBreakdownRow}>
+                              <span>Hotel Items ({b?.itemsCount || 0})</span>
+                              <strong>+ ₹{itemsTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                            </div>
+                          )}
+                          {servicesTotal > 0 && (
+                            <div style={styles.folioBreakdownRow}>
+                              <span>Hotel Services ({b?.servicesCount || 0})</span>
+                              <strong>+ ₹{servicesTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                            </div>
+                          )}
+                          {taxAmount > 0 && (
+                            <div style={styles.folioBreakdownRow}>
+                              <span>GST / Taxes</span>
+                              <strong>+ ₹{taxAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                            </div>
+                          )}
+                          {discountAmount > 0 && (
+                            <div style={{ ...styles.folioBreakdownRow, color: '#15803D' }}>
+                              <span>Discount</span>
+                              <strong>- ₹{discountAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       <div style={styles.folioNumbersGrid}>
                         <div style={styles.folioNumBox}>
-                          <span style={styles.folioLabel}>Total Charges</span>
+                          <span style={styles.folioLabel}>Grand Total</span>
                           <span style={styles.folioAmount}>
                             ₹{total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                           </span>
                         </div>
                         <div style={styles.folioNumBox}>
-                          <span style={styles.folioLabel}>Total Paid</span>
-                          <span style={{ ...styles.folioAmount, color: '#34d399' }}>
+                          <span style={styles.folioLabel}>Previous Paid</span>
+                          <span style={{ ...styles.folioAmount, color: '#15803D' }}>
                             ₹{paid.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                           </span>
                         </div>
                         <div style={styles.folioNumBox}>
-                          <span style={styles.folioLabel}>Outstanding Due</span>
+                          <span style={styles.folioLabel}>Remaining Due</span>
                           <span
                             style={{
                               ...styles.folioAmount,
-                              color: balance > 0 ? '#f87171' : '#34d399',
+                              color: balance > 0 ? '#B91C1C' : '#15803D',
                             }}
                           >
                             ₹{balance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
@@ -1117,40 +1462,71 @@ export default function CheckInOut() {
                                 setCheckOutForm({
                                   ...checkOutForm,
                                   settleBalance: e.target.checked,
+                                  settleAmount: e.target.checked && !checkOutForm.settleAmount ? balance.toFixed(2) : checkOutForm.settleAmount,
                                 })
                               }
                               style={styles.checkboxInput}
                             />
                             <span style={styles.checkboxLabelText}>
-                              Collect & Settle full remaining balance of ₹{balance.toLocaleString('en-IN')} now
+                              Collect payment during checkout (Full or Partial Settlement)
                             </span>
                           </label>
 
                           {checkOutForm.settleBalance && (
-                            <div style={{ marginTop: '12px' }}>
-                              <label style={styles.label}>Payment Method</label>
-                              <select
-                                value={checkOutForm.paymentMethod}
-                                onChange={(e) =>
-                                  setCheckOutForm({
-                                    ...checkOutForm,
-                                    paymentMethod: e.target.value,
-                                  })
-                                }
-                                style={styles.select}
-                              >
-                                <option value="cash">Cash</option>
-                                <option value="upi">UPI / QR Payment</option>
-                                <option value="credit_card">Credit Card</option>
-                                <option value="debit_card">Debit Card</option>
-                                <option value="bank_transfer">Bank Transfer</option>
-                              </select>
+                            <div style={{ ...styles.formRow, marginTop: '12px' }}>
+                              <div style={styles.formGroup}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                  <label style={styles.label}>Settlement Amount (₹)</label>
+                                  <button
+                                    type="button"
+                                    onClick={() => setCheckOutForm({ ...checkOutForm, settleAmount: balance.toFixed(2) })}
+                                    style={{ fontSize: '11px', fontWeight: '700', color: '#6B0F2A', textDecoration: 'underline' }}
+                                  >
+                                    Full (₹{balance.toFixed(2)})
+                                  </button>
+                                </div>
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  min="0.01"
+                                  max={balance}
+                                  value={checkOutForm.settleAmount}
+                                  onChange={(e) =>
+                                    setCheckOutForm({
+                                      ...checkOutForm,
+                                      settleAmount: e.target.value,
+                                    })
+                                  }
+                                  style={styles.input}
+                                  required={checkOutForm.settleBalance}
+                                />
+                              </div>
+
+                              <div style={styles.formGroup}>
+                                <label style={styles.label}>Payment Method</label>
+                                <select
+                                  value={checkOutForm.paymentMethod}
+                                  onChange={(e) =>
+                                    setCheckOutForm({
+                                      ...checkOutForm,
+                                      paymentMethod: e.target.value,
+                                    })
+                                  }
+                                  style={styles.select}
+                                >
+                                  <option value="cash">Cash</option>
+                                  <option value="upi">UPI / QR Payment</option>
+                                  <option value="credit_card">Credit Card</option>
+                                  <option value="debit_card">Debit Card</option>
+                                  <option value="bank_transfer">Bank Transfer</option>
+                                </select>
+                              </div>
                             </div>
                           )}
                         </div>
                       ) : (
                         <div style={styles.allSettledNote}>
-                          <CheckCircle2 size={16} color="#34d399" />
+                          <CheckCircle2 size={16} color="#15803D" />
                           <span>All stay charges are fully settled. Zero outstanding balance.</span>
                         </div>
                       )}
@@ -1201,10 +1577,10 @@ export default function CheckInOut() {
                 </button>
                 <button
                   type="submit"
-                  style={{ ...styles.submitBtn, backgroundColor: '#f59e0b' }}
+                  style={{ ...styles.submitBtn, backgroundColor: '#B45309' }}
                   disabled={checkOutSubmitting}
                 >
-                  <LogOut size={16} color="#070a12" />
+                  <LogOut size={16} color="#FAF7F2" />
                   <span>
                     {checkOutSubmitting
                       ? 'Processing Departure...'
@@ -1226,7 +1602,7 @@ export default function CheckInOut() {
             <div style={styles.modalHeader}>
               <div style={styles.modalTitleGroup}>
                 <div style={styles.modalIconWrap}>
-                  <FileText size={20} color="#070a12" />
+                  <FileText size={20} color="#FAF7F2" />
                 </div>
                 <div>
                   <h3 style={styles.modalHeading}>Guest Stay Folio & Audit Log</h3>
@@ -1236,7 +1612,7 @@ export default function CheckInOut() {
                 </div>
               </div>
               <button style={styles.modalCloseBtn} onClick={() => setViewFolioData(null)}>
-                <X size={18} color="#94a3b8" />
+                <X size={18} color="#6E5860" />
               </button>
             </div>
 
@@ -1289,13 +1665,58 @@ export default function CheckInOut() {
                   </div>
                 </div>
               </div>
+
+              {viewFolioDetails?.breakdown && (
+                <div style={styles.folioSettlementCard}>
+                  <div style={styles.folioSettlementHeader}>
+                    <IndianRupee size={16} color="#6B0F2A" />
+                    <span style={styles.folioSettlementTitle}>
+                      Billing Folio Summary
+                      {viewFolioDetails.invoiceNumber ? ` (${viewFolioDetails.invoiceNumber} — ${(viewFolioDetails.invoicePaymentStatus || 'unpaid').toUpperCase()})` : ''}
+                    </span>
+                  </div>
+                  <div style={styles.folioBreakdownBox}>
+                    <div style={styles.folioBreakdownRow}>
+                      <span>Room Charges</span>
+                      <strong>₹{Number(viewFolioDetails.breakdown.roomCharges || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                    </div>
+                    <div style={styles.folioBreakdownRow}>
+                      <span>Hotel Items ({viewFolioDetails.breakdown.itemsCount})</span>
+                      <strong>₹{Number(viewFolioDetails.breakdown.itemsSubtotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                    </div>
+                    <div style={styles.folioBreakdownRow}>
+                      <span>Hotel Services ({viewFolioDetails.breakdown.servicesCount})</span>
+                      <strong>₹{Number(viewFolioDetails.breakdown.servicesSubtotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                    </div>
+                    <div style={styles.folioBreakdownRow}>
+                      <span>GST / Tax</span>
+                      <strong>₹{Number(viewFolioDetails.breakdown.taxAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                    </div>
+                    <div style={{ ...styles.folioBreakdownRow, borderTop: '1px solid rgba(107, 15, 42, 0.14)', paddingTop: '6px', color: '#6B0F2A' }}>
+                      <span>Grand Total</span>
+                      <strong>₹{Number(viewFolioDetails.breakdown.grandTotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                    </div>
+                    <div style={{ ...styles.folioBreakdownRow, color: '#15803D' }}>
+                      <span>Total Paid</span>
+                      <strong>₹{Number(viewFolioDetails.breakdown.totalPaid || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                    </div>
+                    <div style={{ ...styles.folioBreakdownRow, color: viewFolioDetails.breakdown.remainingBalance > 0 ? '#B91C1C' : '#15803D' }}>
+                      <span>Remaining Balance</span>
+                      <strong>₹{Number(viewFolioDetails.breakdown.remainingBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div style={styles.modalFooter}>
               <button
                 type="button"
                 style={styles.cancelBtn}
-                onClick={() => setViewFolioData(null)}
+                onClick={() => {
+                  setViewFolioData(null)
+                  setViewFolioDetails(null)
+                }}
               >
                 Close Folio
               </button>
@@ -1303,17 +1724,322 @@ export default function CheckInOut() {
           </div>
         </div>
       )}
+
+      {/* ==================================================================== */}
+      {/* MODAL 4: WALK-IN DIRECT CHECK-IN */}
+      {/* ==================================================================== */}
+      {walkInModalOpen && (
+        <div style={styles.modalBackdrop}>
+          <div style={styles.modalBox}>
+            <div style={styles.modalHeader}>
+              <div style={styles.modalTitleGroup}>
+                <div style={styles.modalIconWrap}>
+                  <UserPlus size={20} color="#FAF7F2" />
+                </div>
+                <div>
+                  <h3 style={styles.modalHeading}>Walk-in / Direct Check-in</h3>
+                  <span style={styles.modalSubheading}>
+                    Register or select guest, assign available room, and issue key immediately
+                  </span>
+                </div>
+              </div>
+              <button
+                style={styles.modalCloseBtn}
+                onClick={() => setWalkInModalOpen(false)}
+                disabled={walkInSubmitting}
+              >
+                <X size={18} color="#6E5860" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmWalkIn}>
+              <div style={styles.modalBody}>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    type="button"
+                    style={{
+                      ...styles.tabBtn,
+                      flex: 1,
+                      justifyContent: 'center',
+                      ...(walkInForm.guestMode === 'existing' ? styles.tabBtnActive : {}),
+                    }}
+                    onClick={() => setWalkInForm({ ...walkInForm, guestMode: 'existing' })}
+                  >
+                    Existing Registered Guest
+                  </button>
+                  <button
+                    type="button"
+                    style={{
+                      ...styles.tabBtn,
+                      flex: 1,
+                      justifyContent: 'center',
+                      ...(walkInForm.guestMode === 'new' ? styles.tabBtnActive : {}),
+                    }}
+                    onClick={() => setWalkInForm({ ...walkInForm, guestMode: 'new' })}
+                  >
+                    New Walk-in Guest
+                  </button>
+                </div>
+
+                {walkInForm.guestMode === 'existing' ? (
+                  <div style={styles.formGroup}>
+                    <label style={styles.label}>Select Guest *</label>
+                    <select
+                      value={walkInForm.guestId}
+                      onChange={(e) => setWalkInForm({ ...walkInForm, guestId: e.target.value })}
+                      style={styles.select}
+                      required
+                    >
+                      <option value="">-- Select Registered Guest --</option>
+                      {guestsList.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.first_name} {g.last_name}{g.phone ? ` (${g.phone})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : (
+                  <div style={styles.guestVerifyCard}>
+                    <div style={styles.formRow}>
+                      <div style={styles.formGroup}>
+                        <label style={styles.label}>First Name *</label>
+                        <input
+                          type="text"
+                          value={walkInForm.firstName}
+                          onChange={(e) => setWalkInForm({ ...walkInForm, firstName: e.target.value })}
+                          placeholder="First name"
+                          style={styles.input}
+                          required
+                        />
+                      </div>
+                      <div style={styles.formGroup}>
+                        <label style={styles.label}>Last Name *</label>
+                        <input
+                          type="text"
+                          value={walkInForm.lastName}
+                          onChange={(e) => setWalkInForm({ ...walkInForm, lastName: e.target.value })}
+                          placeholder="Last name"
+                          style={styles.input}
+                          required
+                        />
+                      </div>
+                    </div>
+                    <div style={{ ...styles.formRow, marginTop: '10px' }}>
+                      <div style={styles.formGroup}>
+                        <label style={styles.label}>Mobile Phone *</label>
+                        <input
+                          type="text"
+                          value={walkInForm.phone}
+                          onChange={(e) => setWalkInForm({ ...walkInForm, phone: e.target.value })}
+                          placeholder="+91 ..."
+                          style={styles.input}
+                          required
+                        />
+                      </div>
+                      <div style={styles.formGroup}>
+                        <label style={styles.label}>Email</label>
+                        <input
+                          type="email"
+                          value={walkInForm.email}
+                          onChange={(e) => setWalkInForm({ ...walkInForm, email: e.target.value })}
+                          placeholder="guest@example.com"
+                          style={styles.input}
+                        />
+                      </div>
+                    </div>
+                    <div style={{ ...styles.formRow, marginTop: '10px' }}>
+                      <div style={styles.formGroup}>
+                        <label style={styles.label}>ID Document Type</label>
+                        <select
+                          value={walkInForm.idType}
+                          onChange={(e) => setWalkInForm({ ...walkInForm, idType: e.target.value })}
+                          style={styles.select}
+                        >
+                          <option value="Aadhar Card">Aadhar Card</option>
+                          <option value="Passport">Passport</option>
+                          <option value="Driving License">Driving License</option>
+                          <option value="Voter ID">Voter ID</option>
+                        </select>
+                      </div>
+                      <div style={styles.formGroup}>
+                        <label style={styles.label}>ID Number *</label>
+                        <input
+                          type="text"
+                          value={walkInForm.idNumber}
+                          onChange={(e) => setWalkInForm({ ...walkInForm, idNumber: e.target.value })}
+                          placeholder="Document number"
+                          style={styles.input}
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div style={styles.formRow}>
+                  <div style={styles.formGroup}>
+                    <label style={styles.label}>Assign Available Room *</label>
+                    <select
+                      value={walkInForm.roomId}
+                      onChange={(e) => {
+                        const chosen = roomsList.find((r) => String(r.id) === e.target.value)
+                        setWalkInForm({
+                          ...walkInForm,
+                          roomId: e.target.value,
+                          keyNumber: chosen ? `KEY-${chosen.room_number}` : '',
+                        })
+                      }}
+                      style={styles.select}
+                      required
+                    >
+                      <option value="">-- Select Room --</option>
+                      {roomsList.map((room) => {
+                        const avail = room.status === 'available'
+                        return (
+                          <option key={room.id} value={room.id} disabled={!avail}>
+                            Room #{room.room_number} — {room.room_type} (₹{Number(room.price_per_night).toLocaleString('en-IN')}/night)
+                            {avail ? '' : ` [${String(room.status).toUpperCase()} — Disabled]`}
+                          </option>
+                        )
+                      })}
+                    </select>
+                  </div>
+
+                  <div style={styles.formGroup}>
+                    <label style={styles.label}>Expected Check-out Date *</label>
+                    <input
+                      type="date"
+                      value={walkInForm.checkOutDate}
+                      min={tomorrowIso}
+                      onChange={(e) => setWalkInForm({ ...walkInForm, checkOutDate: e.target.value })}
+                      style={styles.input}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div style={styles.formRow}>
+                  <div style={styles.formGroup}>
+                    <label style={styles.label}>Advance Deposit (₹)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      max={walkInEstimatedTotal.total || undefined}
+                      value={walkInForm.advanceAmount}
+                      onChange={(e) => setWalkInForm({ ...walkInForm, advanceAmount: e.target.value })}
+                      placeholder="0.00"
+                      style={styles.input}
+                    />
+                  </div>
+
+                  <div style={styles.formGroup}>
+                    <label style={styles.label}>Payment Method</label>
+                    <select
+                      value={walkInForm.paymentMethod}
+                      onChange={(e) => setWalkInForm({ ...walkInForm, paymentMethod: e.target.value })}
+                      style={styles.select}
+                    >
+                      <option value="cash">Cash</option>
+                      <option value="upi">UPI / QR</option>
+                      <option value="credit_card">Credit Card</option>
+                      <option value="debit_card">Debit Card</option>
+                      <option value="bank_transfer">Bank Transfer</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style={styles.formRow}>
+                  <div style={styles.formGroup}>
+                    <label style={styles.label}>Key Card Reference</label>
+                    <input
+                      type="text"
+                      value={walkInForm.keyNumber}
+                      onChange={(e) => setWalkInForm({ ...walkInForm, keyNumber: e.target.value })}
+                      placeholder="KEY-101"
+                      style={styles.input}
+                    />
+                  </div>
+                  <div style={styles.formGroup}>
+                    <label style={styles.label}>No. of Guests</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={walkInForm.numberOfGuests}
+                      onChange={(e) => setWalkInForm({ ...walkInForm, numberOfGuests: e.target.value })}
+                      style={styles.input}
+                    />
+                  </div>
+                </div>
+
+                {walkInSelectedRoom && walkInEstimatedTotal.nights > 0 && (
+                  <div style={styles.stayAllocationCard}>
+                    <div style={styles.allocationRow}>
+                      <div style={styles.allocationItem}>
+                        <span style={styles.allocLabel}>Stay Duration</span>
+                        <span style={styles.allocVal}>{walkInEstimatedTotal.nights} Night(s)</span>
+                      </div>
+                      <div style={styles.allocationItem}>
+                        <span style={styles.allocLabel}>Estimated Room Total</span>
+                        <span style={{ ...styles.allocVal, color: '#6B0F2A' }}>
+                          ₹{walkInEstimatedTotal.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                      <div style={styles.allocationItem}>
+                        <span style={styles.allocLabel}>Balance After Advance</span>
+                        <span style={styles.allocVal}>
+                          ₹{Math.max(0, walkInEstimatedTotal.total - (Number(walkInForm.advanceAmount) || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div style={styles.formGroup}>
+                  <label style={styles.label}>Check-in Notes</label>
+                  <input
+                    type="text"
+                    value={walkInForm.notes}
+                    onChange={(e) => setWalkInForm({ ...walkInForm, notes: e.target.value })}
+                    placeholder="Optional arrival remarks..."
+                    style={styles.input}
+                  />
+                </div>
+              </div>
+
+              <div style={styles.modalFooter}>
+                <button
+                  type="button"
+                  style={styles.cancelBtn}
+                  onClick={() => setWalkInModalOpen(false)}
+                  disabled={walkInSubmitting}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={styles.submitBtn}
+                  disabled={walkInSubmitting || !walkInForm.roomId}
+                >
+                  <LogIn size={16} color="#FAF7F2" />
+                  <span>{walkInSubmitting ? 'Checking In...' : 'Complete Walk-in Check-in'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
 
-// Luxury Dark & Gold Styling
+// Royal Burgundy & Off-White Styling
 const styles = {
   container: {
     padding: '24px',
-    backgroundColor: '#060913',
+    backgroundColor: '#FAF7F2',
     minHeight: '100vh',
-    color: '#ffffff',
+    color: '#231419',
     fontFamily: 'Inter, system-ui, sans-serif',
   },
   toast: {
@@ -1327,8 +2053,8 @@ const styles = {
     padding: '14px 20px',
     borderRadius: '8px',
     border: '1px solid',
-    boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
-    animation: 'slideIn 0.3s ease-out',
+    boxShadow: '0 10px 25px rgba(74,9,27,0.22)',
+    animation: 'cardEntrance 0.25s ease-out',
   },
   toastText: {
     fontSize: '14px',
@@ -1347,13 +2073,13 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '28px 32px',
-    backgroundColor: '#0a1020',
-    borderRadius: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 50%, #4A091B 100%)',
+    borderRadius: '18px',
+    border: '1px solid rgba(243, 229, 208, 0.32)',
     marginBottom: '24px',
     flexWrap: 'wrap',
     gap: '20px',
-    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.4)',
+    boxShadow: '0 16px 36px rgba(74, 9, 27, 0.32)',
   },
   headerLeft: {
     flex: '1',
@@ -1364,25 +2090,25 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '6px 14px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
+    backgroundColor: 'rgba(250, 247, 242, 0.14)',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    border: '1px solid rgba(250, 247, 242, 0.36)',
     fontSize: '12px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#FAF7F2',
     letterSpacing: '0.05em',
     marginBottom: '12px',
   },
   headerTitle: {
     fontSize: '28px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#FAF7F2',
     margin: '0 0 8px 0',
     letterSpacing: '-0.02em',
   },
   headerSubtitle: {
     fontSize: '14px',
-    color: '#94a3b8',
+    color: '#F3E5D0',
     margin: 0,
     lineHeight: '1.5',
     maxWidth: '720px',
@@ -1397,13 +2123,28 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '12px 18px',
-    backgroundColor: 'rgba(212, 175, 55, 0.1)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #FAF7F2 65%, #F3E5D0 100%)',
+    border: '1px solid rgba(250, 247, 242, 0.9)',
     borderRadius: '10px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '14px',
-    fontWeight: '600',
+    fontWeight: '700',
     cursor: 'pointer',
+    transition: 'all 0.2s ease',
+  },
+  walkInHeaderBtn: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '8px',
+    padding: '12px 20px',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
+    border: '1px solid #FFFFFF',
+    borderRadius: '10px',
+    color: '#6B0F2A',
+    fontSize: '14px',
+    fontWeight: '800',
+    cursor: 'pointer',
+    boxShadow: '0 6px 16px rgba(42, 4, 15, 0.28)',
     transition: 'all 0.2s ease',
   },
   summaryGrid: {
@@ -1418,10 +2159,11 @@ const styles = {
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: '16px',
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     padding: '16px 20px',
     borderRadius: '14px',
-    border: '1px solid rgba(212, 175, 55, 0.18)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
+    boxShadow: '0 6px 18px rgba(74, 9, 27, 0.05)',
     marginBottom: '24px',
   },
   tabButtonsGroup: {
@@ -1434,20 +2176,20 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 18px',
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    border: '1px solid rgba(212, 175, 55, 0.15)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     borderRadius: '8px',
-    color: '#cbd5e1',
+    color: '#4A353D',
     fontSize: '14px',
     fontWeight: '600',
     cursor: 'pointer',
     transition: 'all 0.2s ease',
   },
   tabBtnActive: {
-    backgroundColor: '#d4af37',
-    borderColor: '#d4af37',
-    color: '#070a12',
-    boxShadow: '0 4px 14px rgba(212, 175, 55, 0.3)',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
+    borderColor: '#6B0F2A',
+    color: '#FAF7F2',
+    boxShadow: '0 4px 12px rgba(107, 15, 42, 0.25)',
   },
   filterControlsGroup: {
     display: 'flex',
@@ -1472,10 +2214,10 @@ const styles = {
   searchInput: {
     width: '100%',
     padding: '10px 36px 10px 38px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     boxSizing: 'border-box',
@@ -1493,28 +2235,28 @@ const styles = {
   },
   filterSelect: {
     padding: '10px 14px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '13px',
     outline: 'none',
     cursor: 'pointer',
   },
   tableCard: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     overflow: 'hidden',
-    boxShadow: '0 10px 30px rgba(0,0,0,0.3)',
+    boxShadow: '0 8px 24px rgba(74, 9, 27, 0.06)',
   },
   tableHeaderSection: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '20px 24px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.12)',
-    backgroundColor: '#0d152a',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.12)',
+    backgroundColor: '#FAF7F2',
   },
   tableHeading: {
     display: 'flex',
@@ -1524,12 +2266,12 @@ const styles = {
   tableTitleText: {
     fontSize: '17px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#6B0F2A',
     margin: 0,
   },
   tableSubtitleText: {
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   loadingBox: {
     display: 'flex',
@@ -1541,7 +2283,7 @@ const styles = {
   },
   loadingText: {
     fontSize: '14px',
-    color: '#cbd5e1',
+    color: '#4A353D',
   },
   emptyBox: {
     display: 'flex',
@@ -1555,12 +2297,12 @@ const styles = {
   emptyTitle: {
     fontSize: '18px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: '8px 0 4px 0',
   },
   emptyDesc: {
     fontSize: '14px',
-    color: '#94a3b8',
+    color: '#6E5860',
     maxWidth: '480px',
     margin: 0,
     lineHeight: '1.5',
@@ -1574,25 +2316,25 @@ const styles = {
     textAlign: 'left',
   },
   thRow: {
-    backgroundColor: 'rgba(212, 175, 55, 0.05)',
+    backgroundColor: '#FAF7F2',
   },
   th: {
     padding: '14px 20px',
     fontSize: '12px',
     fontWeight: '700',
-    color: '#d4af37',
+    color: '#6B0F2A',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.16)',
   },
   tr: {
-    borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.08)',
     transition: 'background-color 0.15s ease',
   },
   td: {
     padding: '16px 20px',
     fontSize: '13px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     verticalAlign: 'middle',
   },
   roomCol: {
@@ -1605,19 +2347,19 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '4px 10px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '6px',
     width: 'fit-content',
   },
   roomBadgeText: {
     fontSize: '13px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   roomTypeSub: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   guestCol: {
     display: 'flex',
@@ -1627,15 +2369,15 @@ const styles = {
   guestName: {
     fontSize: '14px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
   },
   guestPhone: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   guestIdBadge: {
     fontSize: '11px',
-    color: '#d4af37',
+    color: '#6B0F2A',
     marginTop: '2px',
   },
   durationCol: {
@@ -1648,21 +2390,21 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '3px 8px',
-    backgroundColor: 'rgba(56, 189, 248, 0.1)',
+    backgroundColor: 'rgba(29, 78, 216, 0.08)',
     borderRadius: '4px',
-    color: '#38bdf8',
+    color: '#1D4ED8',
     fontSize: '12px',
     fontWeight: '600',
     width: 'fit-content',
   },
   dateSub: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   expectedOutText: {
     fontSize: '13px',
     fontWeight: '600',
-    color: '#ffffff',
+    color: '#231419',
   },
   folioCol: {
     display: 'flex',
@@ -1672,7 +2414,7 @@ const styles = {
   totalAmountVal: {
     fontSize: '14px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   balanceRow: {
     display: 'flex',
@@ -1681,21 +2423,21 @@ const styles = {
   },
   paidBadge: {
     fontSize: '11px',
-    color: '#34d399',
-    backgroundColor: 'rgba(52, 211, 153, 0.1)',
+    color: '#15803D',
+    backgroundColor: 'rgba(21, 128, 61, 0.10)',
     padding: '2px 6px',
     borderRadius: '4px',
   },
   dueBadge: {
     fontSize: '11px',
-    color: '#f87171',
-    backgroundColor: 'rgba(248, 113, 113, 0.1)',
+    color: '#B91C1C',
+    backgroundColor: 'rgba(185, 28, 28, 0.10)',
     padding: '2px 6px',
     borderRadius: '4px',
   },
   settledBadge: {
     fontSize: '11px',
-    color: '#34d399',
+    color: '#15803D',
     fontWeight: '600',
   },
   keyBadge: {
@@ -1703,8 +2445,9 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     fontSize: '12px',
-    color: '#cbd5e1',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    color: '#4A353D',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.14)',
     padding: '4px 8px',
     borderRadius: '4px',
   },
@@ -1716,8 +2459,8 @@ const styles = {
   },
   viewBtn: {
     padding: '7px',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '6px',
     cursor: 'pointer',
     display: 'flex',
@@ -1727,10 +2470,10 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '7px 14px',
-    backgroundColor: '#f59e0b',
+    backgroundColor: '#B45309',
     border: 'none',
     borderRadius: '6px',
-    color: '#070a12',
+    color: '#FAF7F2',
     fontSize: '12px',
     fontWeight: '700',
     cursor: 'pointer',
@@ -1740,10 +2483,10 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '8px 16px',
-    backgroundColor: '#d4af37',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
     border: 'none',
     borderRadius: '6px',
-    color: '#070a12',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '700',
     cursor: 'pointer',
@@ -1751,11 +2494,11 @@ const styles = {
   bookingPill: {
     display: 'inline-block',
     padding: '4px 8px',
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
     borderRadius: '4px',
     fontWeight: '700',
     fontSize: '12px',
-    color: '#d4af37',
+    color: '#6B0F2A',
   },
   datesCol: {
     display: 'flex',
@@ -1768,11 +2511,11 @@ const styles = {
     fontSize: '12px',
   },
   dateLabel: {
-    color: '#94a3b8',
+    color: '#6E5860',
     width: '24px',
   },
   dateVal: {
-    color: '#ffffff',
+    color: '#231419',
     fontWeight: '500',
   },
   readyBadge: {
@@ -1780,9 +2523,9 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '4px 8px',
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: 'rgba(21, 128, 61, 0.10)',
     borderRadius: '4px',
-    color: '#34d399',
+    color: '#15803D',
     fontSize: '12px',
     fontWeight: '600',
   },
@@ -1791,28 +2534,28 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '4px 8px',
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    backgroundColor: 'rgba(180, 83, 9, 0.10)',
     borderRadius: '4px',
-    color: '#fbbf24',
+    color: '#B45309',
     fontSize: '12px',
     fontWeight: '600',
   },
   historyId: {
     fontWeight: '700',
-    color: '#d4af37',
+    color: '#6B0F2A',
   },
   roomHistText: {
     fontWeight: '600',
-    color: '#ffffff',
+    color: '#231419',
   },
   timeVal: {
     fontSize: '12px',
-    color: '#cbd5e1',
+    color: '#4A353D',
   },
   inHouseText: {
     fontSize: '12px',
     fontWeight: '600',
-    color: '#38bdf8',
+    color: '#1D4ED8',
   },
   activePill: {
     display: 'inline-block',
@@ -1820,8 +2563,8 @@ const styles = {
     borderRadius: '4px',
     fontSize: '11px',
     fontWeight: '700',
-    backgroundColor: 'rgba(56, 189, 248, 0.15)',
-    color: '#38bdf8',
+    backgroundColor: 'rgba(29, 78, 216, 0.10)',
+    color: '#1D4ED8',
   },
   completedPill: {
     display: 'inline-block',
@@ -1829,8 +2572,8 @@ const styles = {
     borderRadius: '4px',
     fontSize: '11px',
     fontWeight: '700',
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    color: '#34d399',
+    backgroundColor: 'rgba(21, 128, 61, 0.10)',
+    color: '#15803D',
   },
   // Modal Styles
   modalBackdrop: {
@@ -1839,7 +2582,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(4, 7, 16, 0.85)',
+    backgroundColor: 'rgba(35, 20, 25, 0.6)',
     backdropFilter: 'blur(6px)',
     display: 'flex',
     alignItems: 'center',
@@ -1848,22 +2591,22 @@ const styles = {
     padding: '20px',
   },
   modalBox: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     width: '100%',
     maxWidth: '620px',
     maxHeight: '90vh',
     overflowY: 'auto',
-    boxShadow: '0 25px 50px rgba(0, 0, 0, 0.6)',
+    boxShadow: '0 25px 50px rgba(74, 9, 27, 0.22)',
   },
   modalHeader: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '20px 24px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.18)',
-    backgroundColor: '#0d152a',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   modalTitleGroup: {
     display: 'flex',
@@ -1874,7 +2617,7 @@ const styles = {
     width: '36px',
     height: '36px',
     borderRadius: '8px',
-    backgroundColor: '#d4af37',
+    backgroundColor: '#6B0F2A',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1882,12 +2625,12 @@ const styles = {
   modalHeading: {
     fontSize: '18px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#6B0F2A',
     margin: '0 0 2px 0',
   },
   modalSubheading: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   modalCloseBtn: {
     background: 'none',
@@ -1903,8 +2646,8 @@ const styles = {
     gap: '18px',
   },
   guestVerifyCard: {
-    backgroundColor: 'rgba(212, 175, 55, 0.05)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     borderRadius: '10px',
     padding: '16px',
   },
@@ -1917,7 +2660,7 @@ const styles = {
   verifyCardTitle: {
     fontSize: '13px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
     textTransform: 'uppercase',
     letterSpacing: '0.05em',
   },
@@ -1929,19 +2672,19 @@ const styles = {
   },
   verifyLabel: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     display: 'block',
     marginBottom: '2px',
   },
   verifyValue: {
     fontSize: '13px',
     fontWeight: '600',
-    color: '#ffffff',
+    color: '#231419',
   },
   verifyValueHighlight: {
     fontSize: '13px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   checkboxRow: {
     display: 'flex',
@@ -1951,7 +2694,7 @@ const styles = {
     marginTop: '6px',
   },
   checkboxInput: {
-    accentColor: '#d4af37',
+    accentColor: '#6B0F2A',
     width: '16px',
     height: '16px',
     marginTop: '2px',
@@ -1959,12 +2702,12 @@ const styles = {
   },
   checkboxLabelText: {
     fontSize: '13px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     lineHeight: '1.4',
   },
   stayAllocationCard: {
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.14)',
     borderRadius: '10px',
     padding: '14px 18px',
   },
@@ -1981,12 +2724,12 @@ const styles = {
   },
   allocLabel: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   allocVal: {
     fontSize: '13px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
   },
   formRow: {
     display: 'grid',
@@ -2001,33 +2744,33 @@ const styles = {
   label: {
     fontSize: '12px',
     fontWeight: '600',
-    color: '#cbd5e1',
+    color: '#4A353D',
   },
   input: {
     padding: '10px 14px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
   },
   select: {
     padding: '10px 14px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     cursor: 'pointer',
   },
   textarea: {
     padding: '10px 14px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     resize: 'vertical',
@@ -2037,15 +2780,15 @@ const styles = {
     justifyContent: 'flex-end',
     gap: '12px',
     padding: '18px 24px',
-    borderTop: '1px solid rgba(212, 175, 55, 0.15)',
-    backgroundColor: '#0d152a',
+    borderTop: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   cancelBtn: {
     padding: '10px 18px',
-    backgroundColor: 'transparent',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#94a3b8',
+    color: '#4A353D',
     fontSize: '13px',
     fontWeight: '600',
     cursor: 'pointer',
@@ -2055,17 +2798,17 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 20px',
-    backgroundColor: '#d4af37',
+    backgroundColor: '#6B0F2A',
     border: 'none',
     borderRadius: '8px',
-    color: '#070a12',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '700',
     cursor: 'pointer',
   },
   folioSettlementCard: {
-    backgroundColor: 'rgba(212, 175, 55, 0.05)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.20)',
     borderRadius: '10px',
     padding: '16px',
   },
@@ -2075,10 +2818,27 @@ const styles = {
     gap: '8px',
     marginBottom: '12px',
   },
+  folioBreakdownBox: {
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.14)',
+    borderRadius: '8px',
+    padding: '10px 14px',
+    marginBottom: '12px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '6px',
+  },
+  folioBreakdownRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    fontSize: '12.5px',
+    color: '#3D2830',
+  },
   folioSettlementTitle: {
     fontSize: '13px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
     textTransform: 'uppercase',
   },
   folioNumbersGrid: {
@@ -2088,26 +2848,28 @@ const styles = {
     marginBottom: '12px',
   },
   folioNumBox: {
-    backgroundColor: '#10172a',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.12)',
     padding: '10px 12px',
     borderRadius: '8px',
     textAlign: 'center',
   },
   folioLabel: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     display: 'block',
     marginBottom: '4px',
   },
   folioAmount: {
     fontSize: '15px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
   },
   settleOptionsBox: {
     marginTop: '10px',
     padding: '12px',
-    backgroundColor: '#10172a',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.12)',
     borderRadius: '8px',
   },
   allSettledNote: {
@@ -2115,7 +2877,7 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     fontSize: '13px',
-    color: '#34d399',
+    color: '#15803D',
     marginTop: '6px',
   },
 }

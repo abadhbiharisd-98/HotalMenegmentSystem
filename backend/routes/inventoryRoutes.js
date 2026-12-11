@@ -26,48 +26,50 @@ const {
   addItemToInvoice,
   getInvoiceItems,
 } = require("../controllers/inventoryController");
-const { authenticateJWT } = require("../middleware/authMiddleware");
+const { authenticateJWT, requirePermission } = require("../middleware/authMiddleware");
+const { auditModuleChanges } = require("../middleware/auditMiddleware");
 
-// All routes require authentication
+// All routes require authentication & audit logging
 router.use(authenticateJWT);
+router.use(auditModuleChanges("inventory"));
 
 // Dashboard & alerts
-router.get("/stats", getInventoryStats);
-router.get("/low-stock", getLowStockAlerts);
-router.get("/billable-catalog", getBillableCatalog);
+router.get("/stats", requirePermission("inventory", "VIEW"), getInventoryStats);
+router.get("/low-stock", requirePermission("inventory", "VIEW"), getLowStockAlerts);
+router.get("/billable-catalog", requirePermission("billing", "VIEW"), getBillableCatalog);
 
 // Categories
-router.get("/categories", getCategories);
-router.post("/categories", createCategory);
-router.get("/categories/:id", getCategoryById);
-router.put("/categories/:id", updateCategory);
-router.delete("/categories/:id", deleteCategory);
+router.get("/categories", requirePermission("inventory", "VIEW"), getCategories);
+router.post("/categories", requirePermission("inventory", "CREATE"), createCategory);
+router.get("/categories/:id", requirePermission("inventory", "VIEW"), getCategoryById);
+router.put("/categories/:id", requirePermission("inventory", "EDIT"), updateCategory);
+router.delete("/categories/:id", requirePermission("inventory", "DELETE"), deleteCategory);
 
 // Items
-router.get("/items", getItems);
-router.post("/items", createItem);
-router.get("/items/:id", getItemById);
-router.put("/items/:id", updateItem);
-router.delete("/items/:id", deleteItem);
+router.get("/items", requirePermission("inventory", "VIEW"), getItems);
+router.post("/items", requirePermission("inventory", "CREATE"), createItem);
+router.get("/items/:id", requirePermission("inventory", "VIEW"), getItemById);
+router.put("/items/:id", requirePermission("inventory", "EDIT"), updateItem);
+router.delete("/items/:id", requirePermission("inventory", "DELETE"), deleteItem);
 
 // Services
-router.get("/services", getServices);
-router.post("/services", createService);
-router.get("/services/:id", getServiceById);
-router.put("/services/:id", updateService);
-router.delete("/services/:id", deleteService);
+router.get("/services", requirePermission("inventory", "VIEW"), getServices);
+router.post("/services", requirePermission("inventory", "CREATE"), createService);
+router.get("/services/:id", requirePermission("inventory", "VIEW"), getServiceById);
+router.put("/services/:id", requirePermission("inventory", "EDIT"), updateService);
+router.delete("/services/:id", requirePermission("inventory", "DELETE"), deleteService);
 
 // Stock movements & adjustments
-router.post("/stock-in", stockIn);
-router.post("/stock/in", stockIn);
-router.post("/stock-out", stockOut);
-router.post("/stock/out", stockOut);
-router.post("/adjust", stockAdjust);
-router.post("/stock/adjust", stockAdjust);
-router.get("/movements", getMovements);
+router.post("/stock-in", requirePermission("inventory", "EDIT"), stockIn);
+router.post("/stock/in", requirePermission("inventory", "EDIT"), stockIn);
+router.post("/stock-out", requirePermission("inventory", "EDIT"), stockOut);
+router.post("/stock/out", requirePermission("inventory", "EDIT"), stockOut);
+router.post("/adjust", requirePermission("inventory", "MANAGE"), stockAdjust);
+router.post("/stock/adjust", requirePermission("inventory", "MANAGE"), stockAdjust);
+router.get("/movements", requirePermission("inventory", "VIEW"), getMovements);
 
 // Guest billing integration
-router.get("/invoices/:id/items", getInvoiceItems);
-router.post("/invoices/:id/items", addItemToInvoice);
+router.get("/invoices/:id/items", requirePermission("billing", "VIEW"), getInvoiceItems);
+router.post("/invoices/:id/items", requirePermission("billing", "CREATE"), addItemToInvoice);
 
 module.exports = router;

@@ -39,6 +39,19 @@ async function runSecurityTests() {
     assert(weakRes.status === 400, `Short password (<6 chars) rejected with 400 (Got: ${weakRes.status})`);
 
     // 2. Privilege Escalation Prevention on public /register
+    const blockedEscRes = await fetch(`${BASE_URL}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Security Test Escalation',
+        email: `esc_${testEmail}`,
+        password: testPassword,
+        role: 'admin', // Attempt privilege escalation
+      }),
+    });
+    assert(blockedEscRes.status === 403, `Public registration with role=admin blocked with 403 (Got: ${blockedEscRes.status})`);
+
+    // Normal public registration assigns STAFF
     const escRes = await fetch(`${BASE_URL}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -46,13 +59,12 @@ async function runSecurityTests() {
         fullName: 'Security Test Staff',
         email: testEmail,
         password: testPassword,
-        role: 'admin', // Attempt privilege escalation
       }),
     });
     const escData = await escRes.json();
     assert(escRes.status === 201, `User registered cleanly (Got: ${escRes.status})`);
     createdUserId = escData.data.user.id;
-    assert(escData.data.user.role === 'staff', `Public registration forced role='staff' instead of 'admin' (Got: ${escData.data.user.role})`);
+    assert(escData.data.user.role === 'STAFF', `Public registration assigned lowest-privilege role='STAFF' (Got: ${escData.data.user.role})`);
 
     // 3. Verify password hash in DB is bcrypt, NOT plaintext
     const dbUser = await pool.query('SELECT password_hash FROM users WHERE id = $1;', [createdUserId]);
@@ -98,7 +110,7 @@ async function runSecurityTests() {
     assert(staffSettingsPut.status === 403, `RBAC blocked 'staff' from PUT /api/settings with 403 (Got: ${staffSettingsPut.status})`);
 
     // 7. SQL Injection parameterization test
-    const adminRes = await pool.query("SELECT * FROM users WHERE role = 'admin' LIMIT 1;");
+    const adminRes = await pool.query("SELECT * FROM users WHERE role IN ('SUPER_ADMIN', 'admin') LIMIT 1;");
     const admin = adminRes.rows[0];
     const adminToken = generateToken({ id: admin.id, email: admin.email, role: admin.role });
     const sqliRes = await fetch(`${BASE_URL}/guests?search=${encodeURIComponent("' OR '1'='1'; DROP TABLE guests; --")}`, {

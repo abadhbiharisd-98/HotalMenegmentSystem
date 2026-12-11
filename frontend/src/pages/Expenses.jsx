@@ -39,58 +39,58 @@ const CATEGORY_MAP = {
     label: 'Utilities (Electricity, Water, Internet)',
     short: 'Utilities',
     icon: Zap,
-    color: '#38bdf8',
-    bg: 'rgba(56, 189, 248, 0.12)',
-    border: 'rgba(56, 189, 248, 0.3)',
+    color: '#1D4ED8',
+    bg: 'rgba(29, 78, 216, 0.08)',
+    border: 'rgba(29, 78, 216, 0.25)',
   },
   maintenance: {
     label: 'Maintenance & Repairs',
     short: 'Maintenance',
     icon: Wrench,
-    color: '#fb923c',
-    bg: 'rgba(251, 146, 60, 0.12)',
-    border: 'rgba(251, 146, 60, 0.3)',
+    color: '#C2410C',
+    bg: 'rgba(194, 65, 12, 0.08)',
+    border: 'rgba(194, 65, 12, 0.25)',
   },
   supplies: {
     label: 'Supplies (Housekeeping, Laundry, Office)',
     short: 'Supplies',
     icon: Boxes,
-    color: '#a855f7',
-    bg: 'rgba(168, 85, 247, 0.12)',
-    border: 'rgba(168, 85, 247, 0.3)',
+    color: '#6D28D9',
+    bg: 'rgba(109, 40, 217, 0.08)',
+    border: 'rgba(109, 40, 217, 0.25)',
   },
   food_beverage: {
     label: 'Food & Kitchen (F&B)',
     short: 'Food & Kitchen',
     icon: UtensilsCrossed,
-    color: '#34d399',
-    bg: 'rgba(52, 211, 153, 0.12)',
-    border: 'rgba(52, 211, 153, 0.3)',
+    color: '#15803D',
+    bg: 'rgba(21, 128, 61, 0.08)',
+    border: 'rgba(21, 128, 61, 0.25)',
   },
   salaries: {
     label: 'Staff Salaries & Wages',
     short: 'Staff Salaries',
     icon: UserCheck,
-    color: '#facc15',
-    bg: 'rgba(250, 204, 21, 0.12)',
-    border: 'rgba(250, 204, 21, 0.3)',
+    color: '#B45309',
+    bg: 'rgba(180, 83, 9, 0.08)',
+    border: 'rgba(180, 83, 9, 0.25)',
   },
   other: {
     label: 'Other Operational / Transport',
     short: 'Other Expenses',
     icon: HelpCircle,
-    color: '#94a3b8',
-    bg: 'rgba(148, 163, 184, 0.12)',
-    border: 'rgba(148, 163, 184, 0.3)',
+    color: '#6E5860',
+    bg: 'rgba(110, 88, 96, 0.08)',
+    border: 'rgba(110, 88, 96, 0.25)',
   },
 }
 
 const PAYMENT_METHOD_MAP = {
-  cash: { label: 'Cash', icon: Wallet, color: '#4ade80' },
-  upi: { label: 'UPI / QR', icon: QrCode, color: '#60a5fa' },
-  credit_card: { label: 'Credit Card', icon: CreditCard, color: '#f472b6' },
-  debit_card: { label: 'Debit Card', icon: CreditCard, color: '#c084fc' },
-  bank_transfer: { label: 'Bank Transfer', icon: Building2, color: '#fbbf24' },
+  cash: { label: 'Cash', icon: Wallet, color: '#15803D' },
+  upi: { label: 'UPI / QR', icon: QrCode, color: '#1D4ED8' },
+  credit_card: { label: 'Credit Card', icon: CreditCard, color: '#6B0F2A' },
+  debit_card: { label: 'Debit Card', icon: CreditCard, color: '#6D28D9' },
+  bank_transfer: { label: 'Bank Transfer', icon: Building2, color: '#B45309' },
 }
 
 export default function Expenses() {
@@ -415,8 +415,8 @@ export default function Expenses() {
         <div
           style={{
             ...styles.toast,
-            backgroundColor: toast.type === 'error' ? 'rgba(239, 68, 68, 0.95)' : 'rgba(16, 185, 129, 0.95)',
-            borderColor: toast.type === 'error' ? '#ef4444' : '#10b981',
+            backgroundColor: toast.type === 'error' ? '#B91C1C' : '#15803D',
+            borderColor: toast.type === 'error' ? '#991B1B' : '#166534',
           }}
         >
           {toast.type === 'error' ? <AlertCircle size={20} color="#fff" /> : <CheckCircle2 size={20} color="#fff" />}
@@ -447,7 +447,7 @@ export default function Expenses() {
             disabled={refreshing || loading}
             title="Refresh database records"
           >
-            <RefreshCw size={18} color="#d4af37" className={refreshing ? 'animate-spin' : ''} />
+            <RefreshCw size={18} color="#FAF7F2" className={refreshing ? 'animate-spin' : ''} />
             <span>{refreshing ? 'Syncing...' : 'Live Sync'}</span>
           </button>
 
@@ -470,8 +470,8 @@ export default function Expenses() {
             }
             title="Download Excel (.xlsx)"
           >
-            <FileSpreadsheet size={18} color="#4ade80" />
-            <span style={{ color: '#4ade80' }}>Excel</span>
+            <FileSpreadsheet size={18} color="#D1FAE5" />
+            <span style={{ color: '#D1FAE5' }}>Excel</span>
           </button>
 
           <button
@@ -493,7 +493,7 @@ export default function Expenses() {
             }
             title="Download Expenses PDF"
           >
-            <Download size={18} color="#fde047" />
+            <Download size={18} color="#FAF7F2" />
             <span>PDF</span>
           </button>
 
@@ -502,12 +502,12 @@ export default function Expenses() {
             onClick={() => openPrintModal('summary')}
             title="Print or Save Expense Report PDF"
           >
-            <Printer size={18} color="#fef08a" />
+            <Printer size={18} color="#FAF7F2" />
             <span>Print Report</span>
           </button>
 
           <button style={styles.primaryBtn} onClick={openAddModal}>
-            <Plus size={18} color="#060913" />
+            <Plus size={18} color="#6B0F2A" />
             <span>Record Expense</span>
           </button>
         </div>
@@ -521,8 +521,9 @@ export default function Expenses() {
           subtitle={`${stats.totalCount} lifetime records`}
           icon={Receipt}
           badge="Lifetime Outflow"
-          badgeColor="#d4af37"
-          badgeBg="rgba(212, 175, 55, 0.15)"
+          badgeColor="#6B0F2A"
+          badgeBg="rgba(107, 15, 42, 0.1)"
+          iconColor="#6B0F2A"
           loading={loading}
           delay={0}
         />
@@ -532,9 +533,10 @@ export default function Expenses() {
           subtitle={`${stats.todayCount} voucher(s) logged today`}
           icon={IndianRupee}
           badge="Daily Outflow"
-          badgeColor="#38bdf8"
-          badgeBg="rgba(56, 189, 248, 0.15)"
-          iconColor="#38bdf8"
+          badgeColor="#1D4ED8"
+          badgeBg="rgba(29, 78, 216, 0.1)"
+          iconColor="#1D4ED8"
+          gradient="linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)"
           loading={loading}
           delay={100}
         />
@@ -544,9 +546,10 @@ export default function Expenses() {
           subtitle={`${stats.monthCount} items this month`}
           icon={Calendar}
           badge="Monthly Budget"
-          badgeColor="#34d399"
-          badgeBg="rgba(52, 211, 153, 0.15)"
-          iconColor="#34d399"
+          badgeColor="#15803D"
+          badgeBg="rgba(21, 128, 61, 0.1)"
+          iconColor="#15803D"
+          gradient="linear-gradient(135deg, #16A34A 0%, #15803D 100%)"
           loading={loading}
           delay={200}
         />
@@ -556,9 +559,10 @@ export default function Expenses() {
           subtitle={`${stats.yearCount} items this calendar year`}
           icon={TrendingUp}
           badge="Fiscal Year"
-          badgeColor="#facc15"
-          badgeBg="rgba(250, 204, 21, 0.15)"
-          iconColor="#facc15"
+          badgeColor="#B45309"
+          badgeBg="rgba(180, 83, 9, 0.1)"
+          iconColor="#B45309"
+          gradient="linear-gradient(135deg, #D97706 0%, #B45309 100%)"
           loading={loading}
           delay={300}
         />
@@ -568,7 +572,7 @@ export default function Expenses() {
       <div style={styles.categoryStripCard}>
         <div style={styles.stripHeader}>
           <div style={styles.stripTitleGroup}>
-            <Boxes size={20} color="#d4af37" />
+            <Boxes size={20} color="#6B0F2A" />
             <span style={styles.stripTitle}>CATEGORY DISTRIBUTION & ALLOCATION</span>
           </div>
           <span style={styles.stripSub}>Aggregated from active hotel overheads</span>
@@ -619,7 +623,7 @@ export default function Expenses() {
       {/* Payment Method Distribution Bar */}
       <div style={styles.methodStripCard}>
         <div style={styles.methodStripTitleGroup}>
-          <Wallet size={18} color="#d4af37" />
+          <Wallet size={18} color="#6B0F2A" />
           <span style={styles.methodStripTitle}>DISBURSEMENT METHOD TOTALS:</span>
         </div>
         <div style={styles.methodTotalsRow}>
@@ -671,7 +675,7 @@ export default function Expenses() {
           <div style={styles.filterBar}>
             {/* Search Input */}
             <div style={styles.searchBox}>
-              <Search size={18} color="#94a3b8" />
+              <Search size={18} color="#6E5860" />
               <input
                 type="text"
                 placeholder="Search by ID, title, category, vendor, notes..."
@@ -681,7 +685,7 @@ export default function Expenses() {
               />
               {searchTerm && (
                 <button style={styles.clearSearchBtn} onClick={() => setSearchTerm('')}>
-                  <X size={15} color="#94a3b8" />
+                  <X size={15} color="#6E5860" />
                 </button>
               )}
             </div>
@@ -740,7 +744,7 @@ export default function Expenses() {
                   }}
                   title="Clear date range"
                 >
-                  <X size={14} color="#fca5a5" />
+                  <X size={14} color="#B91C1C" />
                 </button>
               )}
             </div>
@@ -751,7 +755,7 @@ export default function Expenses() {
               onClick={() => setSortBy((prev) => (prev === 'newest' ? 'oldest' : 'newest'))}
               title="Toggle sorting order"
             >
-              <ArrowUpDown size={15} color="#d4af37" />
+              <ArrowUpDown size={15} color="#6B0F2A" />
               <span>{sortBy === 'newest' ? 'Newest First' : 'Oldest First'}</span>
             </button>
           </div>
@@ -776,7 +780,7 @@ export default function Expenses() {
                   <tr>
                     <td colSpan={8} style={styles.loadingCell}>
                       <div style={styles.loadingWrapper}>
-                        <RefreshCw size={24} color="#d4af37" className="animate-spin" />
+                        <RefreshCw size={24} color="#6B0F2A" className="animate-spin" />
                         <span>Fetching live PostgreSQL expense records...</span>
                       </div>
                     </td>
@@ -785,7 +789,7 @@ export default function Expenses() {
                   <tr>
                     <td colSpan={8} style={styles.emptyCell}>
                       <div style={styles.emptyWrapper}>
-                        <Receipt size={42} color="rgba(212, 175, 55, 0.4)" />
+                        <Receipt size={42} color="rgba(107, 15, 42, 0.4)" />
                         <h3 style={styles.emptyTitle}>No Expenses Found</h3>
                         <p style={styles.emptyDesc}>
                           {searchTerm || categoryFilter !== 'all' || methodFilter !== 'all' || fromDateFilter
@@ -863,28 +867,28 @@ export default function Expenses() {
                               onClick={() => setViewingExpense(item)}
                               title="View details"
                             >
-                              <Eye size={15} color="#38bdf8" />
+                              <Eye size={15} color="#1D4ED8" />
                             </button>
                             <button
                               style={styles.actionBtn}
                               onClick={() => openPrintModal('single', item)}
                               title="Print voucher"
                             >
-                              <Printer size={15} color="#d4af37" />
+                              <Printer size={15} color="#6B0F2A" />
                             </button>
                             <button
                               style={styles.actionBtn}
                               onClick={() => openEditModal(item)}
                               title="Edit expense"
                             >
-                              <Edit2 size={15} color="#facc15" />
+                              <Edit2 size={15} color="#B45309" />
                             </button>
                             <button
-                              style={{ ...styles.actionBtn, borderColor: 'rgba(239, 68, 68, 0.3)' }}
+                              style={{ ...styles.actionBtn, borderColor: 'rgba(185, 28, 28, 0.28)' }}
                               onClick={() => setDeletingExpense(item)}
                               title="Delete record"
                             >
-                              <Trash2 size={15} color="#ef4444" />
+                              <Trash2 size={15} color="#B91C1C" />
                             </button>
                           </div>
                         </td>
@@ -972,7 +976,7 @@ export default function Expenses() {
           {/* Report Timeline Breakdown Table */}
           <div style={styles.tableCard}>
             <div style={styles.reportTableTitleRow}>
-              <FileSpreadsheet size={18} color="#d4af37" />
+              <FileSpreadsheet size={18} color="#6B0F2A" />
               <h3 style={styles.reportTableTitle}>
                 Periodic Outflow Breakdown ({reportPeriod.toUpperCase()})
               </h3>
@@ -993,7 +997,7 @@ export default function Expenses() {
                     <tr>
                       <td colSpan={4} style={styles.loadingCell}>
                         <div style={styles.loadingWrapper}>
-                          <RefreshCw size={22} color="#d4af37" className="animate-spin" />
+                          <RefreshCw size={22} color="#6B0F2A" className="animate-spin" />
                           <span>Generating periodic report breakdown...</span>
                         </div>
                       </td>
@@ -1042,7 +1046,7 @@ export default function Expenses() {
             <div style={styles.modalHeader}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={styles.modalIconBox}>
-                  <Receipt size={22} color="#d4af37" />
+                  <Receipt size={22} color="#6B0F2A" />
                 </div>
                 <div>
                   <h2 style={styles.modalTitle}>
@@ -1060,7 +1064,7 @@ export default function Expenses() {
                 onClick={() => setIsAddEditModalOpen(false)}
                 aria-label="Close modal"
               >
-                <X size={20} color="#94a3b8" />
+                <X size={20} color="#6E5860" />
               </button>
             </div>
 
@@ -1130,7 +1134,7 @@ export default function Expenses() {
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     style={{
                       ...styles.formInput,
-                      borderColor: formErrors.title ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.title ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                   />
                   {formErrors.title && <span style={styles.errorText}>{formErrors.title}</span>}
@@ -1152,7 +1156,7 @@ export default function Expenses() {
                       onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
                       style={{
                         ...styles.formInputPrefixed,
-                        borderColor: formErrors.amount ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                        borderColor: formErrors.amount ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                       }}
                     />
                   </div>
@@ -1287,7 +1291,7 @@ export default function Expenses() {
             <div style={styles.modalHeader}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={styles.modalIconBox}>
-                  <Receipt size={22} color="#d4af37" />
+                  <Receipt size={22} color="#6B0F2A" />
                 </div>
                 <div>
                   <h2 style={styles.modalTitle}>Expense Voucher #{viewingExpense.id}</h2>
@@ -1295,7 +1299,7 @@ export default function Expenses() {
                 </div>
               </div>
               <button style={styles.modalCloseBtn} onClick={() => setViewingExpense(null)}>
-                <X size={20} color="#94a3b8" />
+                <X size={20} color="#6E5860" />
               </button>
             </div>
 
@@ -1392,15 +1396,15 @@ export default function Expenses() {
         <div style={styles.modalOverlay} onClick={() => setDeletingExpense(null)}>
           <div style={styles.confirmModalBox} onClick={(e) => e.stopPropagation()}>
             <div style={styles.confirmIconBox}>
-              <AlertCircle size={32} color="#ef4444" />
+              <AlertCircle size={32} color="#B91C1C" />
             </div>
             <h2 style={styles.confirmTitle}>Confirm Expense Deletion</h2>
             <p style={styles.confirmText}>
               Are you sure you want to delete Expense{' '}
-              <strong style={{ color: '#fef08a' }}>
+              <strong style={{ color: '#6B0F2A' }}>
                 #{deletingExpense.id} - "{deletingExpense.title}"
               </strong>{' '}
-              for <strong style={{ color: '#fbbf24' }}>{formatINR(deletingExpense.amount)}</strong>?
+              for <strong style={{ color: '#6B0F2A' }}>{formatINR(deletingExpense.amount)}</strong>?
             </p>
             <p style={styles.confirmWarning}>
               ⚠️ This will remove the transaction from the PostgreSQL database ledger.
@@ -1431,7 +1435,7 @@ export default function Expenses() {
             {/* Action Bar (Hidden on paper print) */}
             <div style={styles.printActionBar} className="no-print">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Printer size={18} color="#d4af37" />
+                <Printer size={18} color="#FAF7F2" />
                 <span style={styles.printActionTitle}>
                   {printType === 'single'
                     ? `Official Expense Voucher #${printTargetItem?.id}`
@@ -1444,7 +1448,7 @@ export default function Expenses() {
                   <span>Print / Save as PDF</span>
                 </button>
                 <button style={styles.modalCloseBtn} onClick={() => setIsPrintModalOpen(false)}>
-                  <X size={20} color="#94a3b8" />
+                  <X size={20} color="#F3E5D0" />
                 </button>
               </div>
             </div>
@@ -1646,14 +1650,14 @@ export default function Expenses() {
 }
 
 // =========================================================================
-// LUXURY DARK & GOLD STYLES
+// ROYAL BURGUNDY & OFF-WHITE STYLES
 // =========================================================================
 const styles = {
   container: {
     padding: '24px 32px',
-    backgroundColor: '#060913',
+    backgroundColor: '#FAF7F2',
     minHeight: '100vh',
-    color: '#e2e8f0',
+    color: '#231419',
     fontFamily: "'Inter', sans-serif",
   },
   toast: {
@@ -1669,7 +1673,7 @@ const styles = {
     color: '#ffffff',
     fontSize: '14px',
     fontWeight: '600',
-    boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+    boxShadow: '0 10px 25px rgba(74, 9, 27, 0.25)',
     border: '1px solid',
   },
   toastText: {
@@ -1678,8 +1682,13 @@ const styles = {
   header: {
     display: 'flex',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: '28px',
+    alignItems: 'center',
+    padding: '26px 30px',
+    borderRadius: '18px',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 55%, #4A091B 100%)',
+    border: '1px solid rgba(243, 229, 208, 0.3)',
+    boxShadow: '0 16px 32px rgba(74, 9, 27, 0.28)',
+    marginBottom: '26px',
     flexWrap: 'wrap',
     gap: '20px',
   },
@@ -1694,42 +1703,41 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '4px 10px',
-    backgroundColor: 'rgba(56, 189, 248, 0.1)',
-    border: '1px solid rgba(56, 189, 248, 0.3)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '100px',
     fontSize: '11px',
     fontWeight: '700',
-    color: '#38bdf8',
+    color: '#FAF7F2',
     letterSpacing: '0.5px',
   },
   livePulse: {
     width: '6px',
     height: '6px',
     borderRadius: '50%',
-    backgroundColor: '#38bdf8',
+    backgroundColor: '#34D399',
   },
   royalPill: {
     display: 'inline-block',
     padding: '4px 10px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '100px',
     fontSize: '11px',
     fontWeight: '700',
-    color: '#d4af37',
+    color: '#F3E5D0',
     letterSpacing: '0.5px',
   },
   title: {
     fontSize: '26px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#FAF7F2',
     margin: '0 0 6px 0',
     letterSpacing: '-0.3px',
-    textShadow: '0 2px 10px rgba(212, 175, 55, 0.2)',
   },
   subtitle: {
     fontSize: '14px',
-    color: '#94a3b8',
+    color: '#F3E5D0',
     margin: 0,
     maxWidth: '680px',
     lineHeight: '1.5',
@@ -1745,10 +1753,10 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 16px',
-    backgroundColor: 'rgba(212, 175, 55, 0.08)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '10px',
-    color: '#d4af37',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '600',
     cursor: 'pointer',
@@ -1759,10 +1767,10 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 18px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '10px',
-    color: '#fef08a',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '700',
     cursor: 'pointer',
@@ -1773,14 +1781,14 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 20px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
     border: 'none',
     borderRadius: '10px',
-    color: '#060913',
+    color: '#6B0F2A',
     fontSize: '13px',
     fontWeight: '800',
     cursor: 'pointer',
-    boxShadow: '0 4px 15px rgba(212, 175, 55, 0.35)',
+    boxShadow: '0 4px 14px rgba(42, 4, 15, 0.25)',
     transition: 'all 0.2s',
   },
   kpiGrid: {
@@ -1790,12 +1798,12 @@ const styles = {
     marginBottom: '24px',
   },
   categoryStripCard: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '14px',
     padding: '20px 24px',
     marginBottom: '20px',
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
+    boxShadow: '0 6px 20px rgba(74, 9, 27, 0.06)',
   },
   stripHeader: {
     display: 'flex',
@@ -1813,12 +1821,12 @@ const styles = {
   stripTitle: {
     fontSize: '13px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     letterSpacing: '0.8px',
   },
   stripSub: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   categoryGrid: {
     display: 'grid',
@@ -1845,23 +1853,23 @@ const styles = {
   catMiniPct: {
     fontSize: '12px',
     fontWeight: '800',
-    color: '#e2e8f0',
+    color: '#231419',
   },
   catMiniAmt: {
     fontSize: '16px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
     marginTop: '4px',
   },
   catMiniCount: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     marginBottom: '6px',
   },
   progressBarTrack: {
     width: '100%',
     height: '4px',
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(107, 15, 42, 0.1)',
     borderRadius: '2px',
     overflow: 'hidden',
   },
@@ -1871,8 +1879,8 @@ const styles = {
     transition: 'width 0.4s ease',
   },
   methodStripCard: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.15)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '12px',
     padding: '12px 20px',
     marginBottom: '24px',
@@ -1881,6 +1889,7 @@ const styles = {
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: '14px',
+    boxShadow: '0 4px 14px rgba(74, 9, 27, 0.05)',
   },
   methodStripTitleGroup: {
     display: 'flex',
@@ -1890,7 +1899,7 @@ const styles = {
   methodStripTitle: {
     fontSize: '12px',
     fontWeight: '800',
-    color: '#d4af37',
+    color: '#6B0F2A',
     letterSpacing: '0.6px',
   },
   methodTotalsRow: {
@@ -1904,14 +1913,14 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '6px 12px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.14)',
     borderRadius: '8px',
     fontSize: '12px',
   },
   methodPillLabel: {
-    color: '#94a3b8',
-    fontWeight: '500',
+    color: '#6E5860',
+    fontWeight: '600',
   },
   methodPillAmt: {
     fontWeight: '700',
@@ -1920,7 +1929,7 @@ const styles = {
     display: 'flex',
     gap: '10px',
     marginBottom: '16px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.16)',
     paddingBottom: '8px',
   },
   tabNavBtn: {
@@ -1931,23 +1940,23 @@ const styles = {
     backgroundColor: 'transparent',
     border: 'none',
     borderBottom: '2px solid transparent',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontSize: '13px',
     fontWeight: '600',
     cursor: 'pointer',
     transition: 'all 0.2s',
   },
   tabNavBtnActive: {
-    color: '#fef08a',
-    borderBottomColor: '#d4af37',
+    color: '#6B0F2A',
+    borderBottomColor: '#6B0F2A',
     fontWeight: '800',
   },
   tableCard: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '14px',
     overflow: 'hidden',
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
+    boxShadow: '0 6px 24px rgba(74, 9, 27, 0.06)',
   },
   filterBar: {
     padding: '16px 20px',
@@ -1955,16 +1964,16 @@ const styles = {
     alignItems: 'center',
     gap: '12px',
     flexWrap: 'wrap',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.12)',
-    backgroundColor: '#0d152a',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   searchBox: {
     flex: '1 1 260px',
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
     padding: '8px 12px',
   },
@@ -1973,7 +1982,7 @@ const styles = {
     backgroundColor: 'transparent',
     border: 'none',
     outline: 'none',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
   },
   clearSearchBtn: {
@@ -1985,10 +1994,10 @@ const styles = {
   },
   filterSelect: {
     padding: '8px 12px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#231419',
     fontSize: '13px',
     fontWeight: '600',
     outline: 'none',
@@ -1998,20 +2007,20 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '8px',
     padding: '6px 10px',
   },
   dateLabel: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontWeight: '600',
   },
   dateInput: {
     backgroundColor: 'transparent',
     border: 'none',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '12px',
     outline: 'none',
   },
@@ -2026,10 +2035,10 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '8px 12px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#d4af37',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
     cursor: 'pointer',
@@ -2044,23 +2053,23 @@ const styles = {
     fontSize: '13px',
   },
   tableHeadRow: {
-    backgroundColor: '#0d152a',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.18)',
   },
   th: {
     padding: '14px 16px',
     fontSize: '11px',
     fontWeight: '800',
-    color: '#d4af37',
+    color: '#6B0F2A',
     letterSpacing: '0.6px',
   },
   tableRow: {
-    borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.08)',
     transition: 'background-color 0.15s',
   },
   td: {
     padding: '14px 16px',
-    color: '#cbd5e1',
+    color: '#3D2830',
   },
   tdId: {
     padding: '14px 16px',
@@ -2068,10 +2077,10 @@ const styles = {
   },
   idBadge: {
     padding: '3px 8px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '6px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
   },
@@ -2082,12 +2091,12 @@ const styles = {
   titleText: {
     fontSize: '13px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
     marginBottom: '2px',
   },
   descText: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -2107,7 +2116,7 @@ const styles = {
     fontWeight: '800',
   },
   amountGold: {
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '14px',
     letterSpacing: '0.3px',
   },
@@ -2116,20 +2125,20 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '4px 8px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '6px',
     fontSize: '12px',
-    color: '#e2e8f0',
+    color: '#231419',
   },
   tdDate: {
     padding: '14px 16px',
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   staffBadge: {
     fontSize: '12px',
-    color: '#a78bfa',
+    color: '#6D28D9',
     fontWeight: '600',
   },
   actionBtnGroup: {
@@ -2139,8 +2148,8 @@ const styles = {
   },
   actionBtn: {
     padding: '6px 8px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     borderRadius: '6px',
     cursor: 'pointer',
     display: 'flex',
@@ -2157,7 +2166,7 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
     gap: '12px',
-    color: '#94a3b8',
+    color: '#4A353D',
     fontSize: '14px',
   },
   emptyCell: {
@@ -2173,12 +2182,12 @@ const styles = {
   emptyTitle: {
     fontSize: '18px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: '6px 0 0 0',
   },
   emptyDesc: {
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
     margin: 0,
     maxWidth: '400px',
   },
@@ -2188,10 +2197,10 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '8px 16px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 100%)',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
     border: 'none',
     borderRadius: '8px',
-    color: '#060913',
+    color: '#FAF7F2',
     fontWeight: '700',
     cursor: 'pointer',
     fontSize: '12px',
@@ -2203,11 +2212,11 @@ const styles = {
     gap: '20px',
   },
   reportsHeaderCard: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '14px',
     padding: '20px 24px',
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
+    boxShadow: '0 6px 20px rgba(74, 9, 27, 0.06)',
   },
   reportControls: {
     display: 'flex',
@@ -2224,23 +2233,23 @@ const styles = {
   },
   periodLabel: {
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontWeight: '600',
   },
   periodBtn: {
     padding: '6px 14px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '6px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     fontSize: '12px',
     fontWeight: '600',
     cursor: 'pointer',
   },
   periodBtnActive: {
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
-    borderColor: '#d4af37',
-    color: '#fef08a',
+    backgroundColor: '#6B0F2A',
+    borderColor: '#6B0F2A',
+    color: '#FAF7F2',
     fontWeight: '800',
   },
   reportPrintActions: {
@@ -2251,8 +2260,8 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-around',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     borderRadius: '10px',
     padding: '16px 20px',
     flexWrap: 'wrap',
@@ -2266,50 +2275,50 @@ const styles = {
   },
   reportMetricLabel: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontWeight: '700',
     letterSpacing: '0.5px',
   },
   reportMetricVal: {
     fontSize: '20px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   reportBannerDivider: {
     width: '1px',
     height: '36px',
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
+    backgroundColor: 'rgba(107, 15, 42, 0.16)',
   },
   reportTableTitleRow: {
     padding: '14px 20px',
     display: 'flex',
     alignItems: 'center',
     gap: '10px',
-    backgroundColor: '#0d152a',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+    backgroundColor: '#FAF7F2',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
   },
   reportTableTitle: {
     fontSize: '13px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     letterSpacing: '0.6px',
     margin: 0,
   },
   periodBadge: {
     padding: '3px 10px',
-    backgroundColor: 'rgba(56, 189, 248, 0.12)',
-    border: '1px solid rgba(56, 189, 248, 0.3)',
+    backgroundColor: 'rgba(29, 78, 216, 0.08)',
+    border: '1px solid rgba(29, 78, 216, 0.24)',
     borderRadius: '6px',
-    color: '#38bdf8',
+    color: '#1D4ED8',
     fontSize: '12px',
     fontWeight: '700',
   },
   pctBadge: {
     padding: '3px 8px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '6px',
-    color: '#d4af37',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '800',
   },
@@ -2320,7 +2329,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    backgroundColor: 'rgba(35, 20, 25, 0.55)',
     backdropFilter: 'blur(5px)',
     zIndex: 9990,
     display: 'flex',
@@ -2331,10 +2340,10 @@ const styles = {
   modalBox: {
     width: '100%',
     maxWidth: '680px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '16px',
-    boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)',
+    boxShadow: '0 20px 50px rgba(74, 9, 27, 0.24)',
     overflow: 'hidden',
     maxHeight: '92vh',
     display: 'flex',
@@ -2342,8 +2351,8 @@ const styles = {
   },
   modalHeader: {
     padding: '20px 24px',
-    backgroundColor: '#0d152a',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -2352,8 +2361,8 @@ const styles = {
     width: '42px',
     height: '42px',
     borderRadius: '10px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: 'rgba(107, 15, 42, 0.1)',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2361,12 +2370,12 @@ const styles = {
   modalTitle: {
     fontSize: '18px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: '0 0 2px 0',
   },
   modalSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
     margin: 0,
   },
   modalCloseBtn: {
@@ -2378,8 +2387,8 @@ const styles = {
   },
   presetSection: {
     padding: '12px 24px',
-    backgroundColor: 'rgba(212, 175, 55, 0.04)',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.1)',
+    backgroundColor: '#FAF7F2',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.12)',
     display: 'flex',
     alignItems: 'center',
     gap: '10px',
@@ -2388,7 +2397,7 @@ const styles = {
   presetLabel: {
     fontSize: '11px',
     fontWeight: '700',
-    color: '#d4af37',
+    color: '#6B0F2A',
   },
   presetPills: {
     display: 'flex',
@@ -2397,10 +2406,10 @@ const styles = {
   },
   presetPill: {
     padding: '4px 10px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '100px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     fontSize: '11px',
     cursor: 'pointer',
     transition: 'all 0.15s',
@@ -2437,31 +2446,31 @@ const styles = {
   formLabel: {
     fontSize: '12px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#3D2830',
   },
   reqStar: {
-    color: '#ef4444',
+    color: '#B91C1C',
   },
   formInput: {
     padding: '10px 14px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
   },
   inputPrefixWrapper: {
     display: 'flex',
     alignItems: 'center',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
     overflow: 'hidden',
   },
   inputPrefix: {
     padding: '0 12px',
-    color: '#d4af37',
+    color: '#6B0F2A',
     fontWeight: '800',
     fontSize: '14px',
   },
@@ -2470,34 +2479,34 @@ const styles = {
     padding: '10px 12px',
     backgroundColor: 'transparent',
     border: 'none',
-    color: '#fef08a',
+    color: '#231419',
     fontSize: '14px',
     fontWeight: '700',
     outline: 'none',
   },
   formSelect: {
     padding: '10px 12px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     cursor: 'pointer',
   },
   formTextarea: {
     padding: '10px 14px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     resize: 'vertical',
   },
   errorText: {
     fontSize: '11px',
-    color: '#ef4444',
+    color: '#B91C1C',
     fontWeight: '600',
   },
   modalActions: {
@@ -2508,10 +2517,10 @@ const styles = {
   },
   modalCancelBtn: {
     padding: '10px 18px',
-    backgroundColor: 'transparent',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     fontSize: '13px',
     fontWeight: '600',
     cursor: 'pointer',
@@ -2521,14 +2530,14 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 22px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
     border: 'none',
     borderRadius: '8px',
-    color: '#060913',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '800',
     cursor: 'pointer',
-    boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)',
+    boxShadow: '0 4px 14px rgba(107, 15, 42, 0.25)',
   },
   // Details Modal
   detailsContent: {
@@ -2539,8 +2548,8 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '10px',
     padding: '16px 20px',
     marginBottom: '20px',
@@ -2548,13 +2557,13 @@ const styles = {
   detailsTitleVal: {
     fontSize: '16px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
     marginTop: '2px',
   },
   detailsAmountVal: {
     fontSize: '22px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   detailsGrid: {
     display: 'grid',
@@ -2575,26 +2584,26 @@ const styles = {
   },
   detailsLabel: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontWeight: '700',
     letterSpacing: '0.5px',
   },
   detailsVal: {
     fontSize: '13px',
-    color: '#e2e8f0',
+    color: '#231419',
     fontWeight: '600',
   },
   detailsValSub: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   detailsDescBox: {
     padding: '12px 14px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.14)',
     borderRadius: '8px',
     fontSize: '13px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     lineHeight: '1.5',
   },
   detailsActions: {
@@ -2608,10 +2617,10 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 18px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '13px',
     fontWeight: '700',
     cursor: 'pointer',
@@ -2620,18 +2629,18 @@ const styles = {
   confirmModalBox: {
     width: '100%',
     maxWidth: '460px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(239, 68, 68, 0.4)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(185, 28, 28, 0.35)',
     borderRadius: '16px',
     padding: '28px',
     textAlign: 'center',
-    boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)',
+    boxShadow: '0 20px 50px rgba(74, 9, 27, 0.24)',
   },
   confirmIconBox: {
     width: '60px',
     height: '60px',
     borderRadius: '50%',
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+    backgroundColor: 'rgba(185, 28, 28, 0.1)',
     margin: '0 auto 16px auto',
     display: 'flex',
     alignItems: 'center',
@@ -2640,18 +2649,18 @@ const styles = {
   confirmTitle: {
     fontSize: '20px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
     margin: '0 0 10px 0',
   },
   confirmText: {
     fontSize: '14px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     lineHeight: '1.5',
     margin: '0 0 8px 0',
   },
   confirmWarning: {
     fontSize: '12px',
-    color: '#ef4444',
+    color: '#B91C1C',
     margin: '0 0 20px 0',
     fontWeight: '600',
   },
@@ -2662,7 +2671,7 @@ const styles = {
   },
   confirmDeleteBtn: {
     padding: '10px 20px',
-    backgroundColor: '#ef4444',
+    backgroundColor: '#B91C1C',
     border: 'none',
     borderRadius: '8px',
     color: '#ffffff',
@@ -2677,7 +2686,7 @@ const styles = {
     backgroundColor: '#ffffff',
     color: '#0f172a',
     borderRadius: '12px',
-    boxShadow: '0 25px 60px rgba(0, 0, 0, 0.85)',
+    boxShadow: '0 25px 60px rgba(74, 9, 27, 0.3)',
     overflow: 'hidden',
     maxHeight: '94vh',
     display: 'flex',
@@ -2685,8 +2694,8 @@ const styles = {
   },
   printActionBar: {
     padding: '14px 20px',
-    backgroundColor: '#0a1020',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.3)',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 100%)',
+    borderBottom: '1px solid rgba(243, 229, 208, 0.3)',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -2694,17 +2703,17 @@ const styles = {
   printActionTitle: {
     fontSize: '14px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#FAF7F2',
   },
   printTriggerBtn: {
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
     padding: '8px 16px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 100%)',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
     border: 'none',
     borderRadius: '6px',
-    color: '#060913',
+    color: '#6B0F2A',
     fontWeight: '800',
     fontSize: '12px',
     cursor: 'pointer',
@@ -2730,14 +2739,14 @@ const styles = {
   paperHotelTitle: {
     fontSize: '22px',
     fontWeight: '900',
-    color: '#854d0e',
+    color: '#6B0F2A',
     margin: '0 0 2px 0',
     letterSpacing: '0.5px',
   },
   paperHotelSubtitle: {
     fontSize: '12px',
     fontWeight: '700',
-    color: '#b45309',
+    color: '#831434',
     margin: '0 0 6px 0',
   },
   paperAddress: {
@@ -2756,12 +2765,12 @@ const styles = {
   paperDocBadge: {
     display: 'inline-block',
     padding: '5px 12px',
-    backgroundColor: '#fef3c7',
-    border: '1px solid #d97706',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid #6B0F2A',
     borderRadius: '4px',
     fontSize: '12px',
     fontWeight: '800',
-    color: '#92400e',
+    color: '#6B0F2A',
     marginBottom: '8px',
   },
   paperMetaRow: {
@@ -2804,7 +2813,7 @@ const styles = {
   },
   paperValBig: {
     fontSize: '20px',
-    color: '#b45309',
+    color: '#6B0F2A',
     fontWeight: '800',
   },
   paperNotesBox: {
@@ -2840,7 +2849,7 @@ const styles = {
   paperSectionTitle: {
     fontSize: '12px',
     fontWeight: '800',
-    color: '#854d0e',
+    color: '#6B0F2A',
     margin: '16px 0 8px 0',
     letterSpacing: '0.5px',
   },

@@ -8,7 +8,7 @@ export default function PlaceholderModule({ title, description }) {
   return (
     <div style={styles.container}>
       <div style={styles.card}>
-        <HotelLogo size={64} showText={true} />
+        <HotelLogo size={64} showText={true} variant="onLight" />
         <h2 style={styles.title}>{title}</h2>
         <p style={styles.description}>
           {description ||
@@ -40,10 +40,10 @@ const styles = {
   card: {
     maxWidth: '540px',
     width: '100%',
-    backgroundColor: '#0f172a',
+    backgroundColor: '#FFFFFF',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
-    boxShadow: '0 12px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(212, 175, 55, 0.1)',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
+    boxShadow: '0 16px 36px rgba(74, 9, 27, 0.10)',
     padding: '40px 32px',
     textAlign: 'center',
     display: 'flex',
@@ -55,20 +55,20 @@ const styles = {
     width: '68px',
     height: '68px',
     borderRadius: '16px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    boxShadow: '0 0 20px rgba(212, 175, 55, 0.35)',
+    boxShadow: '0 8px 20px rgba(107, 15, 42, 0.28)',
   },
   title: {
     fontSize: '22px',
     fontWeight: '900',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   description: {
     fontSize: '13.5px',
-    color: '#cbd5e1',
+    color: '#4A353D',
     lineHeight: '1.6',
   },
   metaBox: {
@@ -76,17 +76,17 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 16px',
-    backgroundColor: 'rgba(212, 175, 55, 0.08)',
+    backgroundColor: '#FAF7F2',
     borderRadius: '10px',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     fontSize: '12px',
   },
   metaLabel: {
     fontWeight: '700',
-    color: '#d4af37',
+    color: '#6B0F2A',
   },
   metaValue: {
-    color: '#fef08a',
+    color: '#231419',
     fontWeight: '600',
   },
   backBtn: {
@@ -95,11 +95,11 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '11px 22px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
-    color: '#070a12',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
+    color: '#FAF7F2',
     borderRadius: '10px',
     fontSize: '13.5px',
     fontWeight: '800',
-    boxShadow: '0 0 16px rgba(212, 175, 55, 0.3)',
+    boxShadow: '0 6px 16px rgba(107, 15, 42, 0.25)',
   },
 }

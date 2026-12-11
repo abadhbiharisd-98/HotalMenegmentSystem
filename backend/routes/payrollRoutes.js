@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
-const { authenticateJWT, authorizeRoles } = require("../middleware/authMiddleware");
+const { authenticateJWT, requirePermission } = require("../middleware/authMiddleware");
+const { auditModuleChanges } = require("../middleware/auditMiddleware");
 const {
   getPayrollStats,
   getPayrollPreview,
@@ -16,26 +17,26 @@ const {
   deletePayroll,
 } = require("../controllers/payrollController");
 
-// Protect all payroll routes with JWT and restrict to Admin/Manager
+// Protect all payroll routes with JWT and granular RBAC permissions
 router.use(authenticateJWT);
-router.use(authorizeRoles("admin", "manager"));
+router.use(auditModuleChanges("payroll"));
 
 // Dashboard KPIs & Preview
-router.get("/stats", getPayrollStats);
-router.get("/preview", getPayrollPreview);
+router.get("/stats", requirePermission("payroll", "VIEW"), getPayrollStats);
+router.get("/preview", requirePermission("payroll", "VIEW"), getPayrollPreview);
 
 // Directory & Details
-router.get("/", getPayrollDirectory);
-router.get("/staff/:staffId", getEmployeeSalaryHistory);
-router.get("/:id/slip", getSalarySlip);
-router.get("/:id", getPayrollById);
+router.get("/", requirePermission("payroll", "VIEW"), getPayrollDirectory);
+router.get("/staff/:staffId", requirePermission("payroll", "VIEW"), getEmployeeSalaryHistory);
+router.get("/:id/slip", requirePermission("payroll", "VIEW"), getSalarySlip);
+router.get("/:id", requirePermission("payroll", "VIEW"), getPayrollById);
 
 // Processing & Actions
-router.post("/generate", generatePayroll);
-router.post("/batch-approve", batchApprovePayroll);
-router.post("/:id/approve", approvePayroll);
-router.post("/:id/pay", recordSalaryPayment);
-router.post("/:id/adjust", addPayrollAdjustment);
-router.delete("/:id", deletePayroll);
+router.post("/generate", requirePermission("payroll", "CREATE"), generatePayroll);
+router.post("/batch-approve", requirePermission("payroll", "APPROVE"), batchApprovePayroll);
+router.post("/:id/approve", requirePermission("payroll", "APPROVE"), approvePayroll);
+router.post("/:id/pay", requirePermission("payroll", "EDIT"), recordSalaryPayment);
+router.post("/:id/adjust", requirePermission("payroll", "EDIT"), addPayrollAdjustment);
+router.delete("/:id", requirePermission("payroll", "DELETE"), deletePayroll);
 
 module.exports = router;

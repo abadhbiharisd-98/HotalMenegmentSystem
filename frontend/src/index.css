@@ -3,35 +3,35 @@
    ==================================================================== */
 
 :root {
-  /* Rich Obsidian Dark Palette */
-  --bg-deep: #070a12;
-  --bg-main: #0a0f1d;
-  --bg-surface: #10172a;
-  --bg-surface-elevated: #162038;
-  --bg-surface-hover: #1c2846;
+  /* Warm Off-White & Ivory Surface Palette */
+  --bg-deep: #FAF7F2;
+  --bg-main: #F6EFE8;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #FFFDFB;
+  --bg-surface-hover: #F4ECE4;
 
-  /* Radiant Metallic Gold Palette */
-  --gold-primary: #d4af37;
-  --gold-light: #fef08a;
-  --gold-bright: #fbbf24;
-  --gold-amber: #f59e0b;
-  --gold-dark: #996515;
-  --gold-gradient: linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%);
-  --gold-gradient-soft: linear-gradient(135deg, rgba(212, 175, 55, 0.18) 0%, rgba(153, 101, 21, 0.05) 100%);
-  --gold-glow: 0 0 25px rgba(212, 175, 55, 0.28);
-  --gold-border: rgba(212, 175, 55, 0.24);
-  --gold-border-hover: rgba(212, 175, 55, 0.65);
+  /* Royal Burgundy & Deep Wine Palette */
+  --gold-primary: #6B0F2A;
+  --gold-light: #F3E5D0;
+  --gold-bright: #831434;
+  --gold-amber: #7B1130;
+  --gold-dark: #4A091B;
+  --gold-gradient: linear-gradient(135deg, #831434 0%, #6B0F2A 50%, #4A091B 100%);
+  --gold-gradient-soft: linear-gradient(135deg, rgba(107, 15, 42, 0.12) 0%, rgba(74, 9, 27, 0.04) 100%);
+  --gold-glow: 0 8px 25px rgba(107, 15, 42, 0.18);
+  --gold-border: rgba(107, 15, 42, 0.18);
+  --gold-border-hover: rgba(107, 15, 42, 0.45);
 
   /* Typography Colors */
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-gold: #fde047;
+  --text-primary: #231419;
+  --text-secondary: #4A353D;
+  --text-muted: #6E5860;
+  --text-gold: #6B0F2A;
 
   /* Accents */
-  --emerald-accent: #10b981;
-  --emerald-glow: rgba(16, 185, 129, 0.2);
-  --rose-accent: #f43f5e;
+  --emerald-accent: #15803D;
+  --emerald-glow: rgba(21, 128, 61, 0.18);
+  --rose-accent: #B91C1C;
 }
 
 *, *::before, *::after {
@@ -45,9 +45,9 @@ html, body {
   font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background-color: var(--bg-deep);
   background-image: 
-    radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.06) 0%, transparent 40%),
-    radial-gradient(circle at 85% 85%, rgba(180, 83, 9, 0.06) 0%, transparent 45%),
-    linear-gradient(180deg, #070a12 0%, #0a0f1d 100%);
+    radial-gradient(circle at 15% 15%, rgba(107, 15, 42, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(131, 20, 52, 0.05) 0%, transparent 50%),
+    linear-gradient(180deg, #FAF7F2 0%, #F4ECE4 100%);
   background-attachment: fixed;
   color: var(--text-primary);
   line-height: 1.5;
@@ -88,21 +88,21 @@ button {
 
 @keyframes goldPulse {
   0%, 100% {
-    box-shadow: 0 0 14px rgba(212, 175, 55, 0.25), inset 0 0 8px rgba(212, 175, 55, 0.1);
+    box-shadow: 0 4px 14px rgba(107, 15, 42, 0.16), inset 0 0 8px rgba(107, 15, 42, 0.06);
   }
   50% {
-    box-shadow: 0 0 28px rgba(212, 175, 55, 0.55), inset 0 0 16px rgba(212, 175, 55, 0.25);
+    box-shadow: 0 8px 24px rgba(107, 15, 42, 0.30), inset 0 0 14px rgba(107, 15, 42, 0.12);
   }
 }
 
 @keyframes heroBorderGlow {
   0%, 100% {
-    border-color: rgba(212, 175, 55, 0.35);
-    box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.85), 0 0 25px rgba(212, 175, 55, 0.15), inset 0 1px 0 rgba(254, 240, 138, 0.3);
+    border-color: rgba(243, 229, 208, 0.32);
+    box-shadow: 0 18px 40px -10px rgba(74, 9, 27, 0.42), 0 0 20px rgba(107, 15, 42, 0.15), inset 0 1px 0 rgba(250, 247, 242, 0.22);
   }
   50% {
-    border-color: rgba(254, 240, 138, 0.65);
-    box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.95), 0 0 40px rgba(212, 175, 55, 0.32), inset 0 1px 0 rgba(254, 240, 138, 0.5);
+    border-color: rgba(243, 229, 208, 0.55);
+    box-shadow: 0 22px 46px -10px rgba(74, 9, 27, 0.55), 0 0 28px rgba(131, 20, 52, 0.28), inset 0 1px 0 rgba(250, 247, 242, 0.38);
   }
 }
 
@@ -165,13 +165,13 @@ button {
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #070a12;
+  background: #F4ECE4;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #d4af37 0%, #78350f 100%);
+  background: linear-gradient(180deg, #831434 0%, #4A091B 100%);
   border-radius: 9999px;
-  border: 1px solid #070a12;
+  border: 1px solid #F4ECE4;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #f59e0b;
+  background: #6B0F2A;
 }

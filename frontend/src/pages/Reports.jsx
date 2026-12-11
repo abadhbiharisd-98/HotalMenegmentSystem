@@ -249,7 +249,7 @@ export default function Reports() {
       <div style={styles.header}>
         <div>
           <div style={styles.badge}>
-            <Crown size={13} color="#fde047" />
+            <Crown size={13} color="#6B0F2A" />
             <span>BUSINESS INTELLIGENCE • REAL POSTGRESQL ANALYTICS</span>
           </div>
           <h1 style={styles.title}>Reports & Analytics</h1>
@@ -277,7 +277,7 @@ export default function Reports() {
       {/* Date Filter Bar */}
       <div style={styles.filterBar}>
         <div style={styles.filterLeft}>
-          <Filter size={16} color="#d4af37" />
+          <Filter size={16} color="#6B0F2A" />
           <span style={styles.filterLabel}>Date Range:</span>
           <input
             type="date"
@@ -285,7 +285,7 @@ export default function Reports() {
             onChange={(e) => setStartDate(e.target.value)}
             style={styles.dateInput}
           />
-          <span style={{ color: '#94a3b8', fontSize: '13px' }}>to</span>
+          <span style={{ color: '#6E5860', fontSize: '13px' }}>to</span>
           <input
             type="date"
             value={endDate}
@@ -315,9 +315,9 @@ export default function Reports() {
         <div style={styles.kpiCard}>
           <div style={styles.kpiTop}>
             <span style={styles.kpiLabel}>NET REVENUE</span>
-            <IndianRupee size={18} color="#4ade80" />
+            <IndianRupee size={18} color="#15803D" />
           </div>
-          <div style={{ ...styles.kpiValue, color: '#4ade80' }}>{fmtMoney(f.netRevenue)}</div>
+          <div style={{ ...styles.kpiValue, color: '#15803D' }}>{fmtMoney(f.netRevenue)}</div>
           <div style={styles.kpiSub}>
             Collected {fmtMoney(f.collectedRevenue)} • Refunds {fmtMoney(f.refundedAmount)}
           </div>
@@ -326,9 +326,9 @@ export default function Reports() {
         <div style={styles.kpiCard}>
           <div style={styles.kpiTop}>
             <span style={styles.kpiLabel}>TOTAL OUTFLOW</span>
-            <TrendingDown size={18} color="#fca5a5" />
+            <TrendingDown size={18} color="#B91C1C" />
           </div>
-          <div style={{ ...styles.kpiValue, color: '#fca5a5' }}>{fmtMoney(f.totalExpenses)}</div>
+          <div style={{ ...styles.kpiValue, color: '#B91C1C' }}>{fmtMoney(f.totalExpenses)}</div>
           <div style={styles.kpiSub}>
             Expenses {fmtMoney(f.operatingExpenses)} + Payroll {fmtMoney(f.payrollOutflow)}
           </div>
@@ -337,12 +337,12 @@ export default function Reports() {
         <div style={styles.kpiCard}>
           <div style={styles.kpiTop}>
             <span style={styles.kpiLabel}>NET PROFIT / LOSS</span>
-            <TrendingUp size={18} color={f.netProfitLoss >= 0 ? '#fef08a' : '#f87171'} />
+            <TrendingUp size={18} color={f.netProfitLoss >= 0 ? '#6B0F2A' : '#B91C1C'} />
           </div>
           <div
             style={{
               ...styles.kpiValue,
-              color: f.netProfitLoss >= 0 ? '#fef08a' : '#f87171',
+              color: f.netProfitLoss >= 0 ? '#6B0F2A' : '#B91C1C',
             }}
           >
             {fmtMoney(f.netProfitLoss)}
@@ -353,9 +353,9 @@ export default function Reports() {
         <div style={styles.kpiCard}>
           <div style={styles.kpiTop}>
             <span style={styles.kpiLabel}>OCCUPANCY RATE</span>
-            <BedDouble size={18} color="#d4af37" />
+            <BedDouble size={18} color="#6B0F2A" />
           </div>
-          <div style={{ ...styles.kpiValue, color: '#fde047' }}>{o.occupancyRate || 0}%</div>
+          <div style={{ ...styles.kpiValue, color: '#831434' }}>{o.occupancyRate || 0}%</div>
           <div style={styles.kpiSub}>
             {o.bookedRoomNights || 0} / {o.totalAvailableRoomNights || 0} room-nights • Live {o.liveOccupancyRate || 0}%
           </div>
@@ -364,9 +364,9 @@ export default function Reports() {
         <div style={styles.kpiCard}>
           <div style={styles.kpiTop}>
             <span style={styles.kpiLabel}>BOOKINGS</span>
-            <CalendarCheck size={18} color="#60a5fa" />
+            <CalendarCheck size={18} color="#1D4ED8" />
           </div>
-          <div style={{ ...styles.kpiValue, color: '#93c5fd' }}>{b.totalBookings || 0}</div>
+          <div style={{ ...styles.kpiValue, color: '#1D4ED8' }}>{b.totalBookings || 0}</div>
           <div style={styles.kpiSub}>
             Confirmed {b.confirmed || 0} • Completed {b.completed || 0} • Cancelled {b.cancelled || 0}
           </div>
@@ -375,9 +375,9 @@ export default function Reports() {
         <div style={styles.kpiCard}>
           <div style={styles.kpiTop}>
             <span style={styles.kpiLabel}>GUESTS DATABASE</span>
-            <Users size={18} color="#c084fc" />
+            <Users size={18} color="#6D28D9" />
           </div>
-          <div style={{ ...styles.kpiValue, color: '#e9d5ff' }}>{g.total_registered_guests || 0}</div>
+          <div style={{ ...styles.kpiValue, color: '#6D28D9' }}>{g.total_registered_guests || 0}</div>
           <div style={styles.kpiSub}>
             New: {g.new_guests_in_range || 0} • Repeat Guests: {g.repeat_guests_count || 0}
           </div>
@@ -409,8 +409,8 @@ export default function Reports() {
 
       {loading ? (
         <div style={styles.loadingCard}>
-          <RefreshCw size={26} color="#d4af37" />
-          <p style={{ color: '#cbd5e1', marginTop: '10px' }}>Querying live PostgreSQL analytics...</p>
+          <RefreshCw size={26} color="#6B0F2A" />
+          <p style={{ color: '#4A353D', marginTop: '10px' }}>Querying live PostgreSQL analytics...</p>
         </div>
       ) : (
         <>
@@ -480,7 +480,7 @@ export default function Reports() {
                                 style={{
                                   height: '6px',
                                   borderRadius: '4px',
-                                  backgroundColor: '#22c55e',
+                                  backgroundColor: '#15803D',
                                   width: `${Math.max(2, (d.revenue / maxBar) * 100)}%`,
                                 }}
                               />
@@ -488,15 +488,15 @@ export default function Reports() {
                                 style={{
                                   height: '6px',
                                   borderRadius: '4px',
-                                  backgroundColor: '#ef4444',
+                                  backgroundColor: '#B91C1C',
                                   width: `${Math.max(2, (d.expenses / maxBar) * 100)}%`,
                                 }}
                               />
                             </div>
                           </td>
-                          <td style={{ ...styles.td, color: '#4ade80' }}>{fmtMoney(d.revenue)}</td>
-                          <td style={{ ...styles.td, color: '#fca5a5' }}>{fmtMoney(d.expenses)}</td>
-                          <td style={{ ...styles.td, color: d.net >= 0 ? '#fef08a' : '#f87171', fontWeight: '700' }}>
+                          <td style={{ ...styles.td, color: '#15803D' }}>{fmtMoney(d.revenue)}</td>
+                          <td style={{ ...styles.td, color: '#B91C1C' }}>{fmtMoney(d.expenses)}</td>
+                          <td style={{ ...styles.td, color: d.net >= 0 ? '#6B0F2A' : '#B91C1C', fontWeight: '700' }}>
                             {fmtMoney(d.net)}
                           </td>
                         </tr>
@@ -527,7 +527,7 @@ export default function Reports() {
                   </div>
                   <div style={styles.listRow}>
                     <span style={styles.listLabel}>Cleaning (Housekeeping)</span>
-                    <span style={{ color: '#60a5fa', fontWeight: '700' }}>{o.cleaning_rooms || 0}</span>
+                    <span style={{ color: '#1D4ED8', fontWeight: '700' }}>{o.cleaning_rooms || 0}</span>
                   </div>
                   <div style={styles.listRow}>
                     <span style={styles.listLabel}>Maintenance</span>
@@ -554,7 +554,7 @@ export default function Reports() {
                           <td style={styles.td}>{rt.room_type}</td>
                           <td style={styles.td}>{rt.room_count}</td>
                           <td style={styles.td}>{rt.booking_count}</td>
-                          <td style={{ ...styles.td, color: '#fef08a', fontWeight: '700' }}>
+                          <td style={{ ...styles.td, color: '#6B0F2A', fontWeight: '700' }}>
                             {fmtMoney(rt.revenue)}
                           </td>
                         </tr>
@@ -607,8 +607,8 @@ export default function Reports() {
                         <tr key={row.id} style={styles.tr}>
                           <td style={styles.td}>#{row.id}</td>
                           <td style={styles.td}>
-                            <div style={{ fontWeight: '600', color: '#f8fafc' }}>{row.guest_name}</div>
-                            <div style={{ fontSize: '11px', color: '#94a3b8' }}>{row.guest_phone}</div>
+                            <div style={{ fontWeight: '600', color: '#231419' }}>{row.guest_name}</div>
+                            <div style={{ fontSize: '11px', color: '#6E5860' }}>{row.guest_phone}</div>
                           </td>
                           <td style={styles.td}>{row.room_number} ({row.room_type})</td>
                           <td style={styles.td}>{String(row.check_in_date).split('T')[0]}</td>
@@ -618,7 +618,7 @@ export default function Reports() {
                             <span style={styles.statusPill}>{String(row.status).toUpperCase()}</span>
                           </td>
                           <td style={styles.td}>{row.invoice_number}</td>
-                          <td style={{ ...styles.td, color: '#fef08a', fontWeight: '700' }}>
+                          <td style={{ ...styles.td, color: '#6B0F2A', fontWeight: '700' }}>
                             {fmtMoney(row.total_amount)}
                           </td>
                         </tr>
@@ -653,12 +653,12 @@ export default function Reports() {
                     ) : (
                       g.topGuests.map((guest) => (
                         <tr key={guest.id} style={styles.tr}>
-                          <td style={{ ...styles.td, fontWeight: '600', color: '#fef08a' }}>{guest.full_name}</td>
+                          <td style={{ ...styles.td, fontWeight: '600', color: '#6B0F2A' }}>{guest.full_name}</td>
                           <td style={styles.td}>{guest.phone}</td>
                           <td style={styles.td}>{guest.email || '-'}</td>
                           <td style={styles.td}>{guest.nationality || 'Indian'}</td>
                           <td style={styles.td}>{guest.total_bookings}</td>
-                          <td style={{ ...styles.td, color: '#4ade80', fontWeight: '700' }}>
+                          <td style={{ ...styles.td, color: '#15803D', fontWeight: '700' }}>
                             {fmtMoney(guest.total_spent)}
                           </td>
                         </tr>
@@ -676,110 +676,110 @@ export default function Reports() {
 }
 
 const styles = {
-  container: { padding: '24px', color: '#f8fafc', maxWidth: '1440px', margin: '0 auto' },
+  container: { padding: '24px', color: '#231419', maxWidth: '1440px', margin: '0 auto' },
   header: {
     display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
     flexWrap: 'wrap', gap: '16px', marginBottom: '20px',
   },
   badge: {
     display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 12px',
-    borderRadius: '999px', backgroundColor: 'rgba(212, 175, 55, 0.14)',
-    border: '1px solid rgba(212, 175, 55, 0.35)', fontSize: '11px', fontWeight: '700', color: '#fde047',
+    borderRadius: '999px', backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.25)', fontSize: '11px', fontWeight: '700', color: '#6B0F2A',
   },
-  title: { fontSize: '28px', fontWeight: '900', color: '#fef08a', margin: '8px 0 4px' },
-  subtitle: { fontSize: '13.5px', color: '#94a3b8', margin: 0 },
+  title: { fontSize: '28px', fontWeight: '900', color: '#6B0F2A', margin: '8px 0 4px' },
+  subtitle: { fontSize: '13.5px', color: '#6E5860', margin: 0 },
   headerActions: { display: 'flex', gap: '10px', flexWrap: 'wrap' },
   btnGold: {
     display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px', borderRadius: '10px',
-    border: 'none', background: 'linear-gradient(135deg, #fde047, #d4af37)', color: '#090d16',
+    border: 'none', background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)', color: '#FAF7F2',
     fontWeight: '800', fontSize: '13px', cursor: 'pointer',
   },
   btnExcel: {
     display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px', borderRadius: '10px',
-    border: '1px solid rgba(34, 197, 94, 0.4)', backgroundColor: 'rgba(34, 197, 94, 0.15)',
-    color: '#4ade80', fontWeight: '700', fontSize: '13px', cursor: 'pointer',
+    border: '1px solid rgba(21, 128, 61, 0.35)', backgroundColor: 'rgba(21, 128, 61, 0.10)',
+    color: '#15803D', fontWeight: '700', fontSize: '13px', cursor: 'pointer',
   },
   btnSecondary: {
     display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 14px', borderRadius: '10px',
-    border: '1px solid rgba(212, 175, 55, 0.3)', backgroundColor: '#0f172a',
-    color: '#fde047', fontWeight: '600', fontSize: '13px', cursor: 'pointer',
+    border: '1px solid rgba(107, 15, 42, 0.25)', backgroundColor: '#FFFFFF',
+    color: '#6B0F2A', fontWeight: '600', fontSize: '13px', cursor: 'pointer',
   },
   filterBar: {
     display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px',
-    padding: '14px 18px', borderRadius: '14px', backgroundColor: '#0f172a',
-    border: '1px solid rgba(212, 175, 55, 0.25)', marginBottom: '20px',
+    padding: '14px 18px', borderRadius: '14px', backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)', boxShadow: '0 4px 14px rgba(74, 9, 27, 0.05)', marginBottom: '20px',
   },
   filterLeft: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' },
-  filterLabel: { fontSize: '13px', fontWeight: '700', color: '#e2e8f0' },
+  filterLabel: { fontSize: '13px', fontWeight: '700', color: '#4A353D' },
   dateInput: {
-    padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(212, 175, 55, 0.3)',
-    backgroundColor: '#090d16', color: '#f8fafc', fontSize: '13px',
+    padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(107, 15, 42, 0.24)',
+    backgroundColor: '#FAF7F2', color: '#231419', fontSize: '13px',
   },
   presetGroup: { display: 'flex', gap: '8px', flexWrap: 'wrap' },
   presetBtn: {
-    padding: '7px 12px', borderRadius: '8px', border: '1px solid rgba(148, 163, 184, 0.25)',
-    backgroundColor: '#1e293b', color: '#cbd5e1', fontSize: '12px', fontWeight: '600', cursor: 'pointer',
+    padding: '7px 12px', borderRadius: '8px', border: '1px solid rgba(107, 15, 42, 0.22)',
+    backgroundColor: '#FAF7F2', color: '#6B0F2A', fontSize: '12px', fontWeight: '600', cursor: 'pointer',
   },
   kpiGrid: {
     display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
     gap: '14px', marginBottom: '20px',
   },
   kpiCard: {
-    backgroundColor: '#0f172a', borderRadius: '14px', padding: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
+    backgroundColor: '#FFFFFF', borderRadius: '14px', padding: '16px',
+    border: '1px solid rgba(107, 15, 42, 0.16)', boxShadow: '0 4px 14px rgba(74, 9, 27, 0.05)',
   },
   kpiTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' },
-  kpiLabel: { fontSize: '11px', fontWeight: '800', color: '#94a3b8', letterSpacing: '0.6px' },
+  kpiLabel: { fontSize: '11px', fontWeight: '800', color: '#6E5860', letterSpacing: '0.6px' },
   kpiValue: { fontSize: '22px', fontWeight: '900', marginBottom: '4px' },
-  kpiSub: { fontSize: '11.5px', color: '#94a3b8' },
+  kpiSub: { fontSize: '11.5px', color: '#6E5860' },
   tabBar: { display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '18px' },
   tabBtn: {
     display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px',
-    borderRadius: '10px', border: '1px solid rgba(148, 163, 184, 0.2)', backgroundColor: '#0f172a',
-    color: '#cbd5e1', fontWeight: '600', fontSize: '13px', cursor: 'pointer',
+    borderRadius: '10px', border: '1px solid rgba(107, 15, 42, 0.2)', backgroundColor: '#FFFFFF',
+    color: '#4A353D', fontWeight: '600', fontSize: '13px', cursor: 'pointer',
   },
   tabActive: {
     display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 16px',
-    borderRadius: '10px', border: '1px solid rgba(212, 175, 55, 0.5)',
-    backgroundColor: 'rgba(212, 175, 55, 0.16)', color: '#fef08a', fontWeight: '700', fontSize: '13px', cursor: 'pointer',
+    borderRadius: '10px', border: '1px solid #6B0F2A',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)', color: '#FAF7F2', fontWeight: '700', fontSize: '13px', cursor: 'pointer',
   },
   sectionGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '16px' },
   card: {
-    backgroundColor: '#0f172a', borderRadius: '16px', padding: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
+    backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '20px',
+    border: '1px solid rgba(107, 15, 42, 0.16)', boxShadow: '0 6px 20px rgba(74, 9, 27, 0.06)',
   },
   cardHeaderRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', gap: '10px', flexWrap: 'wrap' },
-  cardTitle: { fontSize: '16px', fontWeight: '800', color: '#fef08a', margin: '0 0 14px' },
+  cardTitle: { fontSize: '16px', fontWeight: '800', color: '#6B0F2A', margin: '0 0 14px' },
   list: { display: 'flex', flexDirection: 'column', gap: '10px' },
   listRow: {
     display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px',
-    backgroundColor: '#090d16', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.05)',
+    backgroundColor: '#FAF7F2', borderRadius: '10px', border: '1px solid rgba(107, 15, 42, 0.10)',
   },
-  listLabel: { fontSize: '13px', fontWeight: '700', color: '#e2e8f0' },
-  listSub: { fontSize: '11.5px', color: '#94a3b8' },
-  listAmountGreen: { fontSize: '14px', fontWeight: '800', color: '#4ade80' },
-  listAmountRed: { fontSize: '14px', fontWeight: '800', color: '#fca5a5' },
-  listAmountGold: { fontSize: '14px', fontWeight: '800', color: '#fef08a' },
+  listLabel: { fontSize: '13px', fontWeight: '700', color: '#231419' },
+  listSub: { fontSize: '11.5px', color: '#6E5860' },
+  listAmountGreen: { fontSize: '14px', fontWeight: '800', color: '#15803D' },
+  listAmountRed: { fontSize: '14px', fontWeight: '800', color: '#B91C1C' },
+  listAmountGold: { fontSize: '14px', fontWeight: '800', color: '#6B0F2A' },
   tableWrap: { overflowX: 'auto' },
   table: { width: '100%', borderCollapse: 'collapse' },
   th: {
     textAlign: 'left', padding: '11px 12px', fontSize: '11px', fontWeight: '800',
-    color: '#d4af37', borderBottom: '1px solid rgba(212, 175, 55, 0.25)', whiteSpace: 'nowrap',
+    color: '#6B0F2A', backgroundColor: '#FAF7F2', borderBottom: '1px solid rgba(107, 15, 42, 0.18)', whiteSpace: 'nowrap',
   },
-  tr: { borderBottom: '1px solid rgba(255, 255, 255, 0.05)' },
-  td: { padding: '11px 12px', fontSize: '13px', color: '#cbd5e1', whiteSpace: 'nowrap' },
-  emptyTd: { textAlign: 'center', padding: '32px', color: '#94a3b8', fontSize: '13.5px' },
-  emptyText: { color: '#94a3b8', fontSize: '13px' },
+  tr: { borderBottom: '1px solid rgba(107, 15, 42, 0.08)' },
+  td: { padding: '11px 12px', fontSize: '13px', color: '#3D2830', whiteSpace: 'nowrap' },
+  emptyTd: { textAlign: 'center', padding: '32px', color: '#6E5860', fontSize: '13.5px' },
+  emptyText: { color: '#6E5860', fontSize: '13px' },
   statusPill: {
     padding: '3px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: '700',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)', color: '#fef08a',
+    backgroundColor: 'rgba(107, 15, 42, 0.10)', color: '#6B0F2A',
   },
   loadingCard: {
-    backgroundColor: '#0f172a', borderRadius: '16px', padding: '50px', textAlign: 'center',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
+    backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '50px', textAlign: 'center',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
   },
   errorBox: {
-    padding: '12px 16px', borderRadius: '10px', backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    border: '1px solid rgba(239, 68, 68, 0.4)', color: '#fca5a5', marginBottom: '16px', fontSize: '13px',
+    padding: '12px 16px', borderRadius: '10px', backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.3)', color: '#B91C1C', marginBottom: '16px', fontSize: '13px',
   },
 }

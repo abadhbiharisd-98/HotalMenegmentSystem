@@ -186,7 +186,7 @@ export default function DigitalRegister() {
   return (
     <div style={styles.container}>
       {toast && (
-        <div style={{ ...styles.toast, borderColor: toast.type === 'error' ? '#ef4444' : '#d4af37' }}>
+        <div style={{ ...styles.toast, borderColor: toast.type === 'error' ? '#B91C1C' : '#6B0F2A', color: toast.type === 'error' ? '#B91C1C' : '#6B0F2A' }}>
           {toast.message}
         </div>
       )}
@@ -194,7 +194,7 @@ export default function DigitalRegister() {
       <div style={styles.header}>
         <div>
           <div style={styles.badge}>
-            <Crown size={13} color="#fde047" />
+            <Crown size={13} color="#6B0F2A" />
             <span>FRONT-DESK &amp; SECURITY LOGBOOK</span>
           </div>
           <h1 style={styles.title}>Digital Register Management</h1>
@@ -232,12 +232,12 @@ export default function DigitalRegister() {
       {/* KPI Cards */}
       <div style={styles.kpiGrid}>
         {[
-          { label: 'TOTAL LOG ENTRIES', value: stats.total_entries, color: '#fef08a' },
-          { label: 'TODAY ENTRIES', value: stats.today_entries, color: '#60a5fa' },
-          { label: 'ACTIVE / OPEN', value: stats.active_entries, color: '#4ade80' },
-          { label: 'ACTIVE VISITORS', value: stats.active_visitors, color: '#fde047' },
-          { label: 'OPEN LOST & FOUND', value: stats.open_lost_found, color: '#fb923c' },
-          { label: 'OPEN INCIDENTS', value: stats.open_incidents, color: '#fca5a5' },
+          { label: 'TOTAL LOG ENTRIES', value: stats.total_entries, color: '#6B0F2A' },
+          { label: 'TODAY ENTRIES', value: stats.today_entries, color: '#1D4ED8' },
+          { label: 'ACTIVE / OPEN', value: stats.active_entries, color: '#15803D' },
+          { label: 'ACTIVE VISITORS', value: stats.active_visitors, color: '#831434' },
+          { label: 'OPEN LOST & FOUND', value: stats.open_lost_found, color: '#B45309' },
+          { label: 'OPEN INCIDENTS', value: stats.open_incidents, color: '#B91C1C' },
         ].map((k) => (
           <div key={k.label} style={styles.kpiCard}>
             <div style={styles.kpiLabel}>{k.label}</div>
@@ -249,7 +249,7 @@ export default function DigitalRegister() {
       {/* Filters */}
       <div style={styles.filterBar}>
         <div style={styles.searchBox}>
-          <Search size={15} color="#94a3b8" />
+          <Search size={15} color="#6E5860" />
           <input
             style={styles.searchInput}
             placeholder="Search name, phone, purpose, vehicle, room..."
@@ -299,8 +299,8 @@ export default function DigitalRegister() {
                 entries.map((entry) => (
                   <tr key={entry.id} style={styles.tr}>
                     <td style={styles.td}>
-                      <div style={{ fontWeight: '700', color: '#f8fafc' }}>{String(entry.entry_date).split('T')[0]}</div>
-                      <div style={{ fontSize: '11px', color: '#94a3b8' }}>
+                      <div style={{ fontWeight: '700', color: '#231419' }}>{String(entry.entry_date).split('T')[0]}</div>
+                      <div style={{ fontSize: '11px', color: '#6E5860' }}>
                         In: {entry.in_time ? new Date(entry.in_time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '-'}
                         {entry.out_time ? ` | Out: ${new Date(entry.out_time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : ''}
                       </div>
@@ -309,20 +309,20 @@ export default function DigitalRegister() {
                       <span style={styles.typePill}>{String(entry.register_type).replace('_', ' ').toUpperCase()}</span>
                     </td>
                     <td style={styles.td}>
-                      <div style={{ fontWeight: '700', color: '#fef08a' }}>{entry.person_name}</div>
-                      <div style={{ fontSize: '11px', color: '#94a3b8' }}>{entry.phone || 'No phone'}</div>
+                      <div style={{ fontWeight: '700', color: '#6B0F2A' }}>{entry.person_name}</div>
+                      <div style={{ fontSize: '11px', color: '#6E5860' }}>{entry.phone || 'No phone'}</div>
                     </td>
                     <td style={styles.td}>{entry.room_number ? `Room ${entry.room_number}` : '-'}</td>
                     <td style={{ ...styles.td, whiteSpace: 'normal', minWidth: '180px' }}>{entry.purpose}</td>
                     <td style={styles.td}>
                       <div style={{ fontSize: '12px' }}>{entry.vehicle_number || entry.reference_number || '-'}</div>
-                      {entry.id_proof_number && <div style={{ fontSize: '11px', color: '#94a3b8' }}>{entry.id_proof_type}: {entry.id_proof_number}</div>}
+                      {entry.id_proof_number && <div style={{ fontSize: '11px', color: '#6E5860' }}>{entry.id_proof_type}: {entry.id_proof_number}</div>}
                     </td>
                     <td style={styles.td}>
                       <span style={{
                         ...styles.statusPill,
-                        backgroundColor: entry.status === 'active' ? 'rgba(34,197,94,0.18)' : 'rgba(148,163,184,0.18)',
-                        color: entry.status === 'active' ? '#4ade80' : '#cbd5e1',
+                        backgroundColor: entry.status === 'active' ? 'rgba(21,128,61,0.10)' : 'rgba(110,88,96,0.12)',
+                        color: entry.status === 'active' ? '#15803D' : '#4A353D',
                       }}>
                         {String(entry.status).replace('_', ' ').toUpperCase()}
                       </span>
@@ -356,7 +356,7 @@ export default function DigitalRegister() {
           <div style={styles.modalBox}>
             <div style={styles.modalHeader}>
               <h2 style={styles.modalTitle}>
-                <BookOpen size={18} color="#d4af37" />
+                <BookOpen size={18} color="#6B0F2A" />
                 <span>{editing ? 'Edit Register Entry' : 'New Digital Register Entry'}</span>
               </h2>
               <button style={styles.closeBtn} onClick={() => setModalOpen(false)}><X size={18} /></button>
@@ -427,44 +427,44 @@ export default function DigitalRegister() {
 }
 
 const styles = {
-  container: { padding: '24px', color: '#f8fafc', maxWidth: '1440px', margin: '0 auto' },
-  toast: { position: 'fixed', top: '24px', right: '24px', zIndex: 1000, padding: '12px 18px', borderRadius: '12px', backgroundColor: '#0f172a', border: '1px solid #d4af37', color: '#fef08a', fontWeight: '700', fontSize: '13px' },
+  container: { padding: '24px', color: '#231419', maxWidth: '1440px', margin: '0 auto' },
+  toast: { position: 'fixed', top: '24px', right: '24px', zIndex: 1000, padding: '12px 18px', borderRadius: '12px', backgroundColor: '#FFFFFF', border: '1px solid #6B0F2A', color: '#6B0F2A', fontWeight: '700', fontSize: '13px', boxShadow: '0 10px 28px rgba(74, 9, 27, 0.16)' },
   header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '18px' },
-  badge: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 12px', borderRadius: '999px', backgroundColor: 'rgba(212, 175, 55, 0.14)', border: '1px solid rgba(212, 175, 55, 0.35)', fontSize: '11px', fontWeight: '700', color: '#fde047' },
-  title: { fontSize: '28px', fontWeight: '900', color: '#fef08a', margin: '8px 0 4px' },
-  subtitle: { fontSize: '13.5px', color: '#94a3b8', margin: 0 },
+  badge: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 12px', borderRadius: '999px', backgroundColor: 'rgba(107, 15, 42, 0.08)', border: '1px solid rgba(107, 15, 42, 0.25)', fontSize: '11px', fontWeight: '700', color: '#6B0F2A' },
+  title: { fontSize: '28px', fontWeight: '900', color: '#6B0F2A', margin: '8px 0 4px' },
+  subtitle: { fontSize: '13.5px', color: '#6E5860', margin: 0 },
   actions: { display: 'flex', gap: '8px', flexWrap: 'wrap' },
-  btnGold: { display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '10px 16px', borderRadius: '10px', border: 'none', background: 'linear-gradient(135deg, #fde047, #d4af37)', color: '#090d16', fontWeight: '800', fontSize: '13px', cursor: 'pointer' },
-  btnExcel: { display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(34,197,94,0.4)', backgroundColor: 'rgba(34,197,94,0.14)', color: '#4ade80', fontWeight: '700', fontSize: '13px', cursor: 'pointer' },
-  btnSecondary: { display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(212, 175, 55, 0.3)', backgroundColor: '#0f172a', color: '#fde047', fontWeight: '600', fontSize: '13px', cursor: 'pointer' },
+  btnGold: { display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '10px 16px', borderRadius: '10px', border: 'none', background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)', color: '#FAF7F2', fontWeight: '800', fontSize: '13px', cursor: 'pointer' },
+  btnExcel: { display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(21,128,61,0.35)', backgroundColor: 'rgba(21,128,61,0.10)', color: '#15803D', fontWeight: '700', fontSize: '13px', cursor: 'pointer' },
+  btnSecondary: { display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(107, 15, 42, 0.25)', backgroundColor: '#FFFFFF', color: '#6B0F2A', fontWeight: '600', fontSize: '13px', cursor: 'pointer' },
   kpiGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px', marginBottom: '18px' },
-  kpiCard: { backgroundColor: '#0f172a', borderRadius: '12px', padding: '14px', border: '1px solid rgba(212, 175, 55, 0.22)' },
-  kpiLabel: { fontSize: '10.5px', fontWeight: '800', color: '#94a3b8', marginBottom: '6px' },
+  kpiCard: { backgroundColor: '#FFFFFF', borderRadius: '12px', padding: '14px', border: '1px solid rgba(107, 15, 42, 0.16)', boxShadow: '0 4px 14px rgba(74, 9, 27, 0.05)' },
+  kpiLabel: { fontSize: '10.5px', fontWeight: '800', color: '#6E5860', marginBottom: '6px' },
   kpiVal: { fontSize: '22px', fontWeight: '900' },
-  filterBar: { display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 0.9fr 0.9fr', gap: '10px', padding: '14px', borderRadius: '14px', backgroundColor: '#0f172a', border: '1px solid rgba(212, 175, 55, 0.22)', marginBottom: '18px' },
-  searchBox: { display: 'flex', alignItems: 'center', gap: '8px', padding: '0 12px', borderRadius: '9px', border: '1px solid rgba(212, 175, 55, 0.28)', backgroundColor: '#090d16' },
-  searchInput: { background: 'transparent', border: 'none', color: '#f8fafc', outline: 'none', width: '100%', fontSize: '13px', padding: '9px 0' },
-  input: { padding: '9px 11px', borderRadius: '9px', border: '1px solid rgba(212, 175, 55, 0.28)', backgroundColor: '#090d16', color: '#f8fafc', fontSize: '13px', width: '100%', boxSizing: 'border-box' },
-  card: { backgroundColor: '#0f172a', borderRadius: '16px', padding: '18px', border: '1px solid rgba(212, 175, 55, 0.22)' },
+  filterBar: { display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 0.9fr 0.9fr', gap: '10px', padding: '14px', borderRadius: '14px', backgroundColor: '#FFFFFF', border: '1px solid rgba(107, 15, 42, 0.16)', boxShadow: '0 4px 14px rgba(74, 9, 27, 0.05)', marginBottom: '18px' },
+  searchBox: { display: 'flex', alignItems: 'center', gap: '8px', padding: '0 12px', borderRadius: '9px', border: '1px solid rgba(107, 15, 42, 0.24)', backgroundColor: '#FAF7F2' },
+  searchInput: { background: 'transparent', border: 'none', color: '#231419', outline: 'none', width: '100%', fontSize: '13px', padding: '9px 0' },
+  input: { padding: '9px 11px', borderRadius: '9px', border: '1px solid rgba(107, 15, 42, 0.24)', backgroundColor: '#FAF7F2', color: '#231419', fontSize: '13px', width: '100%', boxSizing: 'border-box' },
+  card: { backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '18px', border: '1px solid rgba(107, 15, 42, 0.16)', boxShadow: '0 6px 20px rgba(74, 9, 27, 0.06)' },
   tableWrap: { overflowX: 'auto' },
   table: { width: '100%', borderCollapse: 'collapse' },
-  th: { textAlign: 'left', padding: '11px 12px', fontSize: '11px', fontWeight: '800', color: '#d4af37', borderBottom: '1px solid rgba(212, 175, 55, 0.25)', whiteSpace: 'nowrap' },
-  tr: { borderBottom: '1px solid rgba(255, 255, 255, 0.05)' },
-  td: { padding: '11px 12px', fontSize: '13px', color: '#cbd5e1', whiteSpace: 'nowrap' },
-  emptyTd: { textAlign: 'center', padding: '32px', color: '#94a3b8' },
-  typePill: { padding: '3px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: '700', backgroundColor: 'rgba(212,175,55,0.15)', color: '#fef08a' },
+  th: { textAlign: 'left', padding: '11px 12px', fontSize: '11px', fontWeight: '800', color: '#6B0F2A', backgroundColor: '#FAF7F2', borderBottom: '1px solid rgba(107, 15, 42, 0.18)', whiteSpace: 'nowrap' },
+  tr: { borderBottom: '1px solid rgba(107, 15, 42, 0.08)' },
+  td: { padding: '11px 12px', fontSize: '13px', color: '#3D2830', whiteSpace: 'nowrap' },
+  emptyTd: { textAlign: 'center', padding: '32px', color: '#6E5860' },
+  typePill: { padding: '3px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: '700', backgroundColor: 'rgba(107,15,42,0.10)', color: '#6B0F2A' },
   statusPill: { padding: '3px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: '700' },
-  iconBtn: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(212,175,55,0.3)', backgroundColor: '#090d16', color: '#fde047', cursor: 'pointer' },
-  iconBtnGreen: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(34,197,94,0.4)', backgroundColor: 'rgba(34,197,94,0.15)', color: '#4ade80', cursor: 'pointer' },
-  iconBtnRed: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(239,68,68,0.4)', backgroundColor: 'rgba(239,68,68,0.15)', color: '#fca5a5', cursor: 'pointer' },
-  modalOverlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' },
-  modalBox: { width: '100%', maxWidth: '680px', backgroundColor: '#0f172a', borderRadius: '16px', border: '1px solid rgba(212,175,55,0.4)', padding: '22px', maxHeight: '90vh', overflowY: 'auto' },
+  iconBtn: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(107,15,42,0.28)', backgroundColor: '#FAF7F2', color: '#6B0F2A', cursor: 'pointer' },
+  iconBtnGreen: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(21,128,61,0.3)', backgroundColor: 'rgba(21,128,61,0.08)', color: '#15803D', cursor: 'pointer' },
+  iconBtnRed: { padding: '6px', borderRadius: '7px', border: '1px solid rgba(185,28,28,0.3)', backgroundColor: 'rgba(185,28,28,0.08)', color: '#B91C1C', cursor: 'pointer' },
+  modalOverlay: { position: 'fixed', inset: 0, backgroundColor: 'rgba(35,20,25,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' },
+  modalBox: { width: '100%', maxWidth: '680px', backgroundColor: '#FFFFFF', borderRadius: '16px', border: '1px solid rgba(107,15,42,0.25)', boxShadow: '0 24px 50px rgba(74,9,27,0.2)', padding: '22px', color: '#231419', maxHeight: '90vh', overflowY: 'auto' },
   modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' },
-  modalTitle: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '18px', fontWeight: '800', color: '#fef08a', margin: 0 },
-  closeBtn: { background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer' },
+  modalTitle: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '18px', fontWeight: '800', color: '#6B0F2A', margin: 0 },
+  closeBtn: { background: 'transparent', border: 'none', color: '#6E5860', cursor: 'pointer' },
   modalForm: { display: 'flex', flexDirection: 'column', gap: '12px' },
   formGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' },
   field: { display: 'flex', flexDirection: 'column', gap: '5px' },
-  label: { fontSize: '12px', fontWeight: '700', color: '#cbd5e1' },
+  label: { fontSize: '12px', fontWeight: '700', color: '#4A353D' },
   modalFooter: { display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '8px' },
 }

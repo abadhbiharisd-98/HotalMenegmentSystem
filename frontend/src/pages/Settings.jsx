@@ -92,8 +92,8 @@ export default function Settings() {
         <div
           style={{
             ...styles.toast,
-            borderColor: toast.type === 'error' ? '#ef4444' : '#d4af37',
-            color: toast.type === 'error' ? '#fca5a5' : '#fef08a',
+            borderColor: toast.type === 'error' ? '#B91C1C' : '#6B0F2A',
+            color: toast.type === 'error' ? '#B91C1C' : '#6B0F2A',
           }}
         >
           {toast.message}
@@ -103,7 +103,7 @@ export default function Settings() {
       <div style={styles.header}>
         <div>
           <div style={styles.badge}>
-            <Crown size={13} color="#fde047" />
+            <Crown size={13} color="#6B0F2A" />
             <span>PROPERTY &amp; SYSTEM CONFIGURATION</span>
           </div>
           <h1 style={styles.title}>Hotel Settings</h1>
@@ -120,15 +120,15 @@ export default function Settings() {
 
       {loading ? (
         <div style={styles.loadingCard}>
-          <SettingsIcon size={28} color="#d4af37" />
-          <p style={{ color: '#cbd5e1', marginTop: '10px' }}>Loading hotel configuration...</p>
+          <SettingsIcon size={28} color="#6B0F2A" />
+          <p style={{ color: '#4A353D', marginTop: '10px' }}>Loading hotel configuration...</p>
         </div>
       ) : (
         <form onSubmit={handleSave} style={styles.formStack}>
           {/* 1. Hotel Profile */}
           <div style={styles.card}>
             <div style={styles.sectionHeader}>
-              <Building2 size={18} color="#d4af37" />
+              <Building2 size={18} color="#6B0F2A" />
               <h2 style={styles.sectionTitle}>Hotel Profile &amp; Contact</h2>
             </div>
             <div style={styles.grid}>
@@ -211,7 +211,7 @@ export default function Settings() {
           {/* 2. Tax & GST Settings */}
           <div style={styles.card}>
             <div style={styles.sectionHeader}>
-              <Percent size={18} color="#d4af37" />
+              <Percent size={18} color="#6B0F2A" />
               <h2 style={styles.sectionTitle}>GST, Tax &amp; Currency Preferences</h2>
             </div>
             <div style={styles.grid}>
@@ -290,7 +290,7 @@ export default function Settings() {
           {/* 3. Invoice & Operations */}
           <div style={styles.card}>
             <div style={styles.sectionHeader}>
-              <FileText size={18} color="#d4af37" />
+              <FileText size={18} color="#6B0F2A" />
               <h2 style={styles.sectionTitle}>Invoice &amp; Front-Desk Timings</h2>
             </div>
             <div style={styles.grid}>
@@ -343,7 +343,7 @@ export default function Settings() {
           {/* 4. System Rules & Alerts */}
           <div style={styles.card}>
             <div style={styles.sectionHeader}>
-              <Bell size={18} color="#d4af37" />
+              <Bell size={18} color="#6B0F2A" />
               <h2 style={styles.sectionTitle}>System Rules &amp; Alerts</h2>
             </div>
             <div style={styles.grid}>
@@ -391,11 +391,11 @@ export default function Settings() {
 }
 
 const styles = {
-  container: { padding: '24px', color: '#f8fafc', maxWidth: '1240px', margin: '0 auto', position: 'relative' },
+  container: { padding: '24px', color: '#231419', maxWidth: '1240px', margin: '0 auto', position: 'relative' },
   toast: {
     position: 'fixed', top: '24px', right: '24px', zIndex: 1000, padding: '12px 18px',
-    borderRadius: '12px', backgroundColor: '#0f172a', border: '1px solid #d4af37',
-    fontWeight: '700', fontSize: '13px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)',
+    borderRadius: '12px', backgroundColor: '#FFFFFF', border: '1px solid #6B0F2A',
+    fontWeight: '700', fontSize: '13px', boxShadow: '0 10px 28px rgba(74, 9, 27, 0.16)',
   },
   header: {
     display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
@@ -403,39 +403,39 @@ const styles = {
   },
   badge: {
     display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 12px',
-    borderRadius: '999px', backgroundColor: 'rgba(212, 175, 55, 0.14)',
-    border: '1px solid rgba(212, 175, 55, 0.35)', fontSize: '11px', fontWeight: '700', color: '#fde047',
+    borderRadius: '999px', backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.25)', fontSize: '11px', fontWeight: '700', color: '#6B0F2A',
   },
-  title: { fontSize: '28px', fontWeight: '900', color: '#fef08a', margin: '8px 0 4px' },
-  subtitle: { fontSize: '13.5px', color: '#94a3b8', margin: 0 },
+  title: { fontSize: '28px', fontWeight: '900', color: '#6B0F2A', margin: '8px 0 4px' },
+  subtitle: { fontSize: '13.5px', color: '#6E5860', margin: 0 },
   btnSecondary: {
     display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '10px 14px', borderRadius: '10px',
-    border: '1px solid rgba(212, 175, 55, 0.3)', backgroundColor: '#0f172a',
-    color: '#fde047', fontWeight: '600', fontSize: '13px', cursor: 'pointer',
+    border: '1px solid rgba(107, 15, 42, 0.25)', backgroundColor: '#FFFFFF',
+    color: '#6B0F2A', fontWeight: '600', fontSize: '13px', cursor: 'pointer',
   },
   btnGold: {
     display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '12px 22px', borderRadius: '10px',
-    border: 'none', background: 'linear-gradient(135deg, #fde047, #d4af37)', color: '#090d16',
+    border: 'none', background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)', color: '#FAF7F2',
     fontWeight: '800', fontSize: '14px', cursor: 'pointer',
   },
   formStack: { display: 'flex', flexDirection: 'column', gap: '18px' },
   card: {
-    backgroundColor: '#0f172a', borderRadius: '16px', padding: '22px',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
+    backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '22px',
+    border: '1px solid rgba(107, 15, 42, 0.16)', boxShadow: '0 6px 20px rgba(74, 9, 27, 0.06)',
   },
   sectionHeader: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' },
-  sectionTitle: { fontSize: '17px', fontWeight: '800', color: '#fef08a', margin: 0 },
+  sectionTitle: { fontSize: '17px', fontWeight: '800', color: '#6B0F2A', margin: 0 },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' },
   field: { display: 'flex', flexDirection: 'column', gap: '6px' },
-  label: { fontSize: '12px', fontWeight: '700', color: '#cbd5e1' },
+  label: { fontSize: '12px', fontWeight: '700', color: '#4A353D' },
   input: {
-    padding: '10px 12px', borderRadius: '9px', border: '1px solid rgba(212, 175, 55, 0.28)',
-    backgroundColor: '#090d16', color: '#f8fafc', fontSize: '13.5px', width: '100%', boxSizing: 'border-box',
+    padding: '10px 12px', borderRadius: '9px', border: '1px solid rgba(107, 15, 42, 0.24)',
+    backgroundColor: '#FAF7F2', color: '#231419', fontSize: '13.5px', width: '100%', boxSizing: 'border-box',
   },
   toggleBox: { display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '10px' },
-  checkboxLabel: { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#e2e8f0', cursor: 'pointer' },
+  checkboxLabel: { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#231419', cursor: 'pointer' },
   loadingCard: {
-    backgroundColor: '#0f172a', borderRadius: '16px', padding: '50px', textAlign: 'center',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
+    backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '50px', textAlign: 'center',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
   },
 }

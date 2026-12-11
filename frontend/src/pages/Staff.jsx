@@ -31,22 +31,22 @@ import HotelLogo from '../components/common/HotelLogo'
 
 // Department configuration with luxury styling and icons
 const DEPARTMENT_CONFIG = {
-  'Front Desk': { color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.12)', border: 'rgba(56, 189, 248, 0.3)' },
-  'Housekeeping': { color: '#a855f7', bg: 'rgba(168, 85, 247, 0.12)', border: 'rgba(168, 85, 247, 0.3)' },
-  'Food & Beverage': { color: '#34d399', bg: 'rgba(52, 211, 153, 0.12)', border: 'rgba(52, 211, 153, 0.3)' },
-  'Kitchen': { color: '#fb923c', bg: 'rgba(251, 146, 60, 0.12)', border: 'rgba(251, 146, 60, 0.3)' },
-  'Maintenance': { color: '#facc15', bg: 'rgba(250, 204, 21, 0.12)', border: 'rgba(250, 204, 21, 0.3)' },
-  'Security': { color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.12)', border: 'rgba(244, 63, 94, 0.3)' },
-  'Management': { color: '#fef08a', bg: 'rgba(254, 240, 138, 0.15)', border: 'rgba(212, 175, 55, 0.4)' },
-  'Accounts': { color: '#818cf8', bg: 'rgba(129, 140, 248, 0.12)', border: 'rgba(129, 140, 248, 0.3)' },
-  'Other': { color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.12)', border: 'rgba(148, 163, 184, 0.3)' },
+  'Front Desk': { color: '#1D4ED8', bg: 'rgba(29, 78, 216, 0.08)', border: 'rgba(29, 78, 216, 0.25)' },
+  'Housekeeping': { color: '#6D28D9', bg: 'rgba(109, 40, 217, 0.08)', border: 'rgba(109, 40, 217, 0.25)' },
+  'Food & Beverage': { color: '#15803D', bg: 'rgba(21, 128, 61, 0.08)', border: 'rgba(21, 128, 61, 0.25)' },
+  'Kitchen': { color: '#C2410C', bg: 'rgba(194, 65, 12, 0.08)', border: 'rgba(194, 65, 12, 0.25)' },
+  'Maintenance': { color: '#B45309', bg: 'rgba(180, 83, 9, 0.08)', border: 'rgba(180, 83, 9, 0.25)' },
+  'Security': { color: '#BE123C', bg: 'rgba(190, 18, 60, 0.08)', border: 'rgba(190, 18, 60, 0.25)' },
+  'Management': { color: '#6B0F2A', bg: 'rgba(107, 15, 42, 0.1)', border: 'rgba(107, 15, 42, 0.28)' },
+  'Accounts': { color: '#4338CA', bg: 'rgba(67, 56, 202, 0.08)', border: 'rgba(67, 56, 202, 0.25)' },
+  'Other': { color: '#6E5860', bg: 'rgba(110, 88, 96, 0.08)', border: 'rgba(110, 88, 96, 0.25)' },
 }
 
 const STATUS_CONFIG = {
-  active: { label: 'Active', color: '#4ade80', bg: 'rgba(74, 222, 128, 0.12)', border: 'rgba(74, 222, 128, 0.3)' },
-  inactive: { label: 'Inactive', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.12)', border: 'rgba(148, 163, 184, 0.3)' },
-  on_leave: { label: 'On Leave', color: '#fbbf24', bg: 'rgba(251, 191, 36, 0.12)', border: 'rgba(251, 191, 36, 0.3)' },
-  terminated: { label: 'Terminated', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.12)', border: 'rgba(239, 68, 68, 0.3)' },
+  active: { label: 'Active', color: '#15803D', bg: 'rgba(21, 128, 61, 0.1)', border: 'rgba(21, 128, 61, 0.28)' },
+  inactive: { label: 'Inactive', color: '#6E5860', bg: 'rgba(110, 88, 96, 0.1)', border: 'rgba(110, 88, 96, 0.28)' },
+  on_leave: { label: 'On Leave', color: '#B45309', bg: 'rgba(180, 83, 9, 0.1)', border: 'rgba(180, 83, 9, 0.28)' },
+  terminated: { label: 'Terminated', color: '#B91C1C', bg: 'rgba(185, 28, 28, 0.1)', border: 'rgba(185, 28, 28, 0.28)' },
 }
 
 export default function Staff() {
@@ -342,8 +342,8 @@ export default function Staff() {
         <div
           style={{
             ...styles.toast,
-            backgroundColor: toast.type === 'error' ? 'rgba(239, 68, 68, 0.95)' : 'rgba(16, 185, 129, 0.95)',
-            borderColor: toast.type === 'error' ? '#ef4444' : '#10b981',
+            backgroundColor: toast.type === 'error' ? '#B91C1C' : '#15803D',
+            borderColor: toast.type === 'error' ? '#991B1B' : '#166534',
           }}
         >
           {toast.type === 'error' ? <AlertCircle size={20} color="#fff" /> : <CheckCircle2 size={20} color="#fff" />}
@@ -374,12 +374,12 @@ export default function Staff() {
             disabled={refreshing || loading}
             title="Refresh database records"
           >
-            <RefreshCw size={18} color="#d4af37" className={refreshing ? 'animate-spin' : ''} />
+            <RefreshCw size={18} color="#FAF7F2" className={refreshing ? 'animate-spin' : ''} />
             <span>{refreshing ? 'Syncing...' : 'Live Sync'}</span>
           </button>
 
           <button style={styles.primaryBtn} onClick={openAddModal}>
-            <Plus size={18} color="#060913" />
+            <Plus size={18} color="#6B0F2A" />
             <span>Register New Staff</span>
           </button>
         </div>
@@ -393,8 +393,9 @@ export default function Staff() {
           subtitle="Registered employees"
           icon={Users}
           badge="Headcount"
-          badgeColor="#d4af37"
-          badgeBg="rgba(212, 175, 55, 0.15)"
+          badgeColor="#6B0F2A"
+          badgeBg="rgba(107, 15, 42, 0.1)"
+          iconColor="#6B0F2A"
           loading={loading}
           delay={0}
         />
@@ -404,9 +405,10 @@ export default function Staff() {
           subtitle={`${stats.inactiveStaff + stats.onLeaveStaff} inactive or on-leave`}
           icon={UserCheck}
           badge="On Duty"
-          badgeColor="#4ade80"
-          badgeBg="rgba(74, 222, 128, 0.15)"
-          iconColor="#4ade80"
+          badgeColor="#15803D"
+          badgeBg="rgba(21, 128, 61, 0.1)"
+          iconColor="#15803D"
+          gradient="linear-gradient(135deg, #16A34A 0%, #15803D 100%)"
           loading={loading}
           delay={100}
         />
@@ -416,9 +418,10 @@ export default function Staff() {
           subtitle={`${stats.onLeaveStaff} on approved leave`}
           icon={UserX}
           badge="Off Duty"
-          badgeColor="#facc15"
-          badgeBg="rgba(250, 204, 21, 0.15)"
-          iconColor="#facc15"
+          badgeColor="#B45309"
+          badgeBg="rgba(180, 83, 9, 0.1)"
+          iconColor="#B45309"
+          gradient="linear-gradient(135deg, #D97706 0%, #B45309 100%)"
           loading={loading}
           delay={200}
         />
@@ -428,9 +431,10 @@ export default function Staff() {
           subtitle="Basic salary commitments"
           icon={IndianRupee}
           badge="Operational Opex"
-          badgeColor="#38bdf8"
-          badgeBg="rgba(56, 189, 248, 0.15)"
-          iconColor="#38bdf8"
+          badgeColor="#1D4ED8"
+          badgeBg="rgba(29, 78, 216, 0.1)"
+          iconColor="#1D4ED8"
+          gradient="linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)"
           loading={loading}
           delay={300}
         />
@@ -440,7 +444,7 @@ export default function Staff() {
       <div style={styles.departmentStripCard}>
         <div style={styles.stripHeader}>
           <div style={styles.stripTitleGroup}>
-            <Building size={18} color="#d4af37" />
+            <Building size={18} color="#6B0F2A" />
             <span style={styles.stripTitle}>DEPARTMENTAL STAFFING ALLOCATION</span>
           </div>
           <span style={styles.stripSub}>Aggregated from active hotel departments</span>
@@ -487,7 +491,7 @@ export default function Staff() {
       {stats.recentStaff && stats.recentStaff.length > 0 && (
         <div style={styles.recentBannerCard}>
           <div style={styles.recentBannerHeader}>
-            <Sparkles size={16} color="#fef08a" />
+            <Sparkles size={16} color="#6B0F2A" />
             <span style={styles.recentBannerTitle}>RECENTLY ONBOARDED PERSONNEL:</span>
           </div>
           <div style={styles.recentPillRow}>
@@ -502,8 +506,8 @@ export default function Staff() {
                   {(st.full_name || 'S').substring(0, 2).toUpperCase()}
                 </div>
                 <div style={styles.recentPillText}>
-                  <strong style={{ color: '#ffffff' }}>{st.full_name}</strong>
-                  <span style={{ color: '#d4af37' }}>
+                  <strong style={{ color: '#231419' }}>{st.full_name}</strong>
+                  <span style={{ color: '#6B0F2A' }}>
                     {st.employee_id} • {st.designation}
                   </span>
                 </div>
@@ -519,7 +523,7 @@ export default function Staff() {
         <div style={styles.filterBar}>
           {/* Search Box */}
           <div style={styles.searchBox}>
-            <Search size={18} color="#94a3b8" />
+            <Search size={18} color="#6E5860" />
             <input
               type="text"
               placeholder="Search by name, employee ID, mobile, designation..."
@@ -532,7 +536,7 @@ export default function Staff() {
             />
             {searchTerm && (
               <button style={styles.clearSearchBtn} onClick={() => setSearchTerm('')}>
-                <X size={15} color="#94a3b8" />
+                <X size={15} color="#6E5860" />
               </button>
             )}
           </div>
@@ -580,7 +584,7 @@ export default function Staff() {
             onClick={() => setSortBy((prev) => (prev === 'newest' ? 'oldest' : 'newest'))}
             title="Toggle sorting order"
           >
-            <ArrowUpDown size={15} color="#d4af37" />
+            <ArrowUpDown size={15} color="#6B0F2A" />
             <span>{sortBy === 'newest' ? 'Newest First' : 'Oldest First'}</span>
           </button>
         </div>
@@ -605,7 +609,7 @@ export default function Staff() {
                 <tr>
                   <td colSpan={8} style={styles.loadingCell}>
                     <div style={styles.loadingWrapper}>
-                      <RefreshCw size={24} color="#d4af37" className="animate-spin" />
+                      <RefreshCw size={24} color="#6B0F2A" className="animate-spin" />
                       <span>Fetching live PostgreSQL employee records...</span>
                     </div>
                   </td>
@@ -614,7 +618,7 @@ export default function Staff() {
                 <tr>
                   <td colSpan={8} style={styles.emptyCell}>
                     <div style={styles.emptyWrapper}>
-                      <Users size={44} color="rgba(212, 175, 55, 0.4)" />
+                      <Users size={44} color="rgba(107, 15, 42, 0.4)" />
                       <h3 style={styles.emptyTitle}>No Staff Records Found</h3>
                       <p style={styles.emptyDesc}>
                         {searchTerm || deptFilter !== 'all' || statusFilter !== 'all'
@@ -648,12 +652,12 @@ export default function Staff() {
                             <div style={styles.contactSubText}>
                               {st.phone && (
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                                  <Phone size={10} color="#94a3b8" /> {st.phone}
+                                  <Phone size={10} color="#6E5860" /> {st.phone}
                                 </span>
                               )}
                               {st.email && (
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                                  <Mail size={10} color="#94a3b8" /> {st.email}
+                                  <Mail size={10} color="#6E5860" /> {st.email}
                                 </span>
                               )}
                             </div>
@@ -677,7 +681,7 @@ export default function Staff() {
                       <td style={styles.td}>
                         <div style={styles.desigTitle}>{st.designation || st.position || 'Staff'}</div>
                         <div style={styles.shiftSubText}>
-                          <Clock size={10} color="#94a3b8" /> Shift:{' '}
+                          <Clock size={10} color="#6E5860" /> Shift:{' '}
                           <span style={{ textTransform: 'capitalize' }}>{st.shift || 'Morning'}</span>
                         </div>
                       </td>
@@ -724,7 +728,7 @@ export default function Staff() {
                             onClick={() => setViewingStaff(st)}
                             title="View Full Profile"
                           >
-                            <Eye size={15} color="#38bdf8" />
+                            <Eye size={15} color="#1D4ED8" />
                           </button>
 
                           <button
@@ -732,7 +736,7 @@ export default function Staff() {
                             onClick={() => openPrintModal(st)}
                             title="Print Staff ID Card / Folio"
                           >
-                            <Printer size={15} color="#d4af37" />
+                            <Printer size={15} color="#6B0F2A" />
                           </button>
 
                           <button
@@ -740,7 +744,7 @@ export default function Staff() {
                             onClick={() => openEditModal(st)}
                             title="Edit Staff Information"
                           >
-                            <Edit2 size={15} color="#facc15" />
+                            <Edit2 size={15} color="#B45309" />
                           </button>
 
                           <button
@@ -748,25 +752,25 @@ export default function Staff() {
                               ...styles.actionBtn,
                               borderColor:
                                 st.status === 'active'
-                                  ? 'rgba(251, 191, 36, 0.4)'
-                                  : 'rgba(74, 222, 128, 0.4)',
+                                  ? 'rgba(180, 83, 9, 0.35)'
+                                  : 'rgba(21, 128, 61, 0.35)',
                             }}
                             onClick={() => handleToggleStatus(st)}
                             title={st.status === 'active' ? 'Deactivate Staff' : 'Activate Staff'}
                           >
                             {st.status === 'active' ? (
-                              <UserX size={15} color="#fbbf24" />
+                              <UserX size={15} color="#B45309" />
                             ) : (
-                              <UserCheck size={15} color="#4ade80" />
+                              <UserCheck size={15} color="#15803D" />
                             )}
                           </button>
 
                           <button
-                            style={{ ...styles.actionBtn, borderColor: 'rgba(239, 68, 68, 0.3)' }}
+                            style={{ ...styles.actionBtn, borderColor: 'rgba(185, 28, 28, 0.28)' }}
                             onClick={() => setDeletingStaff(st)}
                             title="Delete Staff"
                           >
-                            <Trash2 size={15} color="#ef4444" />
+                            <Trash2 size={15} color="#B91C1C" />
                           </button>
                         </div>
                       </td>
@@ -822,7 +826,7 @@ export default function Staff() {
             <div style={styles.modalHeader}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={styles.modalIconBox}>
-                  <Users size={22} color="#d4af37" />
+                  <Users size={22} color="#6B0F2A" />
                 </div>
                 <div>
                   <h2 style={styles.modalTitle}>
@@ -832,7 +836,7 @@ export default function Staff() {
                 </div>
               </div>
               <button style={styles.modalCloseBtn} onClick={() => setIsAddEditModalOpen(false)}>
-                <X size={20} color="#94a3b8" />
+                <X size={20} color="#6E5860" />
               </button>
             </div>
 
@@ -850,7 +854,7 @@ export default function Staff() {
                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                     style={{
                       ...styles.formInput,
-                      borderColor: formErrors.fullName ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.fullName ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                   />
                   {formErrors.fullName && <span style={styles.errorText}>{formErrors.fullName}</span>}
@@ -904,7 +908,7 @@ export default function Staff() {
                     onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
                     style={{
                       ...styles.formInput,
-                      borderColor: formErrors.designation ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.designation ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                   />
                   {formErrors.designation && <span style={styles.errorText}>{formErrors.designation}</span>}
@@ -1093,7 +1097,7 @@ export default function Staff() {
             <div style={styles.modalHeader}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={styles.modalIconBox}>
-                  <Users size={22} color="#d4af37" />
+                  <Users size={22} color="#6B0F2A" />
                 </div>
                 <div>
                   <h2 style={styles.modalTitle}>Employee Personnel Folio</h2>
@@ -1101,7 +1105,7 @@ export default function Staff() {
                 </div>
               </div>
               <button style={styles.modalCloseBtn} onClick={() => setViewingStaff(null)}>
-                <X size={20} color="#94a3b8" />
+                <X size={20} color="#6E5860" />
               </button>
             </div>
 
@@ -1116,9 +1120,9 @@ export default function Staff() {
                   <div style={styles.profileHeroRole}>
                     <span style={styles.profileEmpBadge}>{viewingStaff.employee_id || `ID #${viewingStaff.id}`}</span>
                     <span>•</span>
-                    <span style={{ color: '#fef08a' }}>{viewingStaff.designation || viewingStaff.position}</span>
+                    <span style={{ color: '#6B0F2A', fontWeight: '700' }}>{viewingStaff.designation || viewingStaff.position}</span>
                     <span>•</span>
-                    <span style={{ color: '#38bdf8' }}>{viewingStaff.department}</span>
+                    <span style={{ color: '#1D4ED8', fontWeight: '600' }}>{viewingStaff.department}</span>
                   </div>
                 </div>
                 <div style={styles.profileHeroStatus}>
@@ -1126,6 +1130,7 @@ export default function Staff() {
                     style={{
                       ...styles.statusBadge,
                       backgroundColor: STATUS_CONFIG[viewingStaff.status]?.bg,
+                      borderColor: STATUS_CONFIG[viewingStaff.status]?.border,
                       color: STATUS_CONFIG[viewingStaff.status]?.color,
                     }}
                   >
@@ -1139,7 +1144,7 @@ export default function Staff() {
                 {/* Employment Section */}
                 <div style={styles.profileSectionCard}>
                   <div style={styles.profileSectionTitle}>
-                    <Briefcase size={15} color="#d4af37" />
+                    <Briefcase size={15} color="#6B0F2A" />
                     <span>EMPLOYMENT DETAILS</span>
                   </div>
                   <div style={styles.profileItemRow}>
@@ -1175,7 +1180,7 @@ export default function Staff() {
                   </div>
                   <div style={styles.profileItemRow}>
                     <span style={styles.profileItemKey}>Monthly Basic Salary:</span>
-                    <strong style={{ ...styles.profileItemVal, color: '#fef08a', fontSize: '15px' }}>
+                    <strong style={{ ...styles.profileItemVal, color: '#6B0F2A', fontSize: '15px' }}>
                       {formatINR(viewingStaff.salary)}
                     </strong>
                   </div>
@@ -1184,7 +1189,7 @@ export default function Staff() {
                 {/* Personal Section */}
                 <div style={styles.profileSectionCard}>
                   <div style={styles.profileSectionTitle}>
-                    <Shield size={15} color="#d4af37" />
+                    <Shield size={15} color="#6B0F2A" />
                     <span>CONTACT & IDENTITY</span>
                   </div>
                   <div style={styles.profileItemRow}>
@@ -1213,7 +1218,7 @@ export default function Staff() {
                   </div>
                   <div style={styles.profileItemRow}>
                     <span style={styles.profileItemKey}>Emergency Contact:</span>
-                    <strong style={{ ...styles.profileItemVal, color: '#f87171' }}>
+                    <strong style={{ ...styles.profileItemVal, color: '#B91C1C' }}>
                       {viewingStaff.emergency_contact || 'None'}
                     </strong>
                   </div>
@@ -1248,12 +1253,12 @@ export default function Staff() {
         <div style={styles.modalOverlay} onClick={() => setDeletingStaff(null)}>
           <div style={styles.confirmModalBox} onClick={(e) => e.stopPropagation()}>
             <div style={styles.confirmIconBox}>
-              <AlertCircle size={32} color="#ef4444" />
+              <AlertCircle size={32} color="#B91C1C" />
             </div>
             <h2 style={styles.confirmTitle}>Confirm Staff Record Deletion</h2>
             <p style={styles.confirmText}>
               Are you sure you want to delete staff member{' '}
-              <strong style={{ color: '#fef08a' }}>"{deletingStaff.full_name}"</strong>{' '}
+              <strong style={{ color: '#6B0F2A' }}>"{deletingStaff.full_name}"</strong>{' '}
               ({deletingStaff.employee_id || `ID #${deletingStaff.id}`})?
             </p>
             <p style={styles.confirmWarning}>
@@ -1281,7 +1286,7 @@ export default function Staff() {
             {/* Action Bar (Hidden during paper print) */}
             <div style={styles.printActionBar} className="no-print">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Printer size={18} color="#d4af37" />
+                <Printer size={18} color="#FAF7F2" />
                 <span style={styles.printActionTitle}>
                   Official Personnel ID Card & Folio — {printTargetStaff.full_name}
                 </span>
@@ -1292,7 +1297,7 @@ export default function Staff() {
                   <span>Print / Save as PDF</span>
                 </button>
                 <button style={styles.modalCloseBtn} onClick={() => setIsPrintModalOpen(false)}>
-                  <X size={20} color="#94a3b8" />
+                  <X size={20} color="#F3E5D0" />
                 </button>
               </div>
             </div>
@@ -1449,14 +1454,14 @@ export default function Staff() {
 }
 
 // =========================================================================
-// LUXURY DARK & GOLD STYLES
+// ROYAL BURGUNDY & OFF-WHITE STYLES
 // =========================================================================
 const styles = {
   container: {
     padding: '24px 32px',
-    backgroundColor: '#060913',
+    backgroundColor: '#FAF7F2',
     minHeight: '100vh',
-    color: '#e2e8f0',
+    color: '#231419',
     fontFamily: "'Inter', sans-serif",
   },
   toast: {
@@ -1472,7 +1477,7 @@ const styles = {
     color: '#ffffff',
     fontSize: '14px',
     fontWeight: '600',
-    boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+    boxShadow: '0 10px 25px rgba(74, 9, 27, 0.25)',
     border: '1px solid',
   },
   toastText: {
@@ -1481,8 +1486,13 @@ const styles = {
   header: {
     display: 'flex',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: '28px',
+    alignItems: 'center',
+    padding: '26px 30px',
+    borderRadius: '18px',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 55%, #4A091B 100%)',
+    border: '1px solid rgba(243, 229, 208, 0.3)',
+    boxShadow: '0 16px 32px rgba(74, 9, 27, 0.28)',
+    marginBottom: '26px',
     flexWrap: 'wrap',
     gap: '20px',
   },
@@ -1497,42 +1507,41 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '4px 10px',
-    backgroundColor: 'rgba(56, 189, 248, 0.1)',
-    border: '1px solid rgba(56, 189, 248, 0.3)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '100px',
     fontSize: '11px',
     fontWeight: '700',
-    color: '#38bdf8',
+    color: '#FAF7F2',
     letterSpacing: '0.5px',
   },
   livePulse: {
     width: '6px',
     height: '6px',
     borderRadius: '50%',
-    backgroundColor: '#38bdf8',
+    backgroundColor: '#34D399',
   },
   royalPill: {
     display: 'inline-block',
     padding: '4px 10px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '100px',
     fontSize: '11px',
     fontWeight: '700',
-    color: '#d4af37',
+    color: '#F3E5D0',
     letterSpacing: '0.5px',
   },
   title: {
     fontSize: '26px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#FAF7F2',
     margin: '0 0 6px 0',
     letterSpacing: '-0.3px',
-    textShadow: '0 2px 10px rgba(212, 175, 55, 0.2)',
   },
   subtitle: {
     fontSize: '14px',
-    color: '#94a3b8',
+    color: '#F3E5D0',
     margin: 0,
     maxWidth: '680px',
     lineHeight: '1.5',
@@ -1548,10 +1557,10 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 16px',
-    backgroundColor: 'rgba(212, 175, 55, 0.08)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '10px',
-    color: '#d4af37',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '600',
     cursor: 'pointer',
@@ -1562,14 +1571,14 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 20px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
     border: 'none',
     borderRadius: '10px',
-    color: '#060913',
+    color: '#6B0F2A',
     fontSize: '13px',
     fontWeight: '800',
     cursor: 'pointer',
-    boxShadow: '0 4px 15px rgba(212, 175, 55, 0.35)',
+    boxShadow: '0 4px 14px rgba(42, 4, 15, 0.25)',
     transition: 'all 0.2s',
   },
   kpiGrid: {
@@ -1579,12 +1588,12 @@ const styles = {
     marginBottom: '24px',
   },
   departmentStripCard: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '14px',
     padding: '20px 24px',
     marginBottom: '20px',
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
+    boxShadow: '0 6px 20px rgba(74, 9, 27, 0.06)',
   },
   stripHeader: {
     display: 'flex',
@@ -1602,12 +1611,12 @@ const styles = {
   stripTitle: {
     fontSize: '13px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     letterSpacing: '0.8px',
   },
   stripSub: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   deptGrid: {
     display: 'grid',
@@ -1615,7 +1624,7 @@ const styles = {
     gap: '12px',
   },
   emptyDeptText: {
-    color: '#94a3b8',
+    color: '#6E5860',
     fontSize: '13px',
     gridColumn: '1 / -1',
   },
@@ -1639,23 +1648,23 @@ const styles = {
   deptMiniPct: {
     fontSize: '12px',
     fontWeight: '800',
-    color: '#e2e8f0',
+    color: '#231419',
   },
   deptMiniCount: {
     fontSize: '15px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
     marginTop: '2px',
   },
   deptMiniPayroll: {
     fontSize: '11px',
-    color: '#cbd5e1',
+    color: '#4A353D',
     marginBottom: '6px',
   },
   progressBarTrack: {
     width: '100%',
     height: '4px',
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(107, 15, 42, 0.1)',
     borderRadius: '2px',
     overflow: 'hidden',
   },
@@ -1665,8 +1674,8 @@ const styles = {
     transition: 'width 0.4s ease',
   },
   recentBannerCard: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.15)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '12px',
     padding: '12px 20px',
     marginBottom: '24px',
@@ -1674,6 +1683,7 @@ const styles = {
     alignItems: 'center',
     gap: '16px',
     flexWrap: 'wrap',
+    boxShadow: '0 4px 14px rgba(74, 9, 27, 0.05)',
   },
   recentBannerHeader: {
     display: 'flex',
@@ -1683,7 +1693,7 @@ const styles = {
   recentBannerTitle: {
     fontSize: '12px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     letterSpacing: '0.6px',
   },
   recentPillRow: {
@@ -1697,8 +1707,8 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '6px 12px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '8px',
     cursor: 'pointer',
     transition: 'all 0.15s',
@@ -1707,9 +1717,9 @@ const styles = {
     width: '24px',
     height: '24px',
     borderRadius: '50%',
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
-    border: '1px solid #d4af37',
-    color: '#fef08a',
+    backgroundColor: '#6B0F2A',
+    border: '1px solid #6B0F2A',
+    color: '#FAF7F2',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1723,11 +1733,11 @@ const styles = {
     lineHeight: '1.2',
   },
   tableCard: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '14px',
     overflow: 'hidden',
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
+    boxShadow: '0 6px 24px rgba(74, 9, 27, 0.06)',
   },
   filterBar: {
     padding: '16px 20px',
@@ -1735,16 +1745,16 @@ const styles = {
     alignItems: 'center',
     gap: '12px',
     flexWrap: 'wrap',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.12)',
-    backgroundColor: '#0d152a',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   searchBox: {
     flex: '1 1 260px',
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
     padding: '8px 12px',
   },
@@ -1753,7 +1763,7 @@ const styles = {
     backgroundColor: 'transparent',
     border: 'none',
     outline: 'none',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
   },
   clearSearchBtn: {
@@ -1765,10 +1775,10 @@ const styles = {
   },
   filterSelect: {
     padding: '8px 12px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#231419',
     fontSize: '13px',
     fontWeight: '600',
     outline: 'none',
@@ -1779,10 +1789,10 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '8px 12px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#d4af37',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
     cursor: 'pointer',
@@ -1797,30 +1807,30 @@ const styles = {
     fontSize: '13px',
   },
   tableHeadRow: {
-    backgroundColor: '#0d152a',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.18)',
   },
   th: {
     padding: '14px 16px',
     fontSize: '11px',
     fontWeight: '800',
-    color: '#d4af37',
+    color: '#6B0F2A',
     letterSpacing: '0.6px',
   },
   tableRow: {
-    borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.08)',
     transition: 'background-color 0.15s',
   },
   td: {
     padding: '14px 16px',
-    color: '#cbd5e1',
+    color: '#3D2830',
   },
   empIdBadge: {
     padding: '4px 8px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '6px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
   },
@@ -1833,9 +1843,9 @@ const styles = {
     width: '36px',
     height: '36px',
     borderRadius: '50%',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
-    color: '#fef08a',
+    backgroundColor: 'rgba(107, 15, 42, 0.1)',
+    border: '1px solid rgba(107, 15, 42, 0.3)',
+    color: '#6B0F2A',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1846,13 +1856,13 @@ const styles = {
   staffNameText: {
     fontSize: '14px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
   },
   contactSubText: {
     display: 'flex',
     gap: '10px',
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     marginTop: '2px',
   },
   deptBadge: {
@@ -1866,24 +1876,24 @@ const styles = {
   desigTitle: {
     fontSize: '13px',
     fontWeight: '600',
-    color: '#ffffff',
+    color: '#231419',
   },
   shiftSubText: {
     display: 'flex',
     alignItems: 'center',
     gap: '4px',
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     marginTop: '2px',
   },
   salaryGold: {
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '13px',
     fontWeight: '700',
   },
   dateText: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   statusBadge: {
     display: 'inline-flex',
@@ -1907,8 +1917,8 @@ const styles = {
   },
   actionBtn: {
     padding: '6px 8px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     borderRadius: '6px',
     cursor: 'pointer',
     display: 'flex',
@@ -1921,14 +1931,14 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#0d152a',
-    borderTop: '1px solid rgba(212, 175, 55, 0.12)',
+    backgroundColor: '#FAF7F2',
+    borderTop: '1px solid rgba(107, 15, 42, 0.14)',
     flexWrap: 'wrap',
     gap: '12px',
   },
   pageInfoText: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   paginationControls: {
     display: 'flex',
@@ -1940,10 +1950,10 @@ const styles = {
     alignItems: 'center',
     gap: '4px',
     padding: '6px 12px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '6px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     fontSize: '12px',
     fontWeight: '600',
     cursor: 'pointer',
@@ -1951,7 +1961,7 @@ const styles = {
   pageNumberBadge: {
     fontSize: '12px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
     padding: '0 8px',
   },
   loadingCell: {
@@ -1963,7 +1973,7 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
     gap: '12px',
-    color: '#94a3b8',
+    color: '#4A353D',
     fontSize: '14px',
   },
   emptyCell: {
@@ -1979,12 +1989,12 @@ const styles = {
   emptyTitle: {
     fontSize: '18px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: '6px 0 0 0',
   },
   emptyDesc: {
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
     margin: 0,
     maxWidth: '400px',
   },
@@ -1994,10 +2004,10 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '8px 16px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 100%)',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
     border: 'none',
     borderRadius: '8px',
-    color: '#060913',
+    color: '#FAF7F2',
     fontWeight: '700',
     cursor: 'pointer',
     fontSize: '12px',
@@ -2009,7 +2019,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    backgroundColor: 'rgba(35, 20, 25, 0.55)',
     backdropFilter: 'blur(5px)',
     zIndex: 9990,
     display: 'flex',
@@ -2020,10 +2030,10 @@ const styles = {
   modalBox: {
     width: '100%',
     maxWidth: '740px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '16px',
-    boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)',
+    boxShadow: '0 20px 50px rgba(74, 9, 27, 0.24)',
     overflow: 'hidden',
     maxHeight: '92vh',
     display: 'flex',
@@ -2032,10 +2042,10 @@ const styles = {
   profileModalBox: {
     width: '100%',
     maxWidth: '680px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '16px',
-    boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)',
+    boxShadow: '0 20px 50px rgba(74, 9, 27, 0.24)',
     overflow: 'hidden',
     maxHeight: '92vh',
     display: 'flex',
@@ -2043,8 +2053,8 @@ const styles = {
   },
   modalHeader: {
     padding: '20px 24px',
-    backgroundColor: '#0d152a',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -2053,8 +2063,8 @@ const styles = {
     width: '42px',
     height: '42px',
     borderRadius: '10px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: 'rgba(107, 15, 42, 0.1)',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2062,12 +2072,12 @@ const styles = {
   modalTitle: {
     fontSize: '18px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: '0 0 2px 0',
   },
   modalSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
     margin: 0,
   },
   modalCloseBtn: {
@@ -2104,36 +2114,36 @@ const styles = {
   formLabel: {
     fontSize: '12px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#3D2830',
   },
   reqStar: {
-    color: '#ef4444',
+    color: '#B91C1C',
   },
   optTag: {
-    color: '#94a3b8',
+    color: '#6E5860',
     fontSize: '11px',
     fontWeight: 'normal',
   },
   formInput: {
     padding: '10px 14px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
   },
   inputPrefixWrapper: {
     display: 'flex',
     alignItems: 'center',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
     overflow: 'hidden',
   },
   inputPrefix: {
     padding: '0 12px',
-    color: '#d4af37',
+    color: '#6B0F2A',
     fontWeight: '800',
     fontSize: '14px',
   },
@@ -2142,24 +2152,24 @@ const styles = {
     padding: '10px 12px',
     backgroundColor: 'transparent',
     border: 'none',
-    color: '#fef08a',
+    color: '#231419',
     fontSize: '14px',
     fontWeight: '700',
     outline: 'none',
   },
   formSelect: {
     padding: '10px 12px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     cursor: 'pointer',
   },
   errorText: {
     fontSize: '11px',
-    color: '#ef4444',
+    color: '#B91C1C',
     fontWeight: '600',
   },
   modalActions: {
@@ -2170,10 +2180,10 @@ const styles = {
   },
   modalCancelBtn: {
     padding: '10px 18px',
-    backgroundColor: 'transparent',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     fontSize: '13px',
     fontWeight: '600',
     cursor: 'pointer',
@@ -2183,14 +2193,14 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 22px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
     border: 'none',
     borderRadius: '8px',
-    color: '#060913',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '800',
     cursor: 'pointer',
-    boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)',
+    boxShadow: '0 4px 14px rgba(107, 15, 42, 0.25)',
   },
   // Profile Modal
   profileContent: {
@@ -2202,8 +2212,8 @@ const styles = {
     alignItems: 'center',
     gap: '18px',
     padding: '18px 22px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '12px',
     marginBottom: '20px',
     flexWrap: 'wrap',
@@ -2212,9 +2222,9 @@ const styles = {
     width: '64px',
     height: '64px',
     borderRadius: '50%',
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
-    border: '2px solid #d4af37',
-    color: '#fef08a',
+    backgroundColor: '#6B0F2A',
+    border: '2px solid #6B0F2A',
+    color: '#FAF7F2',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2227,7 +2237,7 @@ const styles = {
   profileHeroName: {
     fontSize: '20px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
     margin: '0 0 4px 0',
   },
   profileHeroRole: {
@@ -2235,14 +2245,14 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     fontSize: '13px',
-    color: '#cbd5e1',
+    color: '#4A353D',
   },
   profileEmpBadge: {
     padding: '2px 8px',
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
-    border: '1px solid #d4af37',
+    backgroundColor: 'rgba(107, 15, 42, 0.1)',
+    border: '1px solid rgba(107, 15, 42, 0.28)',
     borderRadius: '4px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontWeight: '700',
     fontSize: '11px',
   },
@@ -2258,8 +2268,8 @@ const styles = {
   },
   profileSectionCard: {
     padding: '16px 20px',
-    backgroundColor: '#060913',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '10px',
     display: 'flex',
     flexDirection: 'column',
@@ -2271,9 +2281,9 @@ const styles = {
     gap: '8px',
     fontSize: '12px',
     fontWeight: '800',
-    color: '#d4af37',
+    color: '#6B0F2A',
     letterSpacing: '0.6px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
     paddingBottom: '8px',
   },
   profileItemRow: {
@@ -2283,11 +2293,11 @@ const styles = {
     fontSize: '12px',
   },
   profileItemKey: {
-    color: '#94a3b8',
+    color: '#6E5860',
     fontWeight: '500',
   },
   profileItemVal: {
-    color: '#ffffff',
+    color: '#231419',
     fontWeight: '600',
     textAlign: 'right',
   },
@@ -2301,10 +2311,10 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 18px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '13px',
     fontWeight: '700',
     cursor: 'pointer',
@@ -2313,18 +2323,18 @@ const styles = {
   confirmModalBox: {
     width: '100%',
     maxWidth: '460px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(239, 68, 68, 0.4)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(185, 28, 28, 0.35)',
     borderRadius: '16px',
     padding: '28px',
     textAlign: 'center',
-    boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)',
+    boxShadow: '0 20px 50px rgba(74, 9, 27, 0.24)',
   },
   confirmIconBox: {
     width: '60px',
     height: '60px',
     borderRadius: '50%',
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+    backgroundColor: 'rgba(185, 28, 28, 0.1)',
     margin: '0 auto 16px auto',
     display: 'flex',
     alignItems: 'center',
@@ -2333,18 +2343,18 @@ const styles = {
   confirmTitle: {
     fontSize: '20px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
     margin: '0 0 10px 0',
   },
   confirmText: {
     fontSize: '14px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     lineHeight: '1.5',
     margin: '0 0 8px 0',
   },
   confirmWarning: {
     fontSize: '12px',
-    color: '#ef4444',
+    color: '#B91C1C',
     margin: '0 0 20px 0',
     fontWeight: '600',
   },
@@ -2355,7 +2365,7 @@ const styles = {
   },
   confirmDeleteBtn: {
     padding: '10px 20px',
-    backgroundColor: '#ef4444',
+    backgroundColor: '#B91C1C',
     border: 'none',
     borderRadius: '8px',
     color: '#ffffff',
@@ -2370,7 +2380,7 @@ const styles = {
     backgroundColor: '#ffffff',
     color: '#0f172a',
     borderRadius: '12px',
-    boxShadow: '0 25px 60px rgba(0, 0, 0, 0.85)',
+    boxShadow: '0 25px 60px rgba(74, 9, 27, 0.3)',
     overflow: 'hidden',
     maxHeight: '94vh',
     display: 'flex',
@@ -2378,8 +2388,8 @@ const styles = {
   },
   printActionBar: {
     padding: '14px 20px',
-    backgroundColor: '#0a1020',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.3)',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 100%)',
+    borderBottom: '1px solid rgba(243, 229, 208, 0.3)',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -2387,17 +2397,17 @@ const styles = {
   printActionTitle: {
     fontSize: '14px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#FAF7F2',
   },
   printTriggerBtn: {
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
     padding: '8px 16px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 100%)',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
     border: 'none',
     borderRadius: '6px',
-    color: '#060913',
+    color: '#6B0F2A',
     fontWeight: '800',
     fontSize: '12px',
     cursor: 'pointer',
@@ -2423,14 +2433,14 @@ const styles = {
   paperHotelTitle: {
     fontSize: '22px',
     fontWeight: '900',
-    color: '#854d0e',
+    color: '#6B0F2A',
     margin: '0 0 2px 0',
     letterSpacing: '0.5px',
   },
   paperHotelSubtitle: {
     fontSize: '12px',
     fontWeight: '700',
-    color: '#b45309',
+    color: '#831434',
     margin: '0 0 4px 0',
   },
   paperAddress: {
@@ -2444,12 +2454,12 @@ const styles = {
   paperDocBadge: {
     display: 'inline-block',
     padding: '5px 12px',
-    backgroundColor: '#fef3c7',
-    border: '1px solid #d97706',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid #6B0F2A',
     borderRadius: '4px',
     fontSize: '12px',
     fontWeight: '800',
-    color: '#92400e',
+    color: '#6B0F2A',
     marginBottom: '6px',
   },
   paperMetaRow: {
@@ -2466,15 +2476,15 @@ const styles = {
     margin: '16px 0 20px 0',
   },
   paperIdCard: {
-    border: '2px solid #b45309',
+    border: '2px solid #6B0F2A',
     borderRadius: '10px',
     overflow: 'hidden',
-    backgroundColor: '#fffbeb',
+    backgroundColor: '#FAF7F2',
     marginBottom: '24px',
   },
   idCardHeader: {
-    backgroundColor: '#854d0e',
-    color: '#fef08a',
+    backgroundColor: '#6B0F2A',
+    color: '#FAF7F2',
     padding: '8px 16px',
     fontSize: '11px',
     fontWeight: '800',
@@ -2497,9 +2507,9 @@ const styles = {
     width: '74px',
     height: '74px',
     borderRadius: '50%',
-    backgroundColor: '#fef3c7',
-    border: '2px solid #b45309',
-    color: '#854d0e',
+    backgroundColor: '#FFFFFF',
+    border: '2px solid #6B0F2A',
+    color: '#6B0F2A',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2508,8 +2518,8 @@ const styles = {
   },
   idCardEmpNum: {
     padding: '2px 8px',
-    backgroundColor: '#854d0e',
-    color: '#fef08a',
+    backgroundColor: '#6B0F2A',
+    color: '#FAF7F2',
     borderRadius: '4px',
     fontSize: '11px',
     fontWeight: '800',
@@ -2526,7 +2536,7 @@ const styles = {
   idCardTitle: {
     fontSize: '13px',
     fontWeight: '700',
-    color: '#b45309',
+    color: '#6B0F2A',
     margin: '0 0 4px 0',
   },
   idCardDept: {
@@ -2544,7 +2554,7 @@ const styles = {
   paperSectionTitle: {
     fontSize: '12px',
     fontWeight: '800',
-    color: '#854d0e',
+    color: '#6B0F2A',
     margin: '20px 0 10px 0',
     letterSpacing: '0.5px',
   },

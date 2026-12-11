@@ -8,15 +8,17 @@ const {
   updateMaintenanceRequest,
   deleteMaintenanceRequest,
 } = require("../controllers/maintenanceController");
-const { authenticateJWT } = require("../middleware/authMiddleware");
+const { authenticateJWT, requirePermission } = require("../middleware/authMiddleware");
+const { auditModuleChanges } = require("../middleware/auditMiddleware");
 
 router.use(authenticateJWT);
+router.use(auditModuleChanges("maintenance"));
 
-router.get("/stats", getMaintenanceStats);
-router.get("/", getMaintenanceRequests);
-router.post("/", createMaintenanceRequest);
-router.get("/:id", getMaintenanceRequestById);
-router.put("/:id", updateMaintenanceRequest);
-router.delete("/:id", deleteMaintenanceRequest);
+router.get("/stats", requirePermission("maintenance", "VIEW"), getMaintenanceStats);
+router.get("/", requirePermission("maintenance", "VIEW"), getMaintenanceRequests);
+router.post("/", requirePermission("maintenance", "CREATE"), createMaintenanceRequest);
+router.get("/:id", requirePermission("maintenance", "VIEW"), getMaintenanceRequestById);
+router.put("/:id", requirePermission("maintenance", "EDIT"), updateMaintenanceRequest);
+router.delete("/:id", requirePermission("maintenance", "DELETE"), deleteMaintenanceRequest);
 
 module.exports = router;

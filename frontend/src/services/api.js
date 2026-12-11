@@ -72,9 +72,15 @@ export const authAPI = {
   login: (credentials) => apiClient.post('/auth/login', credentials),
   register: (userData) => apiClient.post('/auth/register', userData),
   getProfile: () => apiClient.get('/auth/me'),
+  updateProfile: (data) => apiClient.put('/auth/profile', data),
+  changePassword: (data) => apiClient.post('/auth/change-password', data),
   getAllUsers: () => apiClient.get('/auth/users'),
-  logout: () => {
+  logout: async () => {
     try {
+      const token = localStorage.getItem('token')
+      if (token) {
+        await apiClient.post('/auth/logout').catch(() => {})
+      }
       localStorage.removeItem('token')
       localStorage.removeItem('user')
     } catch {
@@ -114,7 +120,9 @@ export const guestAPI = {
 
 export const checkInOutAPI = {
   checkIn: (data) => apiClient.post('/check-in-out/check-in', data),
+  walkInCheckIn: (data) => apiClient.post('/check-in-out/walk-in', data),
   checkOut: (data) => apiClient.post('/check-in-out/check-out', data),
+  getFolio: (reservationId) => apiClient.get(`/check-in-out/folio/${reservationId}`),
   getStatus: (reservationId) => apiClient.get(`/check-in-out/${reservationId}`),
   getActiveStays: (params) => apiClient.get('/check-in-out/active', { params }),
   getEligible: (params) => apiClient.get('/check-in-out/eligible', { params }),
@@ -257,6 +265,21 @@ export const maintenanceAPI = {
   createRequest: (data) => apiClient.post('/maintenance', data),
   updateRequest: (id, data) => apiClient.put(`/maintenance/${id}`, data),
   deleteRequest: (id) => apiClient.delete(`/maintenance/${id}`),
+}
+
+export const adminAPI = {
+  getUsers: (params) => apiClient.get('/admin/users', { params }),
+  createUser: (data) => apiClient.post('/admin/users', data),
+  updateUser: (id, data) => apiClient.put(`/admin/users/${id}`, data),
+  toggleUserStatus: (id, status) => apiClient.patch(`/admin/users/${id}/status`, { status }),
+  resetPassword: (id, newPassword) => apiClient.post(`/admin/users/${id}/reset-password`, { newPassword }),
+  getRoles: () => apiClient.get('/admin/roles'),
+  getPermissions: () => apiClient.get('/admin/permissions'),
+  updateRolePermissions: (roleId, permissionCodes) =>
+    apiClient.put(`/admin/roles/${roleId}/permissions`, { permissionCodes }),
+  getActivityLogs: (params) => apiClient.get('/admin/activity-logs', { params }),
+  getSecuritySettings: () => apiClient.get('/admin/security-settings'),
+  updateSecuritySettings: (data) => apiClient.put('/admin/security-settings', data),
 }
 
 export const healthAPI = {

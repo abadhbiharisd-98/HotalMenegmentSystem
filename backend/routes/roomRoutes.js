@@ -8,16 +8,19 @@ const {
   deleteRoom,
   getRoomTypes,
 } = require("../controllers/roomController");
-const { authenticateJWT, authorizeRoles } = require("../middleware/authMiddleware");
+const { authenticateJWT, requirePermission } = require("../middleware/authMiddleware");
+const { auditModuleChanges } = require("../middleware/auditMiddleware");
+
+router.use(auditModuleChanges("rooms"));
 
 // Public or general room queries
 router.get("/", getRooms);
 router.get("/types", getRoomTypes);
 router.get("/:id", getRoomById);
 
-// Admin / Manager protected routes
-router.post("/", authenticateJWT, authorizeRoles("admin", "manager"), createRoom);
-router.put("/:id", authenticateJWT, authorizeRoles("admin", "manager"), updateRoom);
-router.delete("/:id", authenticateJWT, authorizeRoles("admin"), deleteRoom);
+// RBAC protected room mutations
+router.post("/", authenticateJWT, requirePermission("rooms", "CREATE"), createRoom);
+router.put("/:id", authenticateJWT, requirePermission("rooms", "EDIT"), updateRoom);
+router.delete("/:id", authenticateJWT, requirePermission("rooms", "DELETE"), deleteRoom);
 
 module.exports = router;

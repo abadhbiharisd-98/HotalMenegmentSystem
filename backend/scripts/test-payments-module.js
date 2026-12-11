@@ -1,7 +1,7 @@
 const http = require('http');
 require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
 const { generateToken } = require('../utils/jwt');
-const { query } = require('../config/db');
+const { query, pool } = require('../config/db');
 
 // Helper to make HTTP requests
 function request(method, path, body = null, token = null) {
@@ -47,6 +47,11 @@ async function runPaymentTests() {
   let testReservationId = null;
   let createdPaymentId = null;
   let finalPaymentId = null;
+  let kpiResId = null;
+  let kpiCancelledResId = null;
+  let kpiInvoiceId = null;
+  let kpiModifiedItemId = null;
+  let kpiOrigStock = null;
 
   try {
     // 1. Health & DB Check
@@ -54,6 +59,9 @@ async function runPaymentTests() {
     const health = await request('GET', '/api/health');
     console.log(`Backend Health Status: ${health.status}, DB Connected: ${health.body?.database?.connected}`);
     if (!health.body?.database?.connected) throw new Error('Database is not connected');
+
+    const baselineStatsRes = await request('GET', '/api/payments/stats', null, generateToken({ id: 1, email: 'admin@hotel.com', role: 'admin' }));
+    const baselinePending = parseFloat(baselineStatsRes.body?.data?.pendingBalances || 0);
 
     // 2. Generate Admin JWT
     console.log('\n[2] Generating Authorized Admin JWT Token...');
@@ -300,20 +308,171 @@ async function runPaymentTests() {
     }
     console.log('✅ Refund audit reflected in treasury statistics.');
 
-    // 19. Clean up test records safely
-    console.log('\n[19] Safely cleaning up test records from PostgreSQL...');
+    // 18b. KPI Pending Balances Authoritative Invoice Reconciliation Tests
+    console.log('\n[18b] Testing getStats() pendingBalances with Invoices, Items, Services, Partial/Full Pay & Refunds...');
+    // Clean up reservation from steps 5-18 first so delta checks are isolated
     await query('DELETE FROM payments WHERE reservation_id = $1', [testReservationId]);
     await query('DELETE FROM reservations WHERE id = $1', [testReservationId]);
+    testReservationId = null;
+
+    const createKpiRes = await request('POST', '/api/reservations', {
+      guestId: testGuestId,
+      roomId: testRoomId,
+      checkInDate: '2027-06-01',
+      checkOutDate: '2027-06-03',
+      totalAmount: 3000,
+      advanceAmount: 500,
+      paymentMethod: 'cash',
+      notes: 'KPI reconciliation test',
+    }, token);
+    if (createKpiRes.status !== 201) throw new Error('Failed to create KPI reservation.');
+    kpiResId = createKpiRes.body.data.id;
+
+    // Case 1: No invoice generated -> expected pending delta = 3000 - 500 = 2500
+    const statsNoInv = await request('GET', '/api/payments/stats', null, token);
+    const pendingNoInv = parseFloat(statsNoInv.body.data.pendingBalances);
+    if (Math.abs((pendingNoInv - baselinePending) - 2500) > 0.01) {
+      throw new Error(`No-invoice KPI mismatch: expected delta 2500, got ${pendingNoInv - baselinePending}`);
+    }
+    console.log(`  ✔ Case 1 (No Invoice): pendingBalances delta = ₹${(pendingNoInv - baselinePending).toFixed(2)} (Expected ₹2500.00)`);
+
+    // Case 2: Generate invoice (10% GST = 3300) + add 1 item & 1 service
+    const invGen = await request('POST', '/api/invoices/generate', {
+      reservationId: kpiResId,
+      taxPercent: 10,
+      discountAmount: 0,
+    }, token);
+    if (invGen.status !== 201) throw new Error('Failed to generate KPI invoice.');
+    kpiInvoiceId = invGen.body.data.id;
+
+    let extraItemsTotal = 0;
+    let extraServicesTotal = 0;
+    const activeItem = await query("SELECT id, selling_price, current_stock FROM hotel_items WHERE status = 'active' AND current_stock >= 2 LIMIT 1");
+    if (activeItem.rows.length > 0) {
+      kpiModifiedItemId = activeItem.rows[0].id;
+      kpiOrigStock = activeItem.rows[0].current_stock;
+      const addIt = await request('POST', `/api/inventory/invoices/${kpiInvoiceId}/items`, {
+        itemType: 'item',
+        itemId: kpiModifiedItemId,
+        quantity: 2,
+        taxRate: 18,
+      }, token);
+      if (addIt.status !== 201) throw new Error('Failed adding item to KPI invoice.');
+      extraItemsTotal = parseFloat(addIt.body.data.lineItem.total_amount);
+    }
+    const activeSvc = await query("SELECT id FROM hotel_services WHERE status = 'active' LIMIT 1");
+    if (activeSvc.rows.length > 0) {
+      const addSv = await request('POST', `/api/inventory/invoices/${kpiInvoiceId}/items`, {
+        itemType: 'service',
+        serviceId: activeSvc.rows[0].id,
+        quantity: 1,
+      }, token);
+      if (addSv.status !== 201) throw new Error('Failed adding service to KPI invoice.');
+      extraServicesTotal = parseFloat(addSv.body.data.lineItem.total_amount);
+    }
+
+    const expectedAuthTotal = Math.round((3300 + extraItemsTotal + extraServicesTotal) * 100) / 100;
+    const expectedDueAfterInv = Math.round((expectedAuthTotal - 500) * 100) / 100;
+    const statsWithInv = await request('GET', '/api/payments/stats', null, token);
+    const actualDueAfterInv = parseFloat(statsWithInv.body.data.pendingBalances) - baselinePending;
+    if (Math.abs(actualDueAfterInv - expectedDueAfterInv) > 0.01) {
+      throw new Error(`With-invoice KPI mismatch: expected ₹${expectedDueAfterInv}, got ₹${actualDueAfterInv}`);
+    }
+    console.log(`  ✔ Case 2 (Invoice + Items + Services + GST): pendingBalances delta = ₹${actualDueAfterInv.toFixed(2)} (Expected ₹${expectedDueAfterInv.toFixed(2)})`);
+
+    // Case 3: Partial payment + multiple completed payments (verify no double counting) + refund exclusion
+    const partPay1 = await request('POST', '/api/payments', { reservationId: kpiResId, amount: 1000, paymentMethod: 'upi' }, token);
+    const partPay2 = await request('POST', '/api/payments', { reservationId: kpiResId, amount: 500, paymentMethod: 'cash' }, token);
+    if (partPay1.status !== 201 || partPay2.status !== 201) throw new Error('Partial KPI payments failed.');
+    const refundPart2 = await request('POST', `/api/payments/${partPay2.body.data.id}/refund`, { reason: 'Refund test for KPI accuracy' }, token);
+    if (refundPart2.status !== 200) throw new Error('Partial refund failed.');
+
+    const expectedAfterPartialAndRefund = Math.round((expectedAuthTotal - 1500) * 100) / 100; // 500 + 1000 completed, 500 refunded
+    const statsPartial = await request('GET', '/api/payments/stats', null, token);
+    const actualPartial = parseFloat(statsPartial.body.data.pendingBalances) - baselinePending;
+    if (Math.abs(actualPartial - expectedAfterPartialAndRefund) > 0.01) {
+      throw new Error(`Partial/no-double-count KPI mismatch: expected ₹${expectedAfterPartialAndRefund}, got ₹${actualPartial}`);
+    }
+    console.log(`  ✔ Case 3 (Partial + Multiple Payments + Refund): pendingBalances delta = ₹${actualPartial.toFixed(2)} (No double counting)`);
+
+    // Case 4: Cancelled reservation ignored
+    const cancelRes = await request('POST', '/api/reservations', {
+      guestId: testGuestId,
+      roomId: testRoomId,
+      checkInDate: '2027-06-10',
+      checkOutDate: '2027-06-12',
+      totalAmount: 2000,
+    }, token);
+    if (cancelRes.status !== 201) throw new Error('Failed to create cancellation test reservation.');
+    kpiCancelledResId = cancelRes.body.data.id;
+    await request('PATCH', `/api/reservations/${kpiCancelledResId}/status`, { status: 'cancelled' }, token);
+    const statsAfterCancel = await request('GET', '/api/payments/stats', null, token);
+    const actualAfterCancel = parseFloat(statsAfterCancel.body.data.pendingBalances) - baselinePending;
+    if (Math.abs(actualAfterCancel - expectedAfterPartialAndRefund) > 0.01) {
+      throw new Error(`Cancelled reservation leaked into pendingBalances: expected ₹${expectedAfterPartialAndRefund}, got ₹${actualAfterCancel}`);
+    }
+    console.log('  ✔ Case 4 (Cancelled reservation): excluded cleanly (delta unchanged).');
+
+    // Case 5: Pay final balance in full -> invoice status = 'paid' and pendingBalances returns to baseline
+    const finalKpiPay = await request('POST', '/api/payments', {
+      reservationId: kpiResId,
+      amount: expectedAfterPartialAndRefund,
+      paymentMethod: 'upi',
+    }, token);
+    if (finalKpiPay.status !== 201) throw new Error('Final KPI settlement failed.');
+    const statsSettled = await request('GET', '/api/payments/stats', null, token);
+    const actualSettled = parseFloat(statsSettled.body.data.pendingBalances) - baselinePending;
+    if (Math.abs(actualSettled) > 0.01) {
+      throw new Error(`Fully paid invoice still showed pendingBalances delta ₹${actualSettled}`);
+    }
+    console.log('  ✔ Case 5 (Fully paid invoice): pendingBalances delta = ₹0.00.');
+
+    // 19. Clean up test records safely
+    console.log('\n[19] Safely cleaning up test records from PostgreSQL...');
+    if (kpiInvoiceId) {
+      await query('DELETE FROM inventory_movements WHERE reference_no IN (SELECT invoice_number FROM invoices WHERE id = $1)', [kpiInvoiceId]);
+      await query('DELETE FROM invoice_items WHERE invoice_id = $1', [kpiInvoiceId]);
+      await query('DELETE FROM invoices WHERE id = $1', [kpiInvoiceId]);
+    }
+    if (kpiModifiedItemId !== null && kpiOrigStock !== null) {
+      await query('UPDATE hotel_items SET current_stock = $1 WHERE id = $2', [kpiOrigStock, kpiModifiedItemId]);
+    }
+    if (kpiCancelledResId) {
+      await query('DELETE FROM reservations WHERE id = $1', [kpiCancelledResId]);
+    }
+    if (kpiResId) {
+      await query('DELETE FROM payments WHERE reservation_id = $1', [kpiResId]);
+      await query('DELETE FROM reservations WHERE id = $1', [kpiResId]);
+    }
     if (testGuestId) {
       await query("DELETE FROM guests WHERE email = 'kunal.payment.test@example.com'");
     }
     console.log('✅ Test data cleanly removed.');
 
     console.log('\n====================================================');
-    console.log('🎉 ALL 19 PAYMENTS MODULE TESTS PASSED PERFECTLY!');
+    console.log('🎉 ALL 24 PAYMENTS MODULE TESTS PASSED PERFECTLY!');
     console.log('====================================================\n');
   } catch (err) {
     console.error('\n❌ TEST RUN FAILED:', err.message);
+    if (kpiInvoiceId) {
+      try {
+        await query('DELETE FROM inventory_movements WHERE reference_no IN (SELECT invoice_number FROM invoices WHERE id = $1)', [kpiInvoiceId]);
+        await query('DELETE FROM invoice_items WHERE invoice_id = $1', [kpiInvoiceId]);
+        await query('DELETE FROM invoices WHERE id = $1', [kpiInvoiceId]);
+      } catch (_) {}
+    }
+    if (kpiModifiedItemId !== null && kpiOrigStock !== null) {
+      try { await query('UPDATE hotel_items SET current_stock = $1 WHERE id = $2', [kpiOrigStock, kpiModifiedItemId]); } catch (_) {}
+    }
+    if (kpiCancelledResId) {
+      try { await query('DELETE FROM reservations WHERE id = $1', [kpiCancelledResId]); } catch (_) {}
+    }
+    if (kpiResId) {
+      try {
+        await query('DELETE FROM payments WHERE reservation_id = $1', [kpiResId]);
+        await query('DELETE FROM reservations WHERE id = $1', [kpiResId]);
+      } catch (_) {}
+    }
     if (testReservationId) {
       try {
         await query('DELETE FROM payments WHERE reservation_id = $1', [testReservationId]);
@@ -324,6 +483,8 @@ async function runPaymentTests() {
       try { await query("DELETE FROM guests WHERE email = 'kunal.payment.test@example.com'"); } catch (_) {}
     }
     process.exit(1);
+  } finally {
+    await pool.end();
   }
 }
 

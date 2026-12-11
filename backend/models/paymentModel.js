@@ -69,16 +69,24 @@ const Payment = {
         throw error;
       }
 
-      // 3. Compute current paid amount and remaining balance
+      // 3. Compute current paid amount and remaining balance (authoritative: invoice if generated, else reservation)
+      const invQuery = await client.query(
+        "SELECT id, total_amount, payment_status FROM invoices WHERE reservation_id = $1 FOR UPDATE",
+        [reservationId]
+      );
+      const invoice = invQuery.rows[0] || null;
+
       const paidQuery = await client.query(
         `SELECT COALESCE(SUM(amount), 0) AS total_paid
          FROM payments
          WHERE reservation_id = $1 AND payment_status = 'completed'`,
         [reservationId]
       );
-      const totalPaid = parseFloat(paidQuery.rows[0].total_paid || 0);
-      const totalBill = parseFloat(reservation.total_amount || 0);
-      const outstandingBalance = Math.max(0, totalBill - totalPaid);
+      const totalPaid = Math.round((parseFloat(paidQuery.rows[0].total_paid || 0)) * 100) / 100;
+      const totalBill = invoice
+        ? Math.round((parseFloat(invoice.total_amount || 0)) * 100) / 100
+        : Math.round((parseFloat(reservation.total_amount || 0)) * 100) / 100;
+      const outstandingBalance = Math.max(0, Math.round((totalBill - totalPaid) * 100) / 100);
 
       // 4. Overpayment & Zero-balance safeguard
       if (outstandingBalance <= 0) {
@@ -111,6 +119,20 @@ const Payment = {
         [reservationId, numAmount, validMethod, finalTxId, recordedBy || null]
       );
       const paymentRecord = insertResult.rows[0];
+
+      // Sync invoice payment_status when an invoice exists
+      if (invoice) {
+        const newTotalPaid = Math.round((totalPaid + numAmount) * 100) / 100;
+        let syncedStatus = "unpaid";
+        if (newTotalPaid >= totalBill && totalBill > 0) {
+          syncedStatus = "paid";
+        } else if (newTotalPaid > 0) {
+          syncedStatus = "partial";
+        }
+        if (invoice.payment_status !== syncedStatus) {
+          await client.query("UPDATE invoices SET payment_status = $1 WHERE id = $2", [syncedStatus, invoice.id]);
+        }
+      }
 
       await client.query("COMMIT");
       return paymentRecord;
@@ -369,18 +391,27 @@ const Payment = {
       methods[row.payment_method] = parseFloat(row.total || 0);
     });
 
-    // Pending balances calculation across active bookings
+    // Pending balances calculation across non-cancelled bookings using authoritative invoice total when generated
     const pendingSql = `
       SELECT 
-        COALESCE(SUM(GREATEST(0, r.total_amount - COALESCE(p.paid, 0))), 0) AS total_pending
+        COALESCE(
+          SUM(
+            CASE
+              WHEN inv.payment_status = 'paid' THEN 0
+              ELSE GREATEST(0, COALESCE(inv.total_amount, r.total_amount) - COALESCE(p.paid, 0))
+            END
+          ),
+          0
+        ) AS total_pending
       FROM reservations r
+      LEFT JOIN invoices inv ON r.id = inv.reservation_id
       LEFT JOIN (
         SELECT reservation_id, SUM(amount) AS paid
         FROM payments
         WHERE payment_status = 'completed'
         GROUP BY reservation_id
       ) p ON r.id = p.reservation_id
-      WHERE r.status IN ('confirmed', 'pending')
+      WHERE r.status != 'cancelled'
     `;
     const pendingRes = await query(pendingSql);
     const totalPending = parseFloat(pendingRes.rows[0].total_pending || 0);
@@ -404,7 +435,7 @@ const Payment = {
     let sql = `
       SELECT 
         r.id AS reservation_id,
-        r.total_amount AS booking_total,
+        COALESCE(inv.total_amount, r.total_amount) AS booking_total,
         r.status AS reservation_status,
         r.check_in_date,
         r.check_out_date,
@@ -415,11 +446,12 @@ const Payment = {
         rm.room_number,
         rt.name AS room_type,
         COALESCE(p.paid, 0) AS total_paid,
-        GREATEST(0, r.total_amount - COALESCE(p.paid, 0)) AS outstanding_balance
+        GREATEST(0, COALESCE(inv.total_amount, r.total_amount) - COALESCE(p.paid, 0)) AS outstanding_balance
       FROM reservations r
       JOIN guests g ON r.guest_id = g.id
       JOIN rooms rm ON r.room_id = rm.id
       JOIN room_types rt ON rm.room_type_id = rt.id
+      LEFT JOIN invoices inv ON r.id = inv.reservation_id
       LEFT JOIN (
         SELECT reservation_id, SUM(amount) AS paid
         FROM payments
@@ -427,7 +459,7 @@ const Payment = {
         GROUP BY reservation_id
       ) p ON r.id = p.reservation_id
       WHERE r.status != 'cancelled'
-        AND GREATEST(0, r.total_amount - COALESCE(p.paid, 0)) > 0
+        AND GREATEST(0, COALESCE(inv.total_amount, r.total_amount) - COALESCE(p.paid, 0)) > 0
     `;
     const params = [];
 

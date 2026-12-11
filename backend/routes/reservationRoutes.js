@@ -9,19 +9,23 @@ const {
   updateStatus,
   deleteReservation,
 } = require("../controllers/reservationController");
-const { authenticateJWT, authorizeRoles } = require("../middleware/authMiddleware");
+const { authenticateJWT, requirePermission } = require("../middleware/authMiddleware");
+const { auditModuleChanges } = require("../middleware/auditMiddleware");
+
+router.use(authenticateJWT);
+router.use(auditModuleChanges("reservations"));
 
 // Specific routes first
-router.get("/available-rooms", authenticateJWT, getAvailableRooms);
+router.get("/available-rooms", requirePermission("reservations", "VIEW"), getAvailableRooms);
 
 // General reservation collection
-router.get("/", authenticateJWT, getAllReservations);
-router.post("/", authenticateJWT, createReservation);
+router.get("/", requirePermission("reservations", "VIEW"), getAllReservations);
+router.post("/", requirePermission("reservations", "CREATE"), createReservation);
 
 // Specific reservation by ID
-router.get("/:id", authenticateJWT, getReservationById);
-router.put("/:id", authenticateJWT, updateReservation);
-router.patch("/:id/status", authenticateJWT, updateStatus);
-router.delete("/:id", authenticateJWT, authorizeRoles("admin", "manager"), deleteReservation);
+router.get("/:id", requirePermission("reservations", "VIEW"), getReservationById);
+router.put("/:id", requirePermission("reservations", "EDIT"), updateReservation);
+router.patch("/:id/status", requirePermission("reservations", "EDIT"), updateStatus);
+router.delete("/:id", requirePermission("reservations", "DELETE"), deleteReservation);
 
 module.exports = router;

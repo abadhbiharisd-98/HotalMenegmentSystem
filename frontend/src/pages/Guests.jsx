@@ -384,8 +384,8 @@ export default function Guests() {
         <div
           style={{
             ...styles.toast,
-            backgroundColor: toast.type === 'success' ? 'rgba(16, 185, 129, 0.95)' : 'rgba(239, 68, 68, 0.95)',
-            borderColor: toast.type === 'success' ? '#34d399' : '#f87171',
+            backgroundColor: toast.type === 'success' ? 'rgba(21, 128, 61, 0.96)' : 'rgba(185, 28, 28, 0.96)',
+            borderColor: toast.type === 'success' ? '#16a34a' : '#dc2626',
           }}
         >
           {toast.type === 'success' ? (
@@ -404,7 +404,7 @@ export default function Guests() {
       <div style={styles.headerCard}>
         <div style={styles.headerLeft}>
           <div style={styles.headerBadge}>
-            <Users size={14} color="#fef08a" />
+            <Users size={14} color="#FAF7F2" />
             <span>GUEST INTELLIGENCE & DIRECTORY</span>
           </div>
           <h1 style={styles.headerTitle}>Guest Profiles & Stay Registry</h1>
@@ -415,7 +415,7 @@ export default function Guests() {
 
         <div style={styles.headerRight}>
           <button style={styles.addBtn} onClick={openAddModal}>
-            <UserPlus size={18} color="#070a12" />
+            <UserPlus size={18} color="#6B0F2A" />
             <span>Register New Guest</span>
           </button>
           <button
@@ -426,7 +426,7 @@ export default function Guests() {
           >
             <RefreshCw
               size={16}
-              color="#d4af37"
+              color="#FAF7F2"
               style={{ animation: refreshing ? 'spin 0.8s linear infinite' : 'none' }}
             />
             <span>{refreshing ? 'Syncing...' : 'Sync Live DB'}</span>
@@ -441,12 +441,12 @@ export default function Guests() {
           value={metrics.total}
           subtitle="Registered in PostgreSQL"
           icon={Users}
-          gradient="linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)"
-          bgSoft="rgba(212, 175, 55, 0.15)"
-          iconColor="#fbbf24"
+          gradient="linear-gradient(135deg, #831434 0%, #6B0F2A 50%, #4A091B 100%)"
+          bgSoft="rgba(107, 15, 42, 0.10)"
+          iconColor="#6B0F2A"
           badge="Lifetime Profiles"
-          badgeColor="#fef08a"
-          badgeBg="rgba(212, 175, 55, 0.2)"
+          badgeColor="#6B0F2A"
+          badgeBg="rgba(107, 15, 42, 0.10)"
           loading={loading}
           delay={50}
         />
@@ -455,12 +455,12 @@ export default function Guests() {
           value={metrics.indian}
           subtitle="Domestic guest records"
           icon={Globe}
-          gradient="linear-gradient(135deg, #a7f3d0 0%, #10b981 50%, #047857 100%)"
-          bgSoft="rgba(16, 185, 129, 0.15)"
-          iconColor="#34d399"
+          gradient="linear-gradient(135deg, #16a34a 0%, #15803d 50%, #14532d 100%)"
+          bgSoft="rgba(21, 128, 61, 0.10)"
+          iconColor="#15803D"
           badge={metrics.total > 0 ? `${Math.round((metrics.indian / metrics.total) * 100)}% Local` : '0%'}
-          badgeColor="#6ee7b7"
-          badgeBg="rgba(16, 185, 129, 0.2)"
+          badgeColor="#15803D"
+          badgeBg="rgba(21, 128, 61, 0.10)"
           loading={loading}
           delay={100}
         />
@@ -469,12 +469,12 @@ export default function Guests() {
           value={metrics.international}
           subtitle="Passport verified guests"
           icon={ShieldCheck}
-          gradient="linear-gradient(135deg, #fed7aa 0%, #f59e0b 50%, #b45309 100%)"
-          bgSoft="rgba(245, 158, 11, 0.15)"
-          iconColor="#fbbf24"
+          gradient="linear-gradient(135deg, #d97706 0%, #b45309 50%, #78350f 100%)"
+          bgSoft="rgba(180, 83, 9, 0.10)"
+          iconColor="#B45309"
           badge={metrics.international > 0 ? 'International' : 'None active'}
-          badgeColor="#fde047"
-          badgeBg="rgba(245, 158, 11, 0.2)"
+          badgeColor="#B45309"
+          badgeBg="rgba(180, 83, 9, 0.10)"
           loading={loading}
           delay={150}
         />
@@ -483,12 +483,12 @@ export default function Guests() {
           value={metrics.aadharVerified}
           subtitle="UIDAI verified IDs"
           icon={CreditCard}
-          gradient="linear-gradient(135deg, #ddd6fe 0%, #8b5cf6 50%, #5b21b6 100%)"
-          bgSoft="rgba(139, 92, 246, 0.15)"
-          iconColor="#a78bfa"
+          gradient="linear-gradient(135deg, #7c3aed 0%, #6d28d9 50%, #4c1d95 100%)"
+          bgSoft="rgba(109, 40, 217, 0.10)"
+          iconColor="#6D28D9"
           badge="Aadhar Card"
-          badgeColor="#c4b5fd"
-          badgeBg="rgba(139, 92, 246, 0.2)"
+          badgeColor="#6D28D9"
+          badgeBg="rgba(109, 40, 217, 0.10)"
           loading={loading}
           delay={200}
         />
@@ -497,7 +497,7 @@ export default function Guests() {
       {/* API Error Alert if any */}
       {apiError && (
         <div style={styles.errorAlert}>
-          <AlertCircle size={18} color="#f87171" />
+          <AlertCircle size={18} color="#B91C1C" />
           <span>{apiError}</span>
           <button style={styles.retryBtn} onClick={() => setRefreshTrigger((prev) => prev + 1)}>
             Retry
@@ -508,7 +508,7 @@ export default function Guests() {
       {/* Control Bar: Search, ID Type Filter, Nationality Filter, Sorting */}
       <div style={styles.controlsCard}>
         <div style={styles.searchWrapper}>
-          <Search size={18} color="#94a3b8" style={styles.searchIcon} />
+          <Search size={18} color="#6E5860" style={styles.searchIcon} />
           <input
             type="text"
             placeholder="Search by Name, Phone, Email, or Guest ID..."
@@ -518,7 +518,7 @@ export default function Guests() {
           />
           {searchTerm && (
             <button style={styles.clearSearchBtn} onClick={() => setSearchTerm('')}>
-              <X size={15} color="#94a3b8" />
+              <X size={15} color="#6E5860" />
             </button>
           )}
         </div>
@@ -526,7 +526,7 @@ export default function Guests() {
         <div style={styles.filtersWrapper}>
           {/* ID Type Filter */}
           <div style={styles.filterGroup}>
-            <CreditCard size={14} color="#d4af37" />
+            <CreditCard size={14} color="#6B0F2A" />
             <select
               value={selectedIdType}
               onChange={(e) => setSelectedIdType(e.target.value)}
@@ -543,7 +543,7 @@ export default function Guests() {
 
           {/* Nationality Filter */}
           <div style={styles.filterGroup}>
-            <Filter size={14} color="#d4af37" />
+            <Filter size={14} color="#6B0F2A" />
             <select
               value={selectedNationality}
               onChange={(e) => setSelectedNationality(e.target.value)}
@@ -557,7 +557,7 @@ export default function Guests() {
 
           {/* Sort By */}
           <div style={styles.filterGroup}>
-            <ArrowUpDown size={14} color="#d4af37" />
+            <ArrowUpDown size={14} color="#6B0F2A" />
             <select
               value={`${sortBy}-${sortOrder}`}
               onChange={(e) => {
@@ -609,12 +609,12 @@ export default function Guests() {
 
         {loading ? (
           <div style={styles.loadingState}>
-            <RefreshCw size={26} color="#d4af37" style={{ animation: 'spin 1s linear infinite' }} />
+            <RefreshCw size={26} color="#6B0F2A" style={{ animation: 'spin 1s linear infinite' }} />
             <span>Loading guest profiles from PostgreSQL...</span>
           </div>
         ) : filteredGuests.length === 0 ? (
           <div style={styles.emptyState}>
-            <Users size={48} color="#94a3b8" style={{ opacity: 0.5 }} />
+            <Users size={48} color="#6B0F2A" style={{ opacity: 0.4 }} />
             <h3 style={styles.emptyTitle}>No Guest Profiles Found</h3>
             <p style={styles.emptyText}>
               {searchTerm || selectedIdType !== 'all' || selectedNationality !== 'all'
@@ -681,12 +681,12 @@ export default function Guests() {
                       <td style={styles.td}>
                         <div style={styles.contactBlock}>
                           <div style={styles.contactRow}>
-                            <Phone size={13} color="#d4af37" />
+                            <Phone size={13} color="#6B0F2A" />
                             <span style={styles.contactText}>{guest.phone}</span>
                           </div>
                           {guest.email && (
                             <div style={styles.contactRow}>
-                              <Mail size={13} color="#94a3b8" />
+                              <Mail size={13} color="#6E5860" />
                               <span style={styles.emailText}>{guest.email}</span>
                             </div>
                           )}
@@ -707,12 +707,12 @@ export default function Guests() {
                       <td style={styles.td}>
                         <div style={styles.locationBlock}>
                           <div style={styles.natBadgeRow}>
-                            <Globe size={12} color="#10b981" />
+                            <Globe size={12} color="#15803D" />
                             <span style={styles.natBadge}>{guest.nationality || 'Indian'}</span>
                           </div>
                           {guest.address && (
                             <div style={styles.addressRow} title={guest.address}>
-                              <MapPin size={12} color="#94a3b8" />
+                              <MapPin size={12} color="#6E5860" />
                               <span style={styles.addressText}>{guest.address}</span>
                             </div>
                           )}
@@ -722,7 +722,7 @@ export default function Guests() {
                       {/* Registered Date */}
                       <td style={styles.td}>
                         <div style={styles.dateBlock}>
-                          <Calendar size={13} color="#d4af37" />
+                          <Calendar size={13} color="#6B0F2A" />
                           <span style={styles.dateText}>
                             {guest.created_at
                               ? new Date(guest.created_at).toLocaleDateString('en-US', {
@@ -743,7 +743,7 @@ export default function Guests() {
                             onClick={() => openProfileModal(guest)}
                             title="View full profile & stay history"
                           >
-                            <Eye size={15} color="#38bdf8" />
+                            <Eye size={15} color="#1D4ED8" />
                             <span>History</span>
                           </button>
 
@@ -752,7 +752,7 @@ export default function Guests() {
                             onClick={() => openEditModal(guest)}
                             title="Edit guest profile"
                           >
-                            <Pencil size={15} color="#d4af37" />
+                            <Pencil size={15} color="#6B0F2A" />
                             <span>Edit</span>
                           </button>
 
@@ -761,7 +761,7 @@ export default function Guests() {
                             onClick={() => openDeleteModal(guest)}
                             title="Delete guest record"
                           >
-                            <Trash2 size={15} color="#f87171" />
+                            <Trash2 size={15} color="#B91C1C" />
                             <span>Delete</span>
                           </button>
                         </div>
@@ -782,7 +782,7 @@ export default function Guests() {
             <div style={styles.modalHeader}>
               <div style={styles.modalHeaderLeft}>
                 <div style={styles.modalIconWrap}>
-                  <Users size={20} color="#d4af37" />
+                  <Users size={20} color="#6B0F2A" />
                 </div>
                 <div>
                   <h3 style={styles.modalTitle}>
@@ -801,7 +801,7 @@ export default function Guests() {
                 onClick={() => setIsModalOpen(false)}
                 disabled={isSubmitting}
               >
-                <X size={20} color="#94a3b8" />
+                <X size={20} color="#6E5860" />
               </button>
             </div>
 
@@ -822,7 +822,7 @@ export default function Guests() {
                     }}
                     style={{
                       ...styles.input,
-                      borderColor: formErrors.firstName ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.firstName ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                   />
                   {formErrors.firstName && (
@@ -845,7 +845,7 @@ export default function Guests() {
                     }}
                     style={{
                       ...styles.input,
-                      borderColor: formErrors.lastName ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.lastName ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                   />
                   {formErrors.lastName && (
@@ -870,7 +870,7 @@ export default function Guests() {
                     }}
                     style={{
                       ...styles.input,
-                      borderColor: formErrors.phone ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.phone ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                   />
                   {formErrors.phone && <span style={styles.errorText}>{formErrors.phone}</span>}
@@ -889,7 +889,7 @@ export default function Guests() {
                     }}
                     style={{
                       ...styles.input,
-                      borderColor: formErrors.email ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.email ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                   />
                   {formErrors.email && <span style={styles.errorText}>{formErrors.email}</span>}
@@ -930,7 +930,7 @@ export default function Guests() {
                     }}
                     style={{
                       ...styles.input,
-                      borderColor: formErrors.idNumber ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.idNumber ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                   />
                   {formErrors.idNumber && (
@@ -978,7 +978,7 @@ export default function Guests() {
                 <button type="submit" style={styles.submitBtn} disabled={isSubmitting}>
                   {isSubmitting ? (
                     <>
-                      <RefreshCw size={16} color="#070a12" style={{ animation: 'spin 0.8s linear infinite' }} />
+                      <RefreshCw size={16} color="#FAF7F2" style={{ animation: 'spin 0.8s linear infinite' }} />
                       <span>Saving Profile...</span>
                     </>
                   ) : (
@@ -1015,7 +1015,7 @@ export default function Guests() {
               </div>
 
               <button style={styles.modalCloseBtn} onClick={() => setProfileModalOpen(false)}>
-                <X size={20} color="#94a3b8" />
+                <X size={20} color="#6E5860" />
               </button>
             </div>
 
@@ -1025,7 +1025,7 @@ export default function Guests() {
                 <div style={styles.profileDetailCard}>
                   <span style={styles.detailCardLabel}>Mobile Contact</span>
                   <div style={styles.detailCardValRow}>
-                    <Phone size={14} color="#d4af37" />
+                    <Phone size={14} color="#6B0F2A" />
                     <span style={styles.detailCardValue}>{selectedProfile.phone}</span>
                   </div>
                 </div>
@@ -1033,7 +1033,7 @@ export default function Guests() {
                 <div style={styles.profileDetailCard}>
                   <span style={styles.detailCardLabel}>Email Address</span>
                   <div style={styles.detailCardValRow}>
-                    <Mail size={14} color="#d4af37" />
+                    <Mail size={14} color="#6B0F2A" />
                     <span style={styles.detailCardValue}>{selectedProfile.email || 'Not provided'}</span>
                   </div>
                 </div>
@@ -1041,7 +1041,7 @@ export default function Guests() {
                 <div style={styles.profileDetailCard}>
                   <span style={styles.detailCardLabel}>{selectedProfile.id_type || 'ID Document'}</span>
                   <div style={styles.detailCardValRow}>
-                    <CreditCard size={14} color="#d4af37" />
+                    <CreditCard size={14} color="#6B0F2A" />
                     <span style={styles.detailCardValue}>{selectedProfile.id_number}</span>
                   </div>
                 </div>
@@ -1049,7 +1049,7 @@ export default function Guests() {
                 <div style={styles.profileDetailCard}>
                   <span style={styles.detailCardLabel}>Residential Address</span>
                   <div style={styles.detailCardValRow}>
-                    <MapPin size={14} color="#d4af37" />
+                    <MapPin size={14} color="#6B0F2A" />
                     <span style={styles.detailCardValue}>{selectedProfile.address || 'Not provided'}</span>
                   </div>
                 </div>
@@ -1059,7 +1059,7 @@ export default function Guests() {
               <div style={styles.historySection}>
                 <div style={styles.historySectionHeader}>
                   <div style={styles.historyTitleWrap}>
-                    <History size={17} color="#d4af37" />
+                    <History size={17} color="#6B0F2A" />
                     <h4 style={styles.historyTitle}>Booking & Stay History</h4>
                   </div>
                   <span style={styles.historyCountBadge}>
@@ -1069,12 +1069,12 @@ export default function Guests() {
 
                 {historyLoading ? (
                   <div style={styles.historyLoading}>
-                    <RefreshCw size={20} color="#d4af37" style={{ animation: 'spin 1s linear infinite' }} />
+                    <RefreshCw size={20} color="#6B0F2A" style={{ animation: 'spin 1s linear infinite' }} />
                     <span>Retrieving booking records...</span>
                   </div>
                 ) : guestHistory.length === 0 ? (
                   <div style={styles.historyEmpty}>
-                    <BedDouble size={36} color="#94a3b8" style={{ opacity: 0.4 }} />
+                    <BedDouble size={36} color="#6E5860" style={{ opacity: 0.45 }} />
                     <p style={styles.historyEmptyText}>
                       No reservation or check-in records on file for this guest yet.
                     </p>
@@ -1085,7 +1085,7 @@ export default function Guests() {
                       <div key={item.reservation_id} style={styles.historyCard}>
                         <div style={styles.historyCardTop}>
                           <div style={styles.historyRoomBadge}>
-                            <BedDouble size={14} color="#fef08a" />
+                            <BedDouble size={14} color="#6B0F2A" />
                             <span>Room #{item.room_number || 'TBD'} ({item.room_type || 'Suite'})</span>
                           </div>
                           <span
@@ -1093,22 +1093,22 @@ export default function Guests() {
                               ...styles.historyStatusBadge,
                               backgroundColor:
                                 item.reservation_status === 'confirmed'
-                                  ? 'rgba(16, 185, 129, 0.2)'
+                                  ? 'rgba(21, 128, 61, 0.10)'
                                   : item.reservation_status === 'completed'
-                                  ? 'rgba(56, 189, 248, 0.2)'
-                                  : 'rgba(245, 158, 11, 0.2)',
+                                  ? 'rgba(29, 78, 216, 0.10)'
+                                  : 'rgba(180, 83, 9, 0.10)',
                               color:
                                 item.reservation_status === 'confirmed'
-                                  ? '#6ee7b7'
+                                  ? '#15803D'
                                   : item.reservation_status === 'completed'
-                                  ? '#7dd3fc'
-                                  : '#fde047',
+                                  ? '#1D4ED8'
+                                  : '#B45309',
                               borderColor:
                                 item.reservation_status === 'confirmed'
-                                  ? 'rgba(16, 185, 129, 0.4)'
+                                  ? 'rgba(21, 128, 61, 0.35)'
                                   : item.reservation_status === 'completed'
-                                  ? 'rgba(56, 189, 248, 0.4)'
-                                  : 'rgba(245, 158, 11, 0.4)',
+                                  ? 'rgba(29, 78, 216, 0.35)'
+                                  : 'rgba(180, 83, 9, 0.35)',
                             }}
                           >
                             {(item.reservation_status || 'PENDING').toUpperCase()}
@@ -1117,7 +1117,7 @@ export default function Guests() {
 
                         <div style={styles.historyCardBody}>
                           <div style={styles.historyDateRow}>
-                            <Clock size={13} color="#94a3b8" />
+                            <Clock size={13} color="#6E5860" />
                             <span>
                               Check-In: <strong>{item.check_in_date ? new Date(item.check_in_date).toLocaleDateString() : 'N/A'}</strong>
                             </span>
@@ -1128,7 +1128,7 @@ export default function Guests() {
                           </div>
 
                           <div style={styles.historyPriceRow}>
-                            <IndianRupee size={14} color="#fde047" />
+                            <IndianRupee size={14} color="#6B0F2A" />
                             <span style={styles.historyAmount}>
                               ₹{parseFloat(item.total_amount || 0).toLocaleString('en-IN', {
                                 minimumFractionDigits: 2,
@@ -1161,7 +1161,7 @@ export default function Guests() {
           <div style={styles.deleteModalBox} onClick={(e) => e.stopPropagation()}>
             <div style={styles.deleteHeader}>
               <div style={styles.deleteIconWrap}>
-                <ShieldAlert size={24} color="#f87171" />
+                <ShieldAlert size={24} color="#B91C1C" />
               </div>
               <div>
                 <h3 style={styles.deleteTitle}>Delete Guest Profile</h3>
@@ -1174,7 +1174,7 @@ export default function Guests() {
             {activeStayWarning ? (
               /* Blocked by Safeguard Alert */
               <div style={styles.safeguardBlockedBox}>
-                <AlertCircle size={22} color="#f59e0b" style={{ flexShrink: 0 }} />
+                <AlertCircle size={22} color="#B45309" style={{ flexShrink: 0 }} />
                 <div>
                   <h4 style={styles.blockedTitle}>Deletion Blocked by System Safeguard</h4>
                   <p style={styles.blockedDesc}>
@@ -1272,10 +1272,10 @@ const styles = {
     borderRadius: '4px',
   },
   headerCard: {
-    background: 'linear-gradient(135deg, #060913 0%, #0c1326 40%, #131f3c 75%, #080d1a 100%)',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 50%, #4A091B 100%)',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
-    boxShadow: '0 20px 40px -10px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(254, 240, 138, 0.25)',
+    border: '1px solid rgba(243, 229, 208, 0.32)',
+    boxShadow: '0 18px 40px -10px rgba(74, 9, 27, 0.38), inset 0 1px 0 rgba(250, 247, 242, 0.25)',
     padding: '30px 34px',
     display: 'flex',
     alignItems: 'center',
@@ -1295,9 +1295,9 @@ const styles = {
     gap: '8px',
     padding: '5px 14px',
     borderRadius: '20px',
-    background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(180, 83, 9, 0.18) 100%)',
-    border: '1px solid rgba(212, 175, 55, 0.45)',
-    color: '#fef08a',
+    background: 'rgba(250, 247, 242, 0.14)',
+    border: '1px solid rgba(250, 247, 242, 0.36)',
+    color: '#FAF7F2',
     fontSize: '11px',
     fontWeight: '800',
     width: 'fit-content',
@@ -1307,14 +1307,14 @@ const styles = {
   headerTitle: {
     fontSize: '28px',
     fontWeight: '900',
-    color: '#fef08a',
+    color: '#FAF7F2',
     letterSpacing: '0.5px',
-    textShadow: '0 0 20px rgba(212, 175, 55, 0.4), 0 2px 10px rgba(0, 0, 0, 0.7)',
+    textShadow: '0 2px 12px rgba(42, 4, 15, 0.45)',
     margin: 0,
   },
   headerSubtitle: {
     fontSize: '13.5px',
-    color: '#cbd5e1',
+    color: '#F3E5D0',
     lineHeight: '1.5',
     margin: 0,
   },
@@ -1329,13 +1329,13 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '12px 22px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
-    border: '1px solid #fef08a',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #FAF7F2 65%, #F3E5D0 100%)',
+    border: '1px solid rgba(250, 247, 242, 0.9)',
     borderRadius: '12px',
     fontSize: '13.5px',
     fontWeight: '800',
-    color: '#070a12',
-    boxShadow: '0 0 20px rgba(212, 175, 55, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6)',
+    color: '#6B0F2A',
+    boxShadow: '0 8px 20px rgba(42, 4, 15, 0.28)',
     transition: 'all 0.2s ease',
   },
   refreshBtn: {
@@ -1343,12 +1343,12 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '12px 18px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(250, 247, 242, 0.14)',
+    border: '1px solid rgba(250, 247, 242, 0.36)',
     borderRadius: '12px',
     fontSize: '13px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#FAF7F2',
     transition: 'all 0.2s ease',
   },
   summaryGrid: {
@@ -1361,26 +1361,26 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '14px 18px',
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    border: '1px solid rgba(239, 68, 68, 0.4)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.3)',
     borderRadius: '12px',
-    color: '#fca5a5',
+    color: '#B91C1C',
     fontSize: '13.5px',
   },
   retryBtn: {
     padding: '4px 12px',
-    backgroundColor: 'rgba(239, 68, 68, 0.3)',
-    border: '1px solid rgba(239, 68, 68, 0.5)',
+    backgroundColor: '#B91C1C',
+    border: '1px solid #B91C1C',
     borderRadius: '6px',
     color: '#ffffff',
     fontSize: '12px',
     fontWeight: '700',
   },
   controlsCard: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
+    boxShadow: '0 6px 20px rgba(74, 9, 27, 0.06)',
     padding: '18px 22px',
     display: 'flex',
     alignItems: 'center',
@@ -1403,10 +1403,10 @@ const styles = {
   searchInput: {
     width: '100%',
     padding: '11px 40px 11px 42px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '10px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13.5px',
     outline: 'none',
     transition: 'all 0.2s ease',
@@ -1430,15 +1430,15 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '10px',
     padding: '4px 12px',
   },
   selectFilter: {
     backgroundColor: 'transparent',
     border: 'none',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12.5px',
     fontWeight: '700',
     outline: 'none',
@@ -1446,10 +1446,10 @@ const styles = {
     padding: '6px 0',
   },
   tableCard: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '18px',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
-    boxShadow: '0 12px 32px rgba(0, 0, 0, 0.6)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
+    boxShadow: '0 8px 24px rgba(74, 9, 27, 0.06)',
     padding: '24px',
     display: 'flex',
     flexDirection: 'column',
@@ -1465,19 +1465,19 @@ const styles = {
   tableCardTitle: {
     fontSize: '17px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#6B0F2A',
     margin: 0,
   },
   tableCardSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   resetFiltersBtn: {
     padding: '6px 14px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
   },
@@ -1487,7 +1487,7 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
     gap: '14px',
-    color: '#cbd5e1',
+    color: '#4A353D',
     fontSize: '14px',
     fontWeight: '600',
   },
@@ -1502,22 +1502,22 @@ const styles = {
   emptyTitle: {
     fontSize: '17px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: '6px 0 0 0',
   },
   emptyText: {
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
     maxWidth: '460px',
     margin: 0,
   },
   emptyActionBtn: {
     marginTop: '10px',
     padding: '8px 18px',
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
+    backgroundColor: 'rgba(107, 15, 42, 0.10)',
+    border: '1px solid rgba(107, 15, 42, 0.28)',
     borderRadius: '10px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '13px',
     fontWeight: '700',
   },
@@ -1532,15 +1532,16 @@ const styles = {
   },
   th: {
     padding: '14px 16px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.25)',
-    color: '#d4af37',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.18)',
+    backgroundColor: '#FAF7F2',
+    color: '#6B0F2A',
     fontWeight: '800',
     fontSize: '11.5px',
     textTransform: 'uppercase',
     letterSpacing: '0.8px',
   },
   tr: {
-    borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.08)',
     transition: 'background-color 0.15s ease',
   },
   td: {
@@ -1556,13 +1557,13 @@ const styles = {
     width: '40px',
     height: '40px',
     borderRadius: '12px',
-    background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.25) 0%, rgba(180, 83, 9, 0.2) 100%)',
-    border: '1px solid rgba(212, 175, 55, 0.45)',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
+    border: '1px solid rgba(107, 15, 42, 0.35)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     fontWeight: '900',
-    color: '#fef08a',
+    color: '#FAF7F2',
     fontSize: '14px',
     flexShrink: 0,
   },
@@ -1574,11 +1575,11 @@ const styles = {
   guestName: {
     fontSize: '14.5px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
   },
   guestIdBadge: {
     fontSize: '11px',
-    color: '#d4af37',
+    color: '#6B0F2A',
     fontWeight: '700',
   },
   contactBlock: {
@@ -1594,11 +1595,11 @@ const styles = {
   contactText: {
     fontSize: '13px',
     fontWeight: '700',
-    color: '#f8fafc',
+    color: '#231419',
   },
   emailText: {
     fontSize: '11.5px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   idBlock: {
     display: 'flex',
@@ -1609,9 +1610,9 @@ const styles = {
     display: 'inline-flex',
     fontSize: '10.5px',
     fontWeight: '800',
-    color: '#fef08a',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    color: '#6B0F2A',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     padding: '2px 8px',
     borderRadius: '6px',
     width: 'fit-content',
@@ -1619,7 +1620,7 @@ const styles = {
   idNumberText: {
     fontSize: '12.5px',
     fontWeight: '600',
-    color: '#cbd5e1',
+    color: '#4A353D',
     letterSpacing: '0.4px',
   },
   locationBlock: {
@@ -1635,7 +1636,7 @@ const styles = {
   natBadge: {
     fontSize: '12px',
     fontWeight: '700',
-    color: '#6ee7b7',
+    color: '#15803D',
   },
   addressRow: {
     display: 'flex',
@@ -1645,7 +1646,7 @@ const styles = {
   },
   addressText: {
     fontSize: '11.5px',
-    color: '#94a3b8',
+    color: '#6E5860',
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -1657,7 +1658,7 @@ const styles = {
   },
   dateText: {
     fontSize: '12.5px',
-    color: '#cbd5e1',
+    color: '#4A353D',
     fontWeight: '500',
   },
   actionGroup: {
@@ -1671,10 +1672,10 @@ const styles = {
     alignItems: 'center',
     gap: '5px',
     padding: '6px 12px',
-    backgroundColor: 'rgba(56, 189, 248, 0.12)',
-    border: '1px solid rgba(56, 189, 248, 0.35)',
+    backgroundColor: 'rgba(29, 78, 216, 0.08)',
+    border: '1px solid rgba(29, 78, 216, 0.26)',
     borderRadius: '8px',
-    color: '#7dd3fc',
+    color: '#1D4ED8',
     fontSize: '12px',
     fontWeight: '700',
     transition: 'all 0.15s ease',
@@ -1684,10 +1685,10 @@ const styles = {
     alignItems: 'center',
     gap: '5px',
     padding: '6px 12px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
     transition: 'all 0.15s ease',
@@ -1697,10 +1698,10 @@ const styles = {
     alignItems: 'center',
     gap: '5px',
     padding: '6px 12px',
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-    border: '1px solid rgba(239, 68, 68, 0.35)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.28)',
     borderRadius: '8px',
-    color: '#f87171',
+    color: '#B91C1C',
     fontSize: '12px',
     fontWeight: '700',
     transition: 'all 0.15s ease',
@@ -1711,7 +1712,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    backgroundColor: 'rgba(35, 20, 25, 0.6)',
     backdropFilter: 'blur(5px)',
     display: 'flex',
     alignItems: 'center',
@@ -1720,10 +1721,10 @@ const styles = {
     padding: '20px',
   },
   modalBox: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.45)',
-    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(212, 175, 55, 0.15)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
+    boxShadow: '0 24px 60px rgba(74, 9, 27, 0.22)',
     width: '100%',
     maxWidth: '620px',
     overflow: 'hidden',
@@ -1731,7 +1732,7 @@ const styles = {
   },
   modalHeader: {
     padding: '22px 26px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -1745,8 +1746,8 @@ const styles = {
     width: '42px',
     height: '42px',
     borderRadius: '12px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1754,12 +1755,12 @@ const styles = {
   modalTitle: {
     fontSize: '18px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: 0,
   },
   modalSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   modalCloseBtn: {
     padding: '6px',
@@ -1787,33 +1788,33 @@ const styles = {
   label: {
     fontSize: '12.5px',
     fontWeight: '700',
-    color: '#cbd5e1',
+    color: '#4A353D',
   },
   requiredMark: {
-    color: '#f87171',
+    color: '#B91C1C',
   },
   input: {
     padding: '11px 14px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '10px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13.5px',
     outline: 'none',
   },
   select: {
     padding: '11px 14px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '10px',
-    color: '#fef08a',
+    color: '#231419',
     fontSize: '13.5px',
     outline: 'none',
     cursor: 'pointer',
   },
   errorText: {
     fontSize: '11.5px',
-    color: '#f87171',
+    color: '#B91C1C',
     fontWeight: '600',
   },
   modalActions: {
@@ -1825,10 +1826,10 @@ const styles = {
   },
   cancelBtn: {
     padding: '10px 20px',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '10px',
-    color: '#cbd5e1',
+    color: '#4A353D',
     fontSize: '13px',
     fontWeight: '700',
   },
@@ -1837,20 +1838,20 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 22px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
-    border: '1px solid #fef08a',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
+    border: '1px solid #6B0F2A',
     borderRadius: '10px',
-    color: '#070a12',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '800',
-    boxShadow: '0 0 16px rgba(212, 175, 55, 0.35)',
+    boxShadow: '0 6px 16px rgba(107, 15, 42, 0.25)',
   },
   // Profile Modal Specific
   profileModalBox: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.45)',
-    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(212, 175, 55, 0.2)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
+    boxShadow: '0 24px 60px rgba(74, 9, 27, 0.24)',
     width: '100%',
     maxWidth: '720px',
     maxHeight: '90vh',
@@ -1861,11 +1862,11 @@ const styles = {
   },
   profileHeader: {
     padding: '24px 28px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    borderBottom: '1px solid rgba(250, 247, 242, 0.16)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    background: 'linear-gradient(135deg, #090e1c 0%, #0d1527 100%)',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 50%, #4A091B 100%)',
   },
   profileHeaderLeft: {
     display: 'flex',
@@ -1876,19 +1877,19 @@ const styles = {
     width: '54px',
     height: '54px',
     borderRadius: '16px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #FAF7F2 65%, #F3E5D0 100%)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: '20px',
     fontWeight: '900',
-    color: '#070a12',
-    boxShadow: '0 0 15px rgba(212, 175, 55, 0.4)',
+    color: '#6B0F2A',
+    boxShadow: '0 6px 16px rgba(42, 4, 15, 0.35)',
   },
   profileTitle: {
     fontSize: '20px',
     fontWeight: '900',
-    color: '#fef08a',
+    color: '#FAF7F2',
     margin: 0,
   },
   profileMetaLine: {
@@ -1896,16 +1897,16 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#F3E5D0',
     marginTop: '4px',
   },
   profileGuestId: {
     fontWeight: '700',
-    color: '#d4af37',
+    color: '#FAF7F2',
   },
   profileNatPill: {
     fontWeight: '600',
-    color: '#6ee7b7',
+    color: '#D1FAE5',
   },
   profileBody: {
     padding: '26px',
@@ -1921,8 +1922,8 @@ const styles = {
   },
   profileDetailCard: {
     padding: '14px 16px',
-    backgroundColor: 'rgba(255, 255, 255, 0.02)',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '12px',
     display: 'flex',
     flexDirection: 'column',
@@ -1932,7 +1933,7 @@ const styles = {
     fontSize: '11px',
     fontWeight: '700',
     textTransform: 'uppercase',
-    color: '#94a3b8',
+    color: '#6E5860',
     letterSpacing: '0.6px',
   },
   detailCardValRow: {
@@ -1943,7 +1944,7 @@ const styles = {
   detailCardValue: {
     fontSize: '13.5px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
   },
   historySection: {
     display: 'flex',
@@ -1954,7 +1955,7 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
     paddingBottom: '10px',
   },
   historyTitleWrap: {
@@ -1965,17 +1966,17 @@ const styles = {
   historyTitle: {
     fontSize: '15px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: 0,
   },
   historyCountBadge: {
     fontSize: '11px',
     fontWeight: '700',
-    color: '#d4af37',
+    color: '#6B0F2A',
     padding: '3px 10px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
   },
   historyLoading: {
     padding: '40px 20px',
@@ -1983,7 +1984,7 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
     gap: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontSize: '13px',
   },
   historyEmpty: {
@@ -1993,13 +1994,13 @@ const styles = {
     alignItems: 'center',
     textAlign: 'center',
     gap: '10px',
-    backgroundColor: 'rgba(255, 255, 255, 0.02)',
+    backgroundColor: '#FAF7F2',
     borderRadius: '12px',
-    border: '1px dashed rgba(212, 175, 55, 0.2)',
+    border: '1px dashed rgba(107, 15, 42, 0.22)',
   },
   historyEmptyText: {
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
     margin: 0,
   },
   historyList: {
@@ -2009,8 +2010,8 @@ const styles = {
   },
   historyCard: {
     padding: '16px',
-    backgroundColor: 'rgba(255, 255, 255, 0.02)',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '12px',
     display: 'flex',
     flexDirection: 'column',
@@ -2027,7 +2028,7 @@ const styles = {
     gap: '6px',
     fontSize: '13px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   historyStatusBadge: {
     fontSize: '10px',
@@ -2042,7 +2043,7 @@ const styles = {
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: '12px',
-    borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+    borderTop: '1px solid rgba(107, 15, 42, 0.10)',
     paddingTop: '8px',
   },
   historyDateRow: {
@@ -2050,7 +2051,7 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     fontSize: '12px',
-    color: '#cbd5e1',
+    color: '#4A353D',
   },
   historyPriceRow: {
     display: 'flex',
@@ -2060,29 +2061,29 @@ const styles = {
   historyAmount: {
     fontSize: '14px',
     fontWeight: '900',
-    color: '#fde047',
+    color: '#6B0F2A',
   },
   keyBadge: {
     fontSize: '10px',
     fontWeight: '700',
-    color: '#94a3b8',
+    color: '#6E5860',
     padding: '2px 6px',
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
     borderRadius: '4px',
   },
   profileFooter: {
     padding: '16px 26px',
-    borderTop: '1px solid rgba(212, 175, 55, 0.2)',
+    borderTop: '1px solid rgba(107, 15, 42, 0.14)',
     display: 'flex',
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.2)',
+    backgroundColor: '#FAF7F2',
   },
   // Delete Modal
   deleteModalBox: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '20px',
-    border: '1px solid rgba(239, 68, 68, 0.45)',
-    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(239, 68, 68, 0.15)',
+    border: '1px solid rgba(185, 28, 28, 0.35)',
+    boxShadow: '0 24px 60px rgba(74, 9, 27, 0.22)',
     width: '100%',
     maxWidth: '520px',
     padding: '26px',
@@ -2100,8 +2101,8 @@ const styles = {
     width: '46px',
     height: '46px',
     borderRadius: '14px',
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    border: '1px solid rgba(239, 68, 68, 0.35)',
+    backgroundColor: 'rgba(185, 28, 28, 0.10)',
+    border: '1px solid rgba(185, 28, 28, 0.28)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2109,30 +2110,30 @@ const styles = {
   deleteTitle: {
     fontSize: '18px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#B91C1C',
     margin: 0,
   },
   deleteSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   safeguardBlockedBox: {
     display: 'flex',
     gap: '14px',
     padding: '16px',
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-    border: '1px solid rgba(245, 158, 11, 0.4)',
+    backgroundColor: 'rgba(180, 83, 9, 0.08)',
+    border: '1px solid rgba(180, 83, 9, 0.3)',
     borderRadius: '12px',
   },
   blockedTitle: {
     fontSize: '14px',
     fontWeight: '800',
-    color: '#fde047',
+    color: '#B45309',
     margin: '0 0 6px 0',
   },
   blockedDesc: {
     fontSize: '12.5px',
-    color: '#cbd5e1',
+    color: '#4A353D',
     lineHeight: '1.5',
     margin: 0,
   },
@@ -2143,7 +2144,7 @@ const styles = {
   },
   deleteWarningText: {
     fontSize: '14px',
-    color: '#ffffff',
+    color: '#231419',
     lineHeight: '1.5',
     margin: 0,
   },
@@ -2152,15 +2153,15 @@ const styles = {
     alignItems: 'center',
     gap: '10px',
     padding: '8px 14px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    backgroundColor: '#FAF7F2',
     borderRadius: '8px',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     fontSize: '12px',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   deleteSubtext: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
     margin: 0,
   },
   confirmDeleteBtn: {
@@ -2168,12 +2169,12 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 20px',
-    backgroundColor: '#dc2626',
-    border: '1px solid #ef4444',
+    backgroundColor: '#B91C1C',
+    border: '1px solid #991B1B',
     borderRadius: '10px',
     color: '#ffffff',
     fontSize: '13px',
     fontWeight: '800',
-    boxShadow: '0 0 16px rgba(239, 68, 68, 0.35)',
+    boxShadow: '0 6px 16px rgba(185, 28, 28, 0.28)',
   },
 }

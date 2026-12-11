@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   BedDouble,
   DoorOpen,
@@ -15,6 +16,10 @@ import {
   ShieldCheck,
   TrendingUp,
   Sparkles,
+  Shield,
+  Key,
+  Activity,
+  Lock,
 } from 'lucide-react'
 import SummaryCard from '../components/dashboard/SummaryCard'
 import { roomAPI, guestAPI, reservationAPI, paymentAPI } from '../services/api'
@@ -22,7 +27,9 @@ import { useAuth } from '../context/useAuth'
 import HotelLogo from '../components/common/HotelLogo'
 
 export default function Dashboard() {
-  const { user } = useAuth()
+  const { user, hasRole } = useAuth()
+  const navigate = useNavigate()
+  const isSuperAdmin = hasRole('SUPER_ADMIN')
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [refreshTrigger, setRefreshTrigger] = useState(0)
@@ -147,7 +154,7 @@ export default function Dashboard() {
               <HotelLogo size={52} />
             </div>
             <div style={styles.heroBadge}>
-              <Crown size={14} color="#fef08a" />
+              <Crown size={14} color="#FAF7F2" />
               <span>GITA DEVI HOTEL • 5-STAR LUXURY PALACE & RESORT</span>
             </div>
           </div>
@@ -155,13 +162,49 @@ export default function Dashboard() {
           <h1 style={styles.heroTitle}>
             GITA DEVI HOTEL{' '}
             <span style={styles.sparkleIcon}>
-              <Sparkles size={24} color="#d4af37" />
+              <Sparkles size={24} color="#F3E5D0" />
             </span>
           </h1>
 
           <p style={styles.heroSubtitle}>
-            Namaste & welcome back, <strong style={styles.adminHighlight}>{user?.full_name || 'System Administrator'}</strong>. Real-time 5-star operations synchronized with PostgreSQL 18.
+            Namaste & welcome back, <strong style={styles.adminHighlight}>{user?.full_name || user?.fullName || 'System Administrator'}</strong>. Real-time 5-star operations synchronized with PostgreSQL 18.
           </p>
+
+          {isSuperAdmin && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
+              {[
+                { label: 'Admin Management', path: '/admin/users', icon: Shield },
+                { label: 'Roles & Permissions', path: '/admin/roles', icon: Key },
+                { label: 'Activity Logs', path: '/admin/logs', icon: Activity },
+                { label: 'Security Settings', path: '/admin/security', icon: Lock },
+              ].map((btn) => {
+                const Icon = btn.icon
+                return (
+                  <button
+                    key={btn.path}
+                    type="button"
+                    onClick={() => navigate(btn.path)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '6px 12px',
+                      borderRadius: '999px',
+                      backgroundColor: 'rgba(250, 247, 242, 0.14)',
+                      border: '1px solid rgba(250, 247, 242, 0.35)',
+                      color: '#FAF7F2',
+                      fontSize: '12px',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Icon size={13} color="#F3E5D0" />
+                    <span>{btn.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
 
           <div style={styles.heroMetricsRow}>
             <div style={styles.heroMetricItem}>
@@ -177,7 +220,7 @@ export default function Dashboard() {
             <div style={styles.heroMetricItem}>
               <span style={styles.heroMetricLabel}>Occupancy Rate</span>
               <span style={styles.heroMetricBadge}>
-                <TrendingUp size={13} color="#fef08a" />
+                <TrendingUp size={13} color="#FAF7F2" />
                 {occupiedPct}% Booked
               </span>
             </div>
@@ -200,7 +243,7 @@ export default function Dashboard() {
           >
             <RefreshCw
               size={17}
-              color="#070a12"
+              color="#6B0F2A"
               style={{ animation: refreshing ? 'spin 0.8s linear infinite' : 'none' }}
             />
             <span>{refreshing ? 'Synchronizing...' : 'Live Sync Database'}</span>
@@ -212,24 +255,24 @@ export default function Dashboard() {
       {/* Error Alert if any */}
       {error && (
         <div style={styles.errorAlert}>
-          <AlertCircle size={18} color="#f87171" />
+          <AlertCircle size={18} color="#B91C1C" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* 7 Summary Cards Grid in Dark & Gold */}
+      {/* 7 Summary Cards Grid in Burgundy & Off-White */}
       <div style={styles.summaryGrid}>
         <SummaryCard
           title="Total Rooms"
           value={stats.totalRooms}
           subtitle="Registered in PostgreSQL"
           icon={BedDouble}
-          gradient="linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)"
-          bgSoft="rgba(212, 175, 55, 0.15)"
-          iconColor="#fbbf24"
+          gradient="linear-gradient(135deg, #831434 0%, #6B0F2A 50%, #4A091B 100%)"
+          bgSoft="rgba(107, 15, 42, 0.10)"
+          iconColor="#6B0F2A"
           badge="Capacity"
-          badgeColor="#fef08a"
-          badgeBg="rgba(212, 175, 55, 0.2)"
+          badgeColor="#6B0F2A"
+          badgeBg="rgba(107, 15, 42, 0.10)"
           loading={loading}
           delay={50}
         />
@@ -238,12 +281,12 @@ export default function Dashboard() {
           value={stats.availableRooms}
           subtitle="Ready for check-in"
           icon={DoorOpen}
-          gradient="linear-gradient(135deg, #a7f3d0 0%, #10b981 50%, #047857 100%)"
-          bgSoft="rgba(16, 185, 129, 0.15)"
-          iconColor="#34d399"
+          gradient="linear-gradient(135deg, #16a34a 0%, #15803d 50%, #14532d 100%)"
+          bgSoft="rgba(21, 128, 61, 0.10)"
+          iconColor="#15803D"
           badge={`${availablePct}% Free`}
-          badgeColor="#6ee7b7"
-          badgeBg="rgba(16, 185, 129, 0.2)"
+          badgeColor="#15803D"
+          badgeBg="rgba(21, 128, 61, 0.10)"
           loading={loading}
           delay={100}
         />
@@ -252,12 +295,12 @@ export default function Dashboard() {
           value={stats.occupiedRooms}
           subtitle="In-house guest occupancy"
           icon={DoorClosed}
-          gradient="linear-gradient(135deg, #fed7aa 0%, #f59e0b 50%, #b45309 100%)"
-          bgSoft="rgba(245, 158, 11, 0.15)"
-          iconColor="#fbbf24"
+          gradient="linear-gradient(135deg, #d97706 0%, #b45309 50%, #78350f 100%)"
+          bgSoft="rgba(180, 83, 9, 0.10)"
+          iconColor="#B45309"
           badge={`${occupiedPct}% Booked`}
-          badgeColor="#fde047"
-          badgeBg="rgba(245, 158, 11, 0.2)"
+          badgeColor="#B45309"
+          badgeBg="rgba(180, 83, 9, 0.10)"
           loading={loading}
           delay={150}
         />
@@ -266,12 +309,12 @@ export default function Dashboard() {
           value={stats.totalGuests}
           subtitle="Registered guest profiles"
           icon={Users}
-          gradient="linear-gradient(135deg, #ddd6fe 0%, #8b5cf6 50%, #5b21b6 100%)"
-          bgSoft="rgba(139, 92, 246, 0.15)"
-          iconColor="#a78bfa"
+          gradient="linear-gradient(135deg, #7c3aed 0%, #6d28d9 50%, #4c1d95 100%)"
+          bgSoft="rgba(109, 40, 217, 0.10)"
+          iconColor="#6D28D9"
           badge="Verified"
-          badgeColor="#c4b5fd"
-          badgeBg="rgba(139, 92, 246, 0.2)"
+          badgeColor="#6D28D9"
+          badgeBg="rgba(109, 40, 217, 0.10)"
           loading={loading}
           delay={200}
         />
@@ -280,12 +323,12 @@ export default function Dashboard() {
           value={stats.todayCheckIns}
           subtitle="Arrivals scheduled today"
           icon={LogIn}
-          gradient="linear-gradient(135deg, #bae6fd 0%, #0ea5e9 50%, #0369a1 100%)"
-          bgSoft="rgba(14, 165, 233, 0.15)"
-          iconColor="#38bdf8"
+          gradient="linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #1e3a8a 100%)"
+          bgSoft="rgba(29, 78, 216, 0.10)"
+          iconColor="#1D4ED8"
           badge="Inbound"
-          badgeColor="#7dd3fc"
-          badgeBg="rgba(14, 165, 233, 0.2)"
+          badgeColor="#1D4ED8"
+          badgeBg="rgba(29, 78, 216, 0.10)"
           loading={loading}
           delay={250}
         />
@@ -294,12 +337,12 @@ export default function Dashboard() {
           value={stats.todayCheckOuts}
           subtitle="Departures scheduled today"
           icon={LogOut}
-          gradient="linear-gradient(135deg, #fecdd3 0%, #f43f5e 50%, #9f1239 100%)"
-          bgSoft="rgba(244, 63, 94, 0.15)"
-          iconColor="#fb7185"
+          gradient="linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #7f1d1d 100%)"
+          bgSoft="rgba(185, 28, 28, 0.10)"
+          iconColor="#B91C1C"
           badge="Outbound"
-          badgeColor="#fda4af"
-          badgeBg="rgba(244, 63, 94, 0.2)"
+          badgeColor="#B91C1C"
+          badgeBg="rgba(185, 28, 28, 0.10)"
           loading={loading}
           delay={300}
         />
@@ -308,12 +351,12 @@ export default function Dashboard() {
           value={`₹${stats.totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           subtitle="Realized transactions"
           icon={IndianRupee}
-          gradient="linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)"
-          bgSoft="rgba(212, 175, 55, 0.2)"
-          iconColor="#fde047"
+          gradient="linear-gradient(135deg, #831434 0%, #6B0F2A 50%, #4A091B 100%)"
+          bgSoft="rgba(107, 15, 42, 0.10)"
+          iconColor="#6B0F2A"
           badge="INR Net"
-          badgeColor="#fef08a"
-          badgeBg="rgba(212, 175, 55, 0.25)"
+          badgeColor="#6B0F2A"
+          badgeBg="rgba(107, 15, 42, 0.10)"
           loading={loading}
           delay={350}
         />
@@ -326,7 +369,7 @@ export default function Dashboard() {
           <div style={styles.cardHeader}>
             <div style={styles.cardHeaderLeft}>
               <div style={styles.headerIconWrapper}>
-                <Building size={18} color="#d4af37" />
+                <Building size={18} color="#6B0F2A" />
               </div>
               <div>
                 <h2 style={styles.cardTitle}>Live Room Inventory</h2>
@@ -404,15 +447,15 @@ export default function Dashboard() {
                           <span
                             style={{
                               ...styles.statusTag,
-                              backgroundColor: isAvailable ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-                              color: isAvailable ? '#6ee7b7' : '#fde047',
-                              borderColor: isAvailable ? 'rgba(16, 185, 129, 0.35)' : 'rgba(245, 158, 11, 0.35)',
+                              backgroundColor: isAvailable ? 'rgba(21, 128, 61, 0.10)' : 'rgba(180, 83, 9, 0.10)',
+                              color: isAvailable ? '#15803D' : '#B45309',
+                              borderColor: isAvailable ? 'rgba(21, 128, 61, 0.30)' : 'rgba(180, 83, 9, 0.30)',
                             }}
                           >
                             <span
                               style={{
                                 ...styles.statusDot,
-                                backgroundColor: isAvailable ? '#10b981' : '#f59e0b',
+                                backgroundColor: isAvailable ? '#15803D' : '#B45309',
                               }}
                             />
                             {room.status.toUpperCase()}
@@ -432,7 +475,7 @@ export default function Dashboard() {
           <div style={styles.cardHeader}>
             <div style={styles.cardHeaderLeft}>
               <div style={styles.headerIconWrapper}>
-                <CheckCircle2 size={18} color="#d4af37" />
+                <CheckCircle2 size={18} color="#6B0F2A" />
               </div>
               <div>
                 <h2 style={styles.cardTitle}>Suite Configurations</h2>
@@ -472,7 +515,7 @@ export default function Dashboard() {
 
           {/* Luxury Database Security Note */}
           <div style={styles.securityNote}>
-            <ShieldCheck size={16} color="#d4af37" />
+            <ShieldCheck size={16} color="#6B0F2A" />
             <span>PostgreSQL 18 Enterprise Isolation Active • Port 5432</span>
           </div>
         </div>
@@ -489,10 +532,10 @@ const styles = {
     animation: 'cardEntrance 0.4s ease-out',
   },
   heroBanner: {
-    background: 'linear-gradient(135deg, #060913 0%, #0c1326 40%, #131f3c 75%, #080d1a 100%)',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 48%, #4A091B 100%)',
     borderRadius: '24px',
-    border: '1px solid rgba(212, 175, 55, 0.45)',
-    boxShadow: '0 25px 50px -10px rgba(0, 0, 0, 0.9), 0 0 35px rgba(212, 175, 55, 0.18), inset 0 1px 0 rgba(254, 240, 138, 0.3)',
+    border: '1px solid rgba(243, 229, 208, 0.32)',
+    boxShadow: '0 20px 45px -10px rgba(74, 9, 27, 0.42), inset 0 1px 0 rgba(250, 247, 242, 0.25)',
     animation: 'heroBorderGlow 5s ease-in-out infinite',
     padding: '36px 42px',
     display: 'flex',
@@ -507,7 +550,7 @@ const styles = {
     position: 'absolute',
     right: '-40px',
     top: '-30px',
-    opacity: 0.08,
+    opacity: 0.10,
     pointerEvents: 'none',
     transform: 'rotate(-8deg)',
     zIndex: 0,
@@ -519,7 +562,7 @@ const styles = {
     right: '-60px',
     width: '380px',
     height: '380px',
-    background: 'radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(180, 83, 9, 0.1) 45%, transparent 70%)',
+    background: 'radial-gradient(circle, rgba(250, 247, 242, 0.14) 0%, rgba(243, 229, 208, 0.05) 45%, transparent 70%)',
     pointerEvents: 'none',
     zIndex: 0,
   },
@@ -537,7 +580,7 @@ const styles = {
     flexWrap: 'wrap',
   },
   heroLogoWrapper: {
-    filter: 'drop-shadow(0 0 12px rgba(212, 175, 55, 0.5))',
+    filter: 'drop-shadow(0 4px 12px rgba(42, 4, 15, 0.45))',
     animation: 'royalFloat 6s ease-in-out infinite',
   },
   heroBadge: {
@@ -546,22 +589,22 @@ const styles = {
     gap: '8px',
     padding: '7px 16px',
     borderRadius: '9999px',
-    background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.25) 0%, rgba(180, 83, 9, 0.2) 100%)',
-    border: '1px solid rgba(212, 175, 55, 0.55)',
-    color: '#fef08a',
+    background: 'rgba(250, 247, 242, 0.14)',
+    border: '1px solid rgba(250, 247, 242, 0.36)',
+    color: '#FAF7F2',
     fontSize: '11px',
     fontWeight: '800',
     width: 'fit-content',
     letterSpacing: '1px',
     textTransform: 'uppercase',
-    boxShadow: '0 0 18px rgba(212, 175, 55, 0.25)',
+    boxShadow: '0 4px 14px rgba(42, 4, 15, 0.25)',
   },
   heroTitle: {
     fontSize: '32px',
     fontWeight: '900',
-    color: '#fef08a',
+    color: '#FAF7F2',
     letterSpacing: '1px',
-    textShadow: '0 0 25px rgba(212, 175, 55, 0.5), 0 2px 10px rgba(0, 0, 0, 0.8)',
+    textShadow: '0 2px 14px rgba(42, 4, 15, 0.5)',
     display: 'flex',
     alignItems: 'center',
     gap: '12px',
@@ -573,13 +616,13 @@ const styles = {
   },
   heroSubtitle: {
     fontSize: '14.5px',
-    color: '#cbd5e1',
+    color: '#F3E5D0',
     lineHeight: '1.6',
   },
   adminHighlight: {
-    color: '#fef08a',
+    color: '#FFFFFF',
     fontWeight: '800',
-    textShadow: '0 0 8px rgba(212, 175, 55, 0.4)',
+    textShadow: 'none',
   },
   heroMetricsRow: {
     display: 'flex',
@@ -596,35 +639,35 @@ const styles = {
   heroMetricLabel: {
     fontSize: '12.5px',
     fontWeight: '700',
-    color: '#94a3b8',
+    color: '#E8D5CB',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
   },
   heroBarWrapper: {
     width: '130px',
     height: '10px',
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(250, 247, 242, 0.18)',
     borderRadius: '9999px',
     overflow: 'hidden',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
-    boxShadow: 'inset 0 1px 3px rgba(0, 0, 0, 0.6)',
+    border: '1px solid rgba(250, 247, 242, 0.35)',
+    boxShadow: 'inset 0 1px 3px rgba(42, 4, 15, 0.45)',
   },
   heroBarFill: {
     height: '100%',
-    background: 'linear-gradient(90deg, #fef08a 0%, #d4af37 50%, #b45309 100%)',
+    background: 'linear-gradient(90deg, #FFFFFF 0%, #FAF7F2 60%, #F3E5D0 100%)',
     borderRadius: '9999px',
-    boxShadow: '0 0 14px rgba(212, 175, 55, 0.7)',
+    boxShadow: '0 0 10px rgba(250, 247, 242, 0.5)',
     transition: 'width 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
   },
   heroMetricValue: {
     fontSize: '13px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#FAF7F2',
   },
   heroMetricDivider: {
     width: '1px',
     height: '24px',
-    backgroundColor: 'rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(250, 247, 242, 0.25)',
   },
   heroMetricBadge: {
     display: 'inline-flex',
@@ -632,12 +675,12 @@ const styles = {
     gap: '6px',
     padding: '4px 12px',
     borderRadius: '8px',
-    background: 'rgba(245, 158, 11, 0.2)',
-    border: '1px solid rgba(245, 158, 11, 0.5)',
-    color: '#fde047',
+    background: 'rgba(250, 247, 242, 0.16)',
+    border: '1px solid rgba(250, 247, 242, 0.35)',
+    color: '#FAF7F2',
     fontSize: '12px',
     fontWeight: '800',
-    boxShadow: '0 0 10px rgba(245, 158, 11, 0.2)',
+    boxShadow: 'none',
   },
   heroDbBadge: {
     display: 'inline-flex',
@@ -645,9 +688,9 @@ const styles = {
     gap: '8px',
     padding: '4px 12px',
     borderRadius: '8px',
-    background: 'rgba(16, 185, 129, 0.15)',
-    border: '1px solid rgba(16, 185, 129, 0.4)',
-    color: '#6ee7b7',
+    background: 'rgba(250, 247, 242, 0.14)',
+    border: '1px solid rgba(167, 243, 208, 0.45)',
+    color: '#D1FAE5',
     fontSize: '12px',
     fontWeight: '700',
   },
@@ -655,8 +698,8 @@ const styles = {
     width: '7px',
     height: '7px',
     borderRadius: '50%',
-    backgroundColor: '#10b981',
-    boxShadow: '0 0 8px #10b981',
+    backgroundColor: '#34d399',
+    boxShadow: '0 0 8px #34d399',
     animation: 'liveDotGlow 2s infinite',
   },
   heroRight: {
@@ -671,20 +714,20 @@ const styles = {
     alignItems: 'center',
     gap: '10px',
     padding: '14px 26px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
-    border: '1px solid #fef08a',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #FAF7F2 65%, #F3E5D0 100%)',
+    border: '1px solid rgba(250, 247, 242, 0.9)',
     borderRadius: '14px',
     fontSize: '14px',
     fontWeight: '900',
-    color: '#070a12',
+    color: '#6B0F2A',
     letterSpacing: '0.3px',
-    boxShadow: '0 0 28px rgba(212, 175, 55, 0.45), 0 6px 16px rgba(0, 0, 0, 0.7)',
+    boxShadow: '0 10px 24px rgba(42, 4, 15, 0.35)',
     transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
   },
   autoSyncNote: {
     fontSize: '11px',
     fontWeight: '600',
-    color: '#94a3b8',
+    color: '#F3E5D0',
     letterSpacing: '0.4px',
   },
   errorAlert: {
@@ -692,10 +735,10 @@ const styles = {
     alignItems: 'center',
     gap: '10px',
     padding: '14px 18px',
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    border: '1px solid rgba(239, 68, 68, 0.4)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.3)',
     borderRadius: '12px',
-    color: '#fca5a5',
+    color: '#B91C1C',
     fontSize: '13.5px',
   },
   summaryGrid: {
@@ -709,10 +752,10 @@ const styles = {
     gap: '26px',
   },
   darkCard: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '18px',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
-    boxShadow: '0 12px 32px rgba(0, 0, 0, 0.6), 0 0 15px rgba(212, 175, 55, 0.05)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
+    boxShadow: '0 8px 26px rgba(74, 9, 27, 0.07)',
     padding: '26px',
     display: 'flex',
     flexDirection: 'column',
@@ -734,8 +777,8 @@ const styles = {
     width: '42px',
     height: '42px',
     borderRadius: '12px',
-    background: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    background: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -743,41 +786,41 @@ const styles = {
   cardTitle: {
     fontSize: '17px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
     letterSpacing: '-0.3px',
   },
   cardSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   filterPills: {
     display: 'flex',
     gap: '6px',
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    backgroundColor: '#FAF7F2',
     padding: '4px',
     borderRadius: '10px',
-    border: '1px solid rgba(212, 175, 55, 0.15)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
   },
   filterBtn: {
     padding: '5px 12px',
     fontSize: '12px',
     fontWeight: '700',
     borderRadius: '7px',
-    color: '#94a3b8',
+    color: '#6E5860',
     transition: 'all 0.18s ease',
   },
   filterBtnActive: {
-    background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.3) 0%, rgba(180, 83, 9, 0.25) 100%)',
-    color: '#fef08a',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
-    boxShadow: '0 0 10px rgba(212, 175, 55, 0.2)',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
+    color: '#FAF7F2',
+    border: '1px solid #6B0F2A',
+    boxShadow: '0 2px 8px rgba(107, 15, 42, 0.22)',
   },
   goldCountBadge: {
     fontSize: '11.5px',
     fontWeight: '800',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    color: '#fef08a',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    color: '#6B0F2A',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     padding: '4px 12px',
     borderRadius: '9999px',
   },
@@ -792,20 +835,21 @@ const styles = {
   },
   th: {
     padding: '12px 14px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
-    color: '#d4af37',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.18)',
+    backgroundColor: '#FAF7F2',
+    color: '#6B0F2A',
     fontWeight: '800',
     fontSize: '11px',
     textTransform: 'uppercase',
     letterSpacing: '0.8px',
   },
   tr: {
-    borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.08)',
     transition: 'background-color 0.15s ease',
   },
   td: {
     padding: '14px',
-    color: '#cbd5e1',
+    color: '#4A353D',
   },
   tdRoom: {
     padding: '14px',
@@ -813,34 +857,34 @@ const styles = {
   roomBadge: {
     display: 'inline-flex',
     padding: '4px 10px',
-    background: 'rgba(212, 175, 55, 0.15)',
+    background: 'rgba(107, 15, 42, 0.08)',
     borderRadius: '8px',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
   },
   roomNum: {
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '13px',
   },
   tdCategory: {
     padding: '14px',
     fontWeight: '600',
-    color: '#f8fafc',
+    color: '#231419',
   },
   tdPrice: {
     padding: '14px',
     fontWeight: '800',
-    color: '#fde047',
+    color: '#6B0F2A',
   },
   perNight: {
     fontSize: '11px',
     fontWeight: '400',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   emptyTd: {
     padding: '36px',
     textAlign: 'center',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   statusTag: {
     display: 'inline-flex',
@@ -864,9 +908,9 @@ const styles = {
   },
   categoryCard: {
     padding: '18px',
-    backgroundColor: 'rgba(255, 255, 255, 0.02)',
+    backgroundColor: '#FAF7F2',
     borderRadius: '14px',
-    border: '1px solid rgba(212, 175, 55, 0.18)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     display: 'flex',
     flexDirection: 'column',
     gap: '12px',
@@ -881,11 +925,11 @@ const styles = {
   categoryName: {
     fontSize: '15px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   categoryDesc: {
     fontSize: '12.5px',
-    color: '#94a3b8',
+    color: '#6E5860',
     marginTop: '3px',
     lineHeight: '1.4',
   },
@@ -897,12 +941,12 @@ const styles = {
     display: 'block',
     fontSize: '18px',
     fontWeight: '900',
-    color: '#fde047',
-    textShadow: '0 0 10px rgba(212, 175, 55, 0.3)',
+    color: '#6B0F2A',
+    textShadow: 'none',
   },
   priceDuration: {
     fontSize: '10.5px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   amenitiesContainer: {
     display: 'flex',
@@ -914,9 +958,9 @@ const styles = {
     fontWeight: '600',
     padding: '3px 9px',
     borderRadius: '6px',
-    backgroundColor: 'rgba(212, 175, 55, 0.1)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
-    color: '#fef08a',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
+    color: '#6B0F2A',
   },
   securityNote: {
     display: 'flex',
@@ -924,9 +968,9 @@ const styles = {
     gap: '8px',
     padding: '12px 16px',
     borderRadius: '10px',
-    backgroundColor: 'rgba(212, 175, 55, 0.08)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
-    color: '#fef08a',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
   },

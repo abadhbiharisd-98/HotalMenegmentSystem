@@ -423,27 +423,27 @@ export default function Payroll() {
   const renderStatusBadge = (status, paymentStatus) => {
     if (paymentStatus === 'paid' || status === 'paid') {
       return (
-        <span style={{ ...styles.badge, backgroundColor: 'rgba(74, 222, 128, 0.15)', color: '#4ade80', borderColor: 'rgba(74, 222, 128, 0.3)' }}>
+        <span style={{ ...styles.badge, backgroundColor: 'rgba(21, 128, 61, 0.1)', color: '#15803D', borderColor: 'rgba(21, 128, 61, 0.28)' }}>
           <CheckCircle2 size={12} style={{ marginRight: '4px' }} /> Paid
         </span>
       )
     }
     if (paymentStatus === 'partially_paid' || status === 'partially_paid') {
       return (
-        <span style={{ ...styles.badge, backgroundColor: 'rgba(251, 191, 36, 0.15)', color: '#fbbf24', borderColor: 'rgba(251, 191, 36, 0.3)' }}>
+        <span style={{ ...styles.badge, backgroundColor: 'rgba(180, 83, 9, 0.1)', color: '#B45309', borderColor: 'rgba(180, 83, 9, 0.28)' }}>
           <Clock size={12} style={{ marginRight: '4px' }} /> Partially Paid
         </span>
       )
     }
     if (status === 'approved') {
       return (
-        <span style={{ ...styles.badge, backgroundColor: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.3)' }}>
+        <span style={{ ...styles.badge, backgroundColor: 'rgba(29, 78, 216, 0.1)', color: '#1D4ED8', borderColor: 'rgba(29, 78, 216, 0.28)' }}>
           <ShieldCheck size={12} style={{ marginRight: '4px' }} /> Approved (Unpaid)
         </span>
       )
     }
     return (
-      <span style={{ ...styles.badge, backgroundColor: 'rgba(148, 163, 184, 0.15)', color: '#94a3b8', borderColor: 'rgba(148, 163, 184, 0.3)' }}>
+      <span style={{ ...styles.badge, backgroundColor: 'rgba(110, 88, 96, 0.1)', color: '#6E5860', borderColor: 'rgba(110, 88, 96, 0.28)' }}>
         Draft
       </span>
     )
@@ -453,8 +453,8 @@ export default function Payroll() {
     <div style={styles.container}>
       {/* Toast */}
       {toast && (
-        <div style={{ ...styles.toast, borderColor: toast.type === 'error' ? '#ef4444' : '#4ade80' }}>
-          {toast.type === 'error' ? <AlertCircle size={18} color="#ef4444" /> : <CheckCircle2 size={18} color="#4ade80" />}
+        <div style={{ ...styles.toast, backgroundColor: toast.type === 'error' ? '#B91C1C' : '#15803D', borderColor: toast.type === 'error' ? '#991B1B' : '#166534' }}>
+          {toast.type === 'error' ? <AlertCircle size={18} color="#FFFFFF" /> : <CheckCircle2 size={18} color="#FFFFFF" />}
           <span>{toast.message}</span>
         </div>
       )}
@@ -464,8 +464,8 @@ export default function Payroll() {
         <div>
           <div style={styles.headerSubtitle}>
             <span>HUMAN RESOURCES & COMPENSATION</span>
-            <span style={{ color: '#d4af37' }}>•</span>
-            <span style={{ color: '#fef08a' }}>GITA DEVI HOTEL</span>
+            <span style={{ color: '#F3E5D0' }}>•</span>
+            <span style={{ color: '#FAF7F2' }}>GITA DEVI HOTEL</span>
           </div>
           <h1 style={styles.headerTitle}>Staff Payroll & Salary Management</h1>
         </div>
@@ -473,7 +473,7 @@ export default function Payroll() {
         {/* Month & Year Selectors */}
         <div style={styles.headerActions}>
           <div style={styles.selectorGroup}>
-            <Calendar size={16} color="#d4af37" />
+            <Calendar size={16} color="#F3E5D0" />
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(parseInt(e.target.value, 10))}
@@ -516,7 +516,7 @@ export default function Payroll() {
             style={styles.refreshBtn}
             title="Export Payroll Excel (.xlsx)"
           >
-            <FileSpreadsheet size={16} color="#4ade80" />
+            <FileSpreadsheet size={16} color="#D1FAE5" />
           </button>
 
           <button
@@ -540,7 +540,7 @@ export default function Payroll() {
             style={styles.refreshBtn}
             title="Export Payroll PDF"
           >
-            <Download size={16} color="#fde047" />
+            <Download size={16} color="#FAF7F2" />
           </button>
 
           <button
@@ -557,7 +557,7 @@ export default function Payroll() {
       <div style={styles.kpiGrid}>
         <div style={styles.kpiCard}>
           <div style={styles.kpiLabel}>TOTAL PAYROLL ({MONTH_NAMES[selectedMonth - 1].toUpperCase()})</div>
-          <div style={{ ...styles.kpiValue, color: '#fef08a' }}>
+          <div style={{ ...styles.kpiValue, color: '#6B0F2A' }}>
             ₹{stats.totalMonthlyPayroll.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
           </div>
           <div style={styles.kpiMeta}>Gross compensation liability</div>
@@ -565,7 +565,7 @@ export default function Payroll() {
 
         <div style={styles.kpiCard}>
           <div style={styles.kpiLabel}>TOTAL SALARY DISBURSED</div>
-          <div style={{ ...styles.kpiValue, color: '#4ade80' }}>
+          <div style={{ ...styles.kpiValue, color: '#15803D' }}>
             ₹{stats.totalPaidSalary.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
           </div>
           <div style={styles.kpiMeta}>{stats.countPaid} employee(s) fully settled</div>
@@ -573,7 +573,7 @@ export default function Payroll() {
 
         <div style={styles.kpiCard}>
           <div style={styles.kpiLabel}>PENDING SALARY LIABILITY</div>
-          <div style={{ ...styles.kpiValue, color: stats.pendingSalary > 0 ? '#fbbf24' : '#94a3b8' }}>
+          <div style={{ ...styles.kpiValue, color: stats.pendingSalary > 0 ? '#B45309' : '#6E5860' }}>
             ₹{stats.pendingSalary.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
           </div>
           <div style={styles.kpiMeta}>{stats.countUnpaid + stats.countPartiallyPaid} pending disbursements</div>
@@ -581,8 +581,8 @@ export default function Payroll() {
 
         <div style={styles.kpiCard}>
           <div style={styles.kpiLabel}>PROCESSED EMPLOYEES</div>
-          <div style={{ ...styles.kpiValue, color: '#38bdf8' }}>
-            {stats.processedEmployees} <span style={{ fontSize: '14px', color: '#94a3b8' }}>/ {stats.totalActiveStaff}</span>
+          <div style={{ ...styles.kpiValue, color: '#1D4ED8' }}>
+            {stats.processedEmployees} <span style={{ fontSize: '14px', color: '#6E5860' }}>/ {stats.totalActiveStaff}</span>
           </div>
           <div style={styles.kpiMeta}>{stats.countDraft} drafts, {stats.countApproved} approved</div>
         </div>
@@ -671,8 +671,8 @@ export default function Payroll() {
           <div style={styles.tableCard}>
             {previewLoading ? (
               <div style={styles.loadingCell}>
-                <RefreshCw size={24} color="#d4af37" className="animate-spin" />
-                <p style={{ marginTop: '12px', color: '#94a3b8' }}>Calculating attendance and salary preview...</p>
+                <RefreshCw size={24} color="#6B0F2A" className="animate-spin" />
+                <p style={{ marginTop: '12px', color: '#6E5860' }}>Calculating attendance and salary preview...</p>
               </div>
             ) : (
               <div style={{ overflowX: 'auto' }}>
@@ -700,56 +700,56 @@ export default function Payroll() {
                       previewList.map((item) => (
                         <tr key={item.staffId} style={styles.tr}>
                           <td style={styles.td}>
-                            <div style={{ fontWeight: '600', color: '#ffffff' }}>{item.fullName}</div>
+                            <div style={{ fontWeight: '600', color: '#231419' }}>{item.fullName}</div>
                             <div style={styles.subText}>
-                              {item.employeeId} • {item.department} • <span style={{ color: '#d4af37' }}>{item.designation}</span>
+                              {item.employeeId} • {item.department} • <span style={{ color: '#6B0F2A', fontWeight: '600' }}>{item.designation}</span>
                             </div>
                           </td>
 
                           <td style={styles.td}>
-                            <strong style={{ color: '#fef08a' }}>₹{item.basicSalary.toLocaleString('en-IN')}</strong>
+                            <strong style={{ color: '#6B0F2A' }}>₹{item.basicSalary.toLocaleString('en-IN')}</strong>
                             <div style={styles.subText}>₹{item.perDaySalary}/day</div>
                           </td>
 
                           <td style={styles.td}>
                             <div style={styles.attSummaryStrip}>
-                              <span style={{ color: '#4ade80' }} title="Present Days">P: {item.presentDays}</span>
-                              <span style={{ color: '#ef4444' }} title="Absent Days">A: {item.absentDays}</span>
-                              <span style={{ color: '#fbbf24' }} title="Half Days">HD: {item.halfDays}</span>
-                              <span style={{ color: '#38bdf8' }} title="Paid Leave">L: {item.paidLeaveDays}</span>
+                              <span style={{ color: '#15803D' }} title="Present Days">P: {item.presentDays}</span>
+                              <span style={{ color: '#B91C1C' }} title="Absent Days">A: {item.absentDays}</span>
+                              <span style={{ color: '#B45309' }} title="Half Days">HD: {item.halfDays}</span>
+                              <span style={{ color: '#1D4ED8' }} title="Paid Leave">L: {item.paidLeaveDays}</span>
                             </div>
                           </td>
 
                           <td style={styles.td}>
-                            <strong style={{ color: '#ffffff' }}>{item.payableDays}</strong>
-                            <span style={{ color: '#94a3b8', fontSize: '11px' }}> / {item.totalMonthDays} d</span>
+                            <strong style={{ color: '#231419' }}>{item.payableDays}</strong>
+                            <span style={{ color: '#6E5860', fontSize: '11px' }}> / {item.totalMonthDays} d</span>
                           </td>
 
                           <td style={styles.td}>
                             {item.absenceDeduction > 0 ? (
-                              <span style={{ color: '#ef4444', fontWeight: '600' }}>
+                              <span style={{ color: '#B91C1C', fontWeight: '600' }}>
                                 -₹{item.absenceDeduction.toLocaleString('en-IN')}
                               </span>
                             ) : (
-                              <span style={{ color: '#94a3b8' }}>₹0.00</span>
+                              <span style={{ color: '#6E5860' }}>₹0.00</span>
                             )}
                           </td>
 
                           <td style={styles.td}>
                             {item.overtimeHours > 0 ? (
                               <div>
-                                <span style={{ color: '#4ade80', fontWeight: '600' }}>
+                                <span style={{ color: '#15803D', fontWeight: '600' }}>
                                   +₹{item.overtimePay.toLocaleString('en-IN')}
                                 </span>
                                 <div style={styles.subText}>{item.overtimeHours} hrs</div>
                               </div>
                             ) : (
-                              <span style={{ color: '#94a3b8' }}>0 hrs</span>
+                              <span style={{ color: '#6E5860' }}>0 hrs</span>
                             )}
                           </td>
 
                           <td style={styles.td}>
-                            <strong style={{ color: '#4ade80', fontSize: '15px' }}>
+                            <strong style={{ color: '#15803D', fontSize: '15px' }}>
                               ₹{item.netSalary.toLocaleString('en-IN')}
                             </strong>
                           </td>
@@ -758,7 +758,7 @@ export default function Payroll() {
                             {item.isProcessed ? (
                               renderStatusBadge(item.existingPayrollStatus, item.existingPaymentStatus)
                             ) : (
-                              <span style={{ ...styles.badge, backgroundColor: 'rgba(251, 191, 36, 0.1)', color: '#fbbf24', borderColor: 'rgba(251, 191, 36, 0.2)' }}>
+                              <span style={{ ...styles.badge, backgroundColor: 'rgba(180, 83, 9, 0.1)', color: '#B45309', borderColor: 'rgba(180, 83, 9, 0.25)' }}>
                                 Unprocessed
                               </span>
                             )}
@@ -782,7 +782,7 @@ export default function Payroll() {
           <div style={styles.searchFilterRow}>
             {/* Search */}
             <div style={styles.searchBox}>
-              <Search size={16} color="#94a3b8" />
+              <Search size={16} color="#6E5860" />
               <input
                 type="text"
                 placeholder="Search by Employee, ID, or Payslip Number..."
@@ -835,8 +835,8 @@ export default function Payroll() {
           <div style={styles.tableCard}>
             {directoryLoading ? (
               <div style={styles.loadingCell}>
-                <RefreshCw size={24} color="#d4af37" className="animate-spin" />
-                <p style={{ marginTop: '12px', color: '#94a3b8' }}>Loading payroll records from PostgreSQL...</p>
+                <RefreshCw size={24} color="#6B0F2A" className="animate-spin" />
+                <p style={{ marginTop: '12px', color: '#6E5860' }}>Loading payroll records from PostgreSQL...</p>
               </div>
             ) : (
               <div style={{ overflowX: 'auto' }}>
@@ -869,14 +869,14 @@ export default function Payroll() {
                               style={styles.slipLinkBtn}
                               title="Click to view printable salary slip"
                             >
-                              <FileText size={13} color="#d4af37" />
+                              <FileText size={13} color="#6B0F2A" />
                               <span>{r.payslip_number}</span>
                             </button>
                             <div style={styles.subText}>{MONTH_NAMES[r.payroll_month - 1]} {r.payroll_year}</div>
                           </td>
 
                           <td style={styles.td}>
-                            <div style={{ fontWeight: '600', color: '#ffffff' }}>{r.full_name}</div>
+                            <div style={{ fontWeight: '600', color: '#231419' }}>{r.full_name}</div>
                             <div style={styles.subText}>{r.employee_id} • {r.department}</div>
                           </td>
 
@@ -886,24 +886,24 @@ export default function Payroll() {
 
                           <td style={styles.td}>
                             {parseFloat(r.total_deductions) > 0 ? (
-                              <span style={{ color: '#ef4444' }}>-₹{parseFloat(r.total_deductions).toLocaleString('en-IN')}</span>
+                              <span style={{ color: '#B91C1C' }}>-₹{parseFloat(r.total_deductions).toLocaleString('en-IN')}</span>
                             ) : (
-                              <span style={{ color: '#94a3b8' }}>₹0.00</span>
+                              <span style={{ color: '#6E5860' }}>₹0.00</span>
                             )}
                           </td>
 
                           <td style={styles.td}>
-                            <strong style={{ color: '#4ade80' }}>
+                            <strong style={{ color: '#15803D' }}>
                               ₹{parseFloat(r.net_salary).toLocaleString('en-IN')}
                             </strong>
                           </td>
 
                           <td style={styles.td}>
-                            <div style={{ color: '#ffffff', fontSize: '13px' }}>
-                              Paid: <strong style={{ color: '#4ade80' }}>₹{parseFloat(r.total_paid).toLocaleString('en-IN')}</strong>
+                            <div style={{ color: '#231419', fontSize: '13px' }}>
+                              Paid: <strong style={{ color: '#15803D' }}>₹{parseFloat(r.total_paid).toLocaleString('en-IN')}</strong>
                             </div>
                             {parseFloat(r.remaining_balance) > 0 && (
-                              <div style={{ color: '#fbbf24', fontSize: '12px' }}>
+                              <div style={{ color: '#B45309', fontSize: '12px', fontWeight: '600' }}>
                                 Due: ₹{parseFloat(r.remaining_balance).toLocaleString('en-IN')}
                               </div>
                             )}
@@ -921,28 +921,28 @@ export default function Payroll() {
                                 onClick={() => viewSalarySlip(r.id)}
                                 title="View & Print Official Salary Slip"
                               >
-                                <Eye size={14} color="#d4af37" />
+                                <Eye size={14} color="#6B0F2A" />
                               </button>
 
                               {/* Approve (if draft) */}
                               {r.status === 'draft' && (
                                 <button
-                                  style={{ ...styles.actionBtn, backgroundColor: 'rgba(74, 222, 128, 0.1)', borderColor: 'rgba(74, 222, 128, 0.3)' }}
+                                  style={{ ...styles.actionBtn, backgroundColor: 'rgba(21, 128, 61, 0.1)', borderColor: 'rgba(21, 128, 61, 0.3)' }}
                                   onClick={() => handleSingleApprove(r.id)}
                                   title="Approve Payroll"
                                 >
-                                  <CheckCircle2 size={14} color="#4ade80" />
+                                  <CheckCircle2 size={14} color="#15803D" />
                                 </button>
                               )}
 
                               {/* Record Payment (if approved & balance > 0) */}
                               {r.status !== 'draft' && parseFloat(r.remaining_balance) > 0 && (
                                 <button
-                                  style={{ ...styles.actionBtn, backgroundColor: 'rgba(56, 189, 248, 0.1)', borderColor: 'rgba(56, 189, 248, 0.3)' }}
+                                  style={{ ...styles.actionBtn, backgroundColor: 'rgba(29, 78, 216, 0.08)', borderColor: 'rgba(29, 78, 216, 0.28)' }}
                                   onClick={() => openPaymentModal(r)}
                                   title="Disburse / Record Salary Payment"
                                 >
-                                  <CreditCard size={14} color="#38bdf8" />
+                                  <CreditCard size={14} color="#1D4ED8" />
                                 </button>
                               )}
 
@@ -953,18 +953,18 @@ export default function Payroll() {
                                   onClick={() => openAdjustmentModal(r)}
                                   title="Authorized Post-Finalization Adjustment"
                                 >
-                                  <Sliders size={14} color="#fef08a" />
+                                  <Sliders size={14} color="#B45309" />
                                 </button>
                               )}
 
                               {/* Delete Draft */}
                               {r.status === 'draft' && (
                                 <button
-                                  style={{ ...styles.actionBtn, borderColor: 'rgba(239, 68, 68, 0.3)' }}
+                                  style={{ ...styles.actionBtn, borderColor: 'rgba(185, 28, 28, 0.28)' }}
                                   onClick={() => handleDeleteDraft(r.id)}
                                   title="Delete Draft Payroll"
                                 >
-                                  <Trash2 size={14} color="#ef4444" />
+                                  <Trash2 size={14} color="#B91C1C" />
                                 </button>
                               )}
                             </div>
@@ -980,7 +980,7 @@ export default function Payroll() {
             {/* Pagination */}
             {directoryTotal > pageSize && (
               <div style={styles.paginationRow}>
-                <span style={{ fontSize: '13px', color: '#94a3b8' }}>
+                <span style={{ fontSize: '13px', color: '#6E5860' }}>
                   Showing {(currentPage - 1) * pageSize + 1} - {Math.min(currentPage * pageSize, directoryTotal)} of {directoryTotal} records
                 </span>
 
@@ -1013,7 +1013,7 @@ export default function Payroll() {
       {activeTab === 'profile' && (
         <div style={styles.contentSection}>
           <div style={styles.profileSelectRow}>
-            <label style={{ color: '#d4af37', fontSize: '14px', fontWeight: '600' }}>
+            <label style={{ color: '#6B0F2A', fontSize: '14px', fontWeight: '700' }}>
               Select Staff Member:
             </label>
             <select
@@ -1031,8 +1031,8 @@ export default function Payroll() {
 
           {historyLoading ? (
             <div style={styles.loadingCell}>
-              <RefreshCw size={24} color="#d4af37" className="animate-spin" />
-              <p style={{ marginTop: '12px', color: '#94a3b8' }}>Loading individual salary history...</p>
+              <RefreshCw size={24} color="#6B0F2A" className="animate-spin" />
+              <p style={{ marginTop: '12px', color: '#6E5860' }}>Loading individual salary history...</p>
             </div>
           ) : staffHistoryData ? (
             <div>
@@ -1042,30 +1042,30 @@ export default function Payroll() {
                   {(staffHistoryData.staff.full_name || 'S').substring(0, 2).toUpperCase()}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <h3 style={{ fontSize: '20px', color: '#ffffff', margin: '0 0 4px 0' }}>
+                  <h3 style={{ fontSize: '20px', color: '#231419', margin: '0 0 4px 0' }}>
                     {staffHistoryData.staff.full_name}
                   </h3>
-                  <div style={{ color: '#94a3b8', fontSize: '13px' }}>
-                    {staffHistoryData.staff.employee_id} • <span style={{ color: '#fef08a' }}>{staffHistoryData.staff.designation}</span> • <span style={{ color: '#38bdf8' }}>{staffHistoryData.staff.department}</span>
+                  <div style={{ color: '#6E5860', fontSize: '13px' }}>
+                    {staffHistoryData.staff.employee_id} • <span style={{ color: '#6B0F2A', fontWeight: '700' }}>{staffHistoryData.staff.designation}</span> • <span style={{ color: '#1D4ED8', fontWeight: '600' }}>{staffHistoryData.staff.department}</span>
                   </div>
                 </div>
 
                 <div style={styles.empStatsGroup}>
                   <div style={styles.empStatPill}>
                     <span style={styles.empStatLabel}>LIFETIME NET EARNED</span>
-                    <strong style={{ color: '#4ade80', fontSize: '18px' }}>
+                    <strong style={{ color: '#15803D', fontSize: '18px' }}>
                       ₹{staffHistoryData.summary.lifetimeEarned.toLocaleString('en-IN')}
                     </strong>
                   </div>
                   <div style={styles.empStatPill}>
                     <span style={styles.empStatLabel}>TOTAL DISBURSED</span>
-                    <strong style={{ color: '#38bdf8', fontSize: '18px' }}>
+                    <strong style={{ color: '#1D4ED8', fontSize: '18px' }}>
                       ₹{staffHistoryData.summary.lifetimePaid.toLocaleString('en-IN')}
                     </strong>
                   </div>
                   <div style={styles.empStatPill}>
                     <span style={styles.empStatLabel}>OUTSTANDING</span>
-                    <strong style={{ color: staffHistoryData.summary.currentOutstanding > 0 ? '#fbbf24' : '#94a3b8', fontSize: '18px' }}>
+                    <strong style={{ color: staffHistoryData.summary.currentOutstanding > 0 ? '#B45309' : '#6E5860', fontSize: '18px' }}>
                       ₹{staffHistoryData.summary.currentOutstanding.toLocaleString('en-IN')}
                     </strong>
                   </div>
@@ -1074,9 +1074,9 @@ export default function Payroll() {
 
               {/* History Table */}
               <div style={styles.tableCard}>
-                <div style={{ padding: '16px 20px', borderBottom: '1px solid rgba(212, 175, 55, 0.15)', display: 'flex', justifyContent: 'space-between' }}>
-                  <h3 style={{ margin: 0, color: '#fef08a', fontSize: '16px' }}>Monthly Salary Slips Ledger</h3>
-                  <span style={{ fontSize: '13px', color: '#94a3b8' }}>Total {staffHistoryData.history.length} Payslips</span>
+                <div style={{ padding: '16px 20px', borderBottom: '1px solid rgba(107, 15, 42, 0.14)', display: 'flex', justifyContent: 'space-between', backgroundColor: '#FAF7F2' }}>
+                  <h3 style={{ margin: 0, color: '#6B0F2A', fontSize: '16px' }}>Monthly Salary Slips Ledger</h3>
+                  <span style={{ fontSize: '13px', color: '#6E5860' }}>Total {staffHistoryData.history.length} Payslips</span>
                 </div>
 
                 <div style={{ overflowX: 'auto' }}>
@@ -1102,20 +1102,20 @@ export default function Payroll() {
                         staffHistoryData.history.map((h) => (
                           <tr key={h.id} style={styles.tr}>
                             <td style={styles.td}>
-                              <strong style={{ color: '#ffffff' }}>{MONTH_NAMES[h.payroll_month - 1]} {h.payroll_year}</strong>
+                              <strong style={{ color: '#231419' }}>{MONTH_NAMES[h.payroll_month - 1]} {h.payroll_year}</strong>
                             </td>
                             <td style={styles.td}>{h.payslip_number}</td>
                             <td style={styles.td}>₹{parseFloat(h.basic_salary).toLocaleString('en-IN')}</td>
                             <td style={styles.td}>₹{(parseFloat(h.allowances) + parseFloat(h.bonus) + parseFloat(h.overtime_pay)).toLocaleString('en-IN')}</td>
-                            <td style={styles.td}><span style={{ color: '#ef4444' }}>-₹{parseFloat(h.total_deductions).toLocaleString('en-IN')}</span></td>
-                            <td style={styles.td}><strong style={{ color: '#4ade80' }}>₹{parseFloat(h.net_salary).toLocaleString('en-IN')}</strong></td>
+                            <td style={styles.td}><span style={{ color: '#B91C1C' }}>-₹{parseFloat(h.total_deductions).toLocaleString('en-IN')}</span></td>
+                            <td style={styles.td}><strong style={{ color: '#15803D' }}>₹{parseFloat(h.net_salary).toLocaleString('en-IN')}</strong></td>
                             <td style={styles.td}>{renderStatusBadge(h.status, h.payment_status)}</td>
                             <td style={{ ...styles.td, textAlign: 'right' }}>
                               <button
                                 style={styles.slipLinkBtn}
                                 onClick={() => viewSalarySlip(h.id)}
                               >
-                                <Eye size={14} color="#d4af37" />
+                                <Eye size={14} color="#6B0F2A" />
                                 <span>View Slip</span>
                               </button>
                             </td>
@@ -1139,28 +1139,28 @@ export default function Payroll() {
           <div style={styles.modalBox} onClick={(e) => e.stopPropagation()}>
             <div style={styles.modalHeader}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={styles.modalIconBox}><Banknote size={20} color="#4ade80" /></div>
+                <div style={styles.modalIconBox}><Banknote size={20} color="#15803D" /></div>
                 <div>
                   <h3 style={styles.modalTitle}>Record Salary Payment</h3>
                   <div style={styles.subText}>{payingRecord.full_name} ({payingRecord.payslip_number})</div>
                 </div>
               </div>
-              <button style={styles.closeBtn} onClick={() => setIsPayModalOpen(false)}><X size={18} color="#94a3b8" /></button>
+              <button style={styles.closeBtn} onClick={() => setIsPayModalOpen(false)}><X size={18} color="#6E5860" /></button>
             </div>
 
             <form onSubmit={handlePaymentSubmit} style={{ padding: '20px' }}>
               <div style={styles.modalBalanceStrip}>
                 <div>
                   <div style={styles.subText}>Net Payable</div>
-                  <div style={{ color: '#ffffff', fontWeight: 'bold' }}>₹{parseFloat(payingRecord.net_salary).toLocaleString('en-IN')}</div>
+                  <div style={{ color: '#231419', fontWeight: 'bold' }}>₹{parseFloat(payingRecord.net_salary).toLocaleString('en-IN')}</div>
                 </div>
                 <div>
                   <div style={styles.subText}>Paid So Far</div>
-                  <div style={{ color: '#4ade80', fontWeight: 'bold' }}>₹{parseFloat(payingRecord.total_paid).toLocaleString('en-IN')}</div>
+                  <div style={{ color: '#15803D', fontWeight: 'bold' }}>₹{parseFloat(payingRecord.total_paid).toLocaleString('en-IN')}</div>
                 </div>
                 <div>
                   <div style={styles.subText}>Outstanding Balance</div>
-                  <div style={{ color: '#fef08a', fontWeight: 'bold', fontSize: '16px' }}>₹{parseFloat(payingRecord.remaining_balance).toLocaleString('en-IN')}</div>
+                  <div style={{ color: '#6B0F2A', fontWeight: 'bold', fontSize: '16px' }}>₹{parseFloat(payingRecord.remaining_balance).toLocaleString('en-IN')}</div>
                 </div>
               </div>
 
@@ -1231,13 +1231,13 @@ export default function Payroll() {
           <div style={styles.modalBox} onClick={(e) => e.stopPropagation()}>
             <div style={styles.modalHeader}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={styles.modalIconBox}><Sliders size={20} color="#fef08a" /></div>
+                <div style={styles.modalIconBox}><Sliders size={20} color="#6B0F2A" /></div>
                 <div>
                   <h3 style={styles.modalTitle}>Authorized Payroll Adjustment</h3>
                   <div style={styles.subText}>{adjRecord.full_name} ({adjRecord.payslip_number})</div>
                 </div>
               </div>
-              <button style={styles.closeBtn} onClick={() => setIsAdjModalOpen(false)}><X size={18} color="#94a3b8" /></button>
+              <button style={styles.closeBtn} onClick={() => setIsAdjModalOpen(false)}><X size={18} color="#6E5860" /></button>
             </div>
 
             <form onSubmit={handleAdjustmentSubmit} style={{ padding: '20px' }}>
@@ -1303,15 +1303,15 @@ export default function Payroll() {
                 </button>
               </div>
               <button style={styles.closeBtn} onClick={() => setIsSlipModalOpen(false)}>
-                <X size={20} color="#94a3b8" />
+                <X size={20} color="#F3E5D0" />
               </button>
             </div>
 
             <div style={styles.slipModalContent} ref={printAreaRef}>
               {slipLoading || !slipData ? (
                 <div style={styles.loadingCell}>
-                  <RefreshCw size={24} color="#d4af37" className="animate-spin" />
-                  <p style={{ marginTop: '12px', color: '#94a3b8' }}>Generating official salary slip folio...</p>
+                  <RefreshCw size={24} color="#6B0F2A" className="animate-spin" />
+                  <p style={{ marginTop: '12px', color: '#6E5860' }}>Generating official salary slip folio...</p>
                 </div>
               ) : (
                 <div className="printable-salary-slip" style={styles.salarySlipPaper}>
@@ -1486,9 +1486,9 @@ export default function Payroll() {
 const styles = {
   container: {
     padding: '24px',
-    backgroundColor: '#060913',
+    backgroundColor: '#FAF7F2',
     minHeight: '100vh',
-    color: '#ffffff',
+    color: '#231419',
     fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   toast: {
@@ -1500,17 +1500,22 @@ const styles = {
     alignItems: 'center',
     gap: '12px',
     padding: '14px 20px',
-    backgroundColor: '#10172a',
+    backgroundColor: '#15803D',
     border: '1px solid',
     borderRadius: '10px',
-    boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
+    boxShadow: '0 10px 25px rgba(74, 9, 27, 0.25)',
     color: '#ffffff',
     fontSize: '14px',
   },
   header: {
     display: 'flex',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
+    padding: '24px 28px',
+    borderRadius: '18px',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 55%, #4A091B 100%)',
+    border: '1px solid rgba(243, 229, 208, 0.3)',
+    boxShadow: '0 16px 32px rgba(74, 9, 27, 0.28)',
     flexWrap: 'wrap',
     gap: '16px',
     marginBottom: '24px',
@@ -1521,34 +1526,35 @@ const styles = {
     gap: '8px',
     fontSize: '11px',
     letterSpacing: '1px',
-    color: '#94a3b8',
+    color: '#F3E5D0',
     fontWeight: '700',
     marginBottom: '4px',
   },
   headerTitle: {
-    fontSize: '28px',
+    fontSize: '26px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#FAF7F2',
     margin: 0,
   },
   headerActions: {
     display: 'flex',
     alignItems: 'center',
     gap: '12px',
+    flexWrap: 'wrap',
   },
   selectorGroup: {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     padding: '6px 12px',
     borderRadius: '8px',
   },
   select: {
     backgroundColor: 'transparent',
     border: 'none',
-    color: '#ffffff',
+    color: '#FAF7F2',
     fontSize: '14px',
     fontWeight: '600',
     outline: 'none',
@@ -1560,10 +1566,10 @@ const styles = {
     justifyContent: 'center',
     width: '38px',
     height: '38px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '8px',
-    color: '#d4af37',
+    color: '#FAF7F2',
     cursor: 'pointer',
   },
   kpiGrid: {
@@ -1573,15 +1579,16 @@ const styles = {
     marginBottom: '24px',
   },
   kpiCard: {
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '12px',
     padding: '20px',
+    boxShadow: '0 4px 16px rgba(74, 9, 27, 0.05)',
   },
   kpiLabel: {
     fontSize: '11px',
     fontWeight: '700',
-    color: '#94a3b8',
+    color: '#6E5860',
     letterSpacing: '0.8px',
     marginBottom: '8px',
   },
@@ -1592,12 +1599,12 @@ const styles = {
   },
   kpiMeta: {
     fontSize: '12px',
-    color: '#64748b',
+    color: '#6E5860',
   },
   tabNav: {
     display: 'flex',
     gap: '12px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.16)',
     marginBottom: '24px',
     overflowX: 'auto',
   },
@@ -1609,16 +1616,17 @@ const styles = {
     backgroundColor: 'transparent',
     border: 'none',
     borderBottom: '2px solid transparent',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontSize: '14px',
     fontWeight: '600',
     cursor: 'pointer',
     transition: 'all 0.2s',
   },
   tabBtnActive: {
-    color: '#d4af37',
-    borderBottom: '2px solid #d4af37',
-    backgroundColor: 'rgba(212, 175, 55, 0.05)',
+    color: '#6B0F2A',
+    borderBottom: '2px solid #6B0F2A',
+    backgroundColor: 'rgba(107, 15, 42, 0.06)',
+    fontWeight: '700',
   },
   contentSection: {
     display: 'flex',
@@ -1635,12 +1643,12 @@ const styles = {
   sectionTitle: {
     fontSize: '18px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#231419',
     margin: '0 0 4px 0',
   },
   sectionSubtitle: {
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
     margin: 0,
   },
   generateBtn: {
@@ -1648,24 +1656,25 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 18px',
-    backgroundColor: '#d4af37',
-    color: '#060913',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
+    color: '#FAF7F2',
     border: 'none',
     borderRadius: '8px',
     fontWeight: '700',
     fontSize: '14px',
     cursor: 'pointer',
+    boxShadow: '0 4px 12px rgba(107, 15, 42, 0.22)',
   },
   batchApproveBtn: {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
     padding: '10px 16px',
-    backgroundColor: 'rgba(74, 222, 128, 0.15)',
-    color: '#4ade80',
-    border: '1px solid rgba(74, 222, 128, 0.3)',
+    backgroundColor: 'rgba(21, 128, 61, 0.1)',
+    color: '#15803D',
+    border: '1px solid rgba(21, 128, 61, 0.28)',
     borderRadius: '8px',
-    fontWeight: '600',
+    fontWeight: '700',
     fontSize: '13px',
     cursor: 'pointer',
   },
@@ -1676,18 +1685,18 @@ const styles = {
   },
   deptPill: {
     padding: '6px 14px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.15)',
-    color: '#94a3b8',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
+    color: '#4A353D',
     borderRadius: '20px',
     fontSize: '12px',
     fontWeight: '500',
     cursor: 'pointer',
   },
   deptPillActive: {
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    borderColor: '#d4af37',
-    color: '#fef08a',
+    backgroundColor: '#6B0F2A',
+    borderColor: '#6B0F2A',
+    color: '#FAF7F2',
     fontWeight: '700',
   },
   searchFilterRow: {
@@ -1701,34 +1710,36 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '10px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     padding: '10px 14px',
     borderRadius: '8px',
   },
   searchInput: {
     backgroundColor: 'transparent',
     border: 'none',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '14px',
     width: '100%',
     outline: 'none',
   },
   filterSelect: {
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
-    color: '#ffffff',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
+    color: '#231419',
     padding: '10px 14px',
     borderRadius: '8px',
     fontSize: '13px',
+    fontWeight: '600',
     outline: 'none',
     cursor: 'pointer',
   },
   tableCard: {
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '12px',
     overflow: 'hidden',
+    boxShadow: '0 6px 20px rgba(74, 9, 27, 0.05)',
   },
   table: {
     width: '100%',
@@ -1737,26 +1748,26 @@ const styles = {
   },
   th: {
     padding: '14px 18px',
-    backgroundColor: '#0a1020',
-    color: '#94a3b8',
+    backgroundColor: '#FAF7F2',
+    color: '#6B0F2A',
     fontSize: '12px',
-    fontWeight: '700',
+    fontWeight: '800',
     letterSpacing: '0.5px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.18)',
   },
   tr: {
-    borderBottom: '1px solid rgba(212, 175, 55, 0.08)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.08)',
     transition: 'background 0.15s',
   },
   td: {
     padding: '14px 18px',
     fontSize: '13px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     verticalAlign: 'middle',
   },
   subText: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     marginTop: '2px',
   },
   attSummaryStrip: {
@@ -1785,8 +1796,8 @@ const styles = {
     justifyContent: 'center',
     width: '32px',
     height: '32px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     borderRadius: '6px',
     cursor: 'pointer',
   },
@@ -1796,7 +1807,7 @@ const styles = {
     gap: '6px',
     backgroundColor: 'transparent',
     border: 'none',
-    color: '#d4af37',
+    color: '#6B0F2A',
     fontWeight: '700',
     fontSize: '13px',
     cursor: 'pointer',
@@ -1809,7 +1820,7 @@ const styles = {
   emptyCell: {
     padding: '36px',
     textAlign: 'center',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontSize: '14px',
   },
   paginationRow: {
@@ -1817,7 +1828,8 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '14px 20px',
-    borderTop: '1px solid rgba(212, 175, 55, 0.15)',
+    borderTop: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   pageBtn: {
     display: 'flex',
@@ -1825,33 +1837,34 @@ const styles = {
     justifyContent: 'center',
     width: '32px',
     height: '32px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '6px',
-    color: '#ffffff',
+    color: '#3D2830',
     cursor: 'pointer',
   },
   pageIndicator: {
     display: 'flex',
     alignItems: 'center',
     fontSize: '13px',
-    color: '#cbd5e1',
+    color: '#6B0F2A',
+    fontWeight: '700',
     padding: '0 8px',
   },
   profileSelectRow: {
     display: 'flex',
     alignItems: 'center',
     gap: '12px',
-    backgroundColor: '#10172a',
+    backgroundColor: '#FFFFFF',
     padding: '16px 20px',
     borderRadius: '12px',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
   },
   selectLarge: {
     flex: 1,
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
-    color: '#ffffff',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
+    color: '#231419',
     padding: '10px 14px',
     borderRadius: '8px',
     fontSize: '14px',
@@ -1862,22 +1875,23 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '20px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '12px',
     padding: '24px',
     flexWrap: 'wrap',
+    boxShadow: '0 4px 16px rgba(74, 9, 27, 0.05)',
   },
   empAvatar: {
     width: '56px',
     height: '56px',
     borderRadius: '12px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '2px solid #d4af37',
+    backgroundColor: '#6B0F2A',
+    border: '2px solid #6B0F2A',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    color: '#fef08a',
+    color: '#FAF7F2',
     fontSize: '20px',
     fontWeight: '800',
   },
@@ -1887,8 +1901,8 @@ const styles = {
     flexWrap: 'wrap',
   },
   empStatPill: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.15)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '8px',
     padding: '10px 16px',
     minWidth: '140px',
@@ -1897,7 +1911,7 @@ const styles = {
     display: 'block',
     fontSize: '10px',
     fontWeight: '700',
-    color: '#94a3b8',
+    color: '#6E5860',
     marginBottom: '4px',
   },
   modalOverlay: {
@@ -1906,7 +1920,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    backgroundColor: 'rgba(35, 20, 25, 0.55)',
     backdropFilter: 'blur(4px)',
     display: 'flex',
     alignItems: 'center',
@@ -1915,12 +1929,12 @@ const styles = {
     padding: '20px',
   },
   modalBox: {
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '12px',
     width: '100%',
     maxWidth: '520px',
-    boxShadow: '0 20px 50px rgba(0,0,0,0.8)',
+    boxShadow: '0 20px 50px rgba(74, 9, 27, 0.24)',
     overflow: 'hidden',
   },
   modalHeader: {
@@ -1928,14 +1942,14 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '16px 20px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
-    backgroundColor: '#0a1020',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
+    backgroundColor: '#FAF7F2',
   },
   modalIconBox: {
     width: '36px',
     height: '36px',
     borderRadius: '8px',
-    backgroundColor: 'rgba(212, 175, 55, 0.1)',
+    backgroundColor: 'rgba(107, 15, 42, 0.1)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1943,7 +1957,7 @@ const styles = {
   modalTitle: {
     fontSize: '16px',
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#6B0F2A',
     margin: 0,
   },
   closeBtn: {
@@ -1955,11 +1969,11 @@ const styles = {
   modalBalanceStrip: {
     display: 'flex',
     justifyContent: 'space-between',
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FAF7F2',
     padding: '12px 16px',
     borderRadius: '8px',
     marginBottom: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.1)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
   },
   formGroup: {
     marginBottom: '16px',
@@ -1968,27 +1982,27 @@ const styles = {
     display: 'block',
     fontSize: '12px',
     fontWeight: '600',
-    color: '#cbd5e1',
+    color: '#3D2830',
     marginBottom: '6px',
   },
   formInput: {
     width: '100%',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
     padding: '10px 14px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '14px',
     outline: 'none',
     boxSizing: 'border-box',
   },
   formSelect: {
     width: '100%',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
     padding: '10px 14px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '14px',
     outline: 'none',
     cursor: 'pointer',
@@ -1996,11 +2010,11 @@ const styles = {
   },
   formTextarea: {
     width: '100%',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '8px',
     padding: '10px 14px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     boxSizing: 'border-box',
@@ -2013,27 +2027,27 @@ const styles = {
   },
   cancelBtn: {
     padding: '10px 16px',
-    backgroundColor: 'transparent',
-    border: '1px solid rgba(148, 163, 184, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '8px',
-    color: '#94a3b8',
+    color: '#3D2830',
     fontSize: '13px',
     fontWeight: '600',
     cursor: 'pointer',
   },
   submitBtn: {
     padding: '10px 20px',
-    backgroundColor: '#d4af37',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
     border: 'none',
     borderRadius: '8px',
-    color: '#060913',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '700',
     cursor: 'pointer',
   },
   slipModalBox: {
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '12px',
     width: '100%',
     maxWidth: '820px',
@@ -2047,16 +2061,16 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: '14px 20px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
-    backgroundColor: '#0a1020',
+    borderBottom: '1px solid rgba(243, 229, 208, 0.3)',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 100%)',
   },
   printActionBtn: {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
     padding: '8px 16px',
-    backgroundColor: '#d4af37',
-    color: '#060913',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
+    color: '#6B0F2A',
     border: 'none',
     borderRadius: '6px',
     fontWeight: '700',
@@ -2066,7 +2080,7 @@ const styles = {
   slipModalContent: {
     padding: '24px',
     overflowY: 'auto',
-    backgroundColor: '#060913',
+    backgroundColor: '#F4ECE4',
   },
   salarySlipPaper: {
     backgroundColor: '#ffffff',
@@ -2081,14 +2095,14 @@ const styles = {
   slipHotelTitle: {
     fontSize: '26px',
     fontWeight: '900',
-    color: '#0f172a',
+    color: '#6B0F2A',
     letterSpacing: '1px',
     margin: '0 0 2px 0',
   },
   slipHotelTagline: {
     fontSize: '12px',
     fontWeight: '700',
-    color: '#d97706',
+    color: '#831434',
     letterSpacing: '0.8px',
     marginBottom: '4px',
   },
@@ -2098,7 +2112,7 @@ const styles = {
   },
   slipDivider: {
     height: '2px',
-    backgroundColor: '#d97706',
+    backgroundColor: '#6B0F2A',
     margin: '16px 0',
   },
   slipFolioTitleRow: {
@@ -2146,8 +2160,8 @@ const styles = {
     marginBottom: '20px',
   },
   slipFinanceTh: {
-    backgroundColor: '#0f172a',
-    color: '#ffffff',
+    backgroundColor: '#6B0F2A',
+    color: '#FAF7F2',
     padding: '10px 14px',
     fontSize: '11px',
     fontWeight: '700',
@@ -2161,8 +2175,8 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#fef3c7',
-    border: '2px solid #d97706',
+    backgroundColor: '#FAF7F2',
+    border: '2px solid #6B0F2A',
     borderRadius: '8px',
     padding: '16px 20px',
     marginBottom: '24px',

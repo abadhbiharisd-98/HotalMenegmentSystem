@@ -20,12 +20,21 @@ import {
   Clock,
   Check,
   FileText,
+  LogIn,
+  LogOut,
 } from 'lucide-react'
-import { reservationAPI, guestAPI, roomAPI } from '../services/api'
+import { reservationAPI, guestAPI, roomAPI, checkInOutAPI } from '../services/api'
+import { useAuth } from '../context/useAuth'
 import SummaryCard from '../components/dashboard/SummaryCard'
 
 export default function Reservations() {
   const navigate = useNavigate()
+  const { hasPermission } = useAuth()
+  const canCreateReservation = hasPermission('reservations', 'CREATE')
+  const canEditReservation = hasPermission('reservations', 'EDIT')
+  const canDeleteReservation = hasPermission('reservations', 'DELETE')
+  const canCheckIn = hasPermission('check_in_out', 'CREATE')
+  const canCheckOut = hasPermission('check_in_out', 'EDIT')
 
   const [reservations, setReservations] = useState([])
   const [guestsList, setGuestsList] = useState([])
@@ -47,6 +56,17 @@ export default function Reservations() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isViewModalOpen, setIsViewModalOpen] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+  const [checkInTarget, setCheckInTarget] = useState(null)
+  const [checkInKeyStatus, setCheckInKeyStatus] = useState('issued')
+  const [checkInNotes, setCheckInNotes] = useState('')
+  const [checkOutTarget, setCheckOutTarget] = useState(null)
+  const [checkOutFolio, setCheckOutFolio] = useState(null)
+  const [checkOutKeyStatus, setCheckOutKeyStatus] = useState('returned')
+  const [checkOutSettleEnabled, setCheckOutSettleEnabled] = useState(true)
+  const [checkOutSettleAmount, setCheckOutSettleAmount] = useState('')
+  const [checkOutPayMethod, setCheckOutPayMethod] = useState('cash')
+  const [checkOutNotes, setCheckOutNotes] = useState('')
+  const [stayActionSubmitting, setStayActionSubmitting] = useState(false)
 
   const [selectedReservation, setSelectedReservation] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -434,6 +454,132 @@ export default function Reservations() {
     }
   }
 
+  // Open Inline Check-in Modal
+  const openInlineCheckInModal = (reservation) => {
+    if (!canCheckIn) {
+      setToast({ type: 'error', message: 'Permission denied: Missing check_in_out.CREATE permission.' })
+      return
+    }
+    if (reservation.actual_check_in && !reservation.actual_check_out) {
+      setToast({ type: 'error', message: `Reservation #${reservation.id} is already checked in.` })
+      return
+    }
+    if (reservation.room_status && reservation.room_status !== 'available') {
+      setToast({
+        type: 'error',
+        message: `Cannot check in: Room #${reservation.room_number} is currently '${reservation.room_status}'.`,
+      })
+      return
+    }
+    setCheckInTarget(reservation)
+    setCheckInKeyStatus('issued')
+    setCheckInNotes(reservation.special_requests ? `Requests: ${reservation.special_requests}` : '')
+  }
+
+  const handleConfirmInlineCheckIn = async (e) => {
+    e.preventDefault()
+    if (!checkInTarget) return
+    setStayActionSubmitting(true)
+    try {
+      await checkInOutAPI.checkIn({
+        reservationId: checkInTarget.id,
+        roomKeyStatus: checkInKeyStatus,
+        notes: checkInNotes.trim() || null,
+      })
+      setToast({
+        type: 'success',
+        message: `Guest ${checkInTarget.first_name} ${checkInTarget.last_name} checked into Room #${checkInTarget.room_number}.`,
+      })
+      setCheckInTarget(null)
+      setRefreshTrigger((prev) => prev + 1)
+    } catch (err) {
+      setToast({ type: 'error', message: err?.message || 'Check-in failed.' })
+    } finally {
+      setStayActionSubmitting(false)
+    }
+  }
+
+  // Open Inline Check-out Modal
+  const openInlineCheckOutModal = async (reservation) => {
+    if (!canCheckOut) {
+      setToast({ type: 'error', message: 'Permission denied: Missing check_in_out.EDIT permission.' })
+      return
+    }
+    const fallbackTotal = parseFloat(reservation.total_amount || 0)
+    const fallbackPaid = parseFloat(reservation.total_paid || 0)
+    const fallbackDue = Math.max(0, Math.round((fallbackTotal - fallbackPaid) * 100) / 100)
+
+    setCheckOutTarget(reservation)
+    setCheckOutFolio(null)
+    setCheckOutKeyStatus('returned')
+    setCheckOutSettleEnabled(fallbackDue > 0)
+    setCheckOutSettleAmount(fallbackDue > 0 ? fallbackDue.toFixed(2) : '0.00')
+    setCheckOutPayMethod('cash')
+    setCheckOutNotes('')
+
+    try {
+      const res = await checkInOutAPI.getFolio(reservation.id)
+      const data = res?.data || null
+      setCheckOutFolio(data)
+      if (data?.breakdown) {
+        const rem = Math.max(0, Number(data.breakdown.remainingBalance || 0))
+        setCheckOutSettleEnabled(rem > 0)
+        setCheckOutSettleAmount(rem > 0 ? rem.toFixed(2) : '0.00')
+      }
+    } catch {
+      // Fallback already populated
+    }
+  }
+
+  const handleConfirmInlineCheckOut = async (e) => {
+    e.preventDefault()
+    if (!checkOutTarget) return
+
+    const due = checkOutFolio?.breakdown
+      ? Number(checkOutFolio.breakdown.remainingBalance || 0)
+      : Math.max(
+          0,
+          Math.round((parseFloat(checkOutTarget.total_amount || 0) - parseFloat(checkOutTarget.total_paid || 0)) * 100) / 100
+        )
+
+    const payload = {
+      reservationId: checkOutTarget.id,
+      checkInOutId: checkOutTarget.check_in_out_id || undefined,
+      roomKeyStatus: checkOutKeyStatus,
+      notes: checkOutNotes.trim() || null,
+    }
+
+    if (checkOutSettleEnabled && due > 0) {
+      const settleNum = Number(checkOutSettleAmount)
+      if (!Number.isFinite(settleNum) || settleNum <= 0) {
+        setToast({ type: 'error', message: 'Enter a valid positive settlement amount.' })
+        return
+      }
+      if (Math.round(settleNum * 100) / 100 > due) {
+        setToast({ type: 'error', message: `Settlement amount cannot exceed remaining balance of ₹${due.toFixed(2)}.` })
+        return
+      }
+      payload.settlePayment = Math.round(settleNum * 100) / 100
+      payload.paymentMethod = checkOutPayMethod
+    }
+
+    setStayActionSubmitting(true)
+    try {
+      await checkInOutAPI.checkOut(payload)
+      setToast({
+        type: 'success',
+        message: `Guest ${checkOutTarget.first_name} ${checkOutTarget.last_name} checked out. Room #${checkOutTarget.room_number} is now Available.`,
+      })
+      setCheckOutTarget(null)
+      setCheckOutFolio(null)
+      setRefreshTrigger((prev) => prev + 1)
+    } catch (err) {
+      setToast({ type: 'error', message: err?.message || 'Check-out failed.' })
+    } finally {
+      setStayActionSubmitting(false)
+    }
+  }
+
   return (
     <div style={styles.container}>
       {/* Toast Alert Notification */}
@@ -441,8 +587,8 @@ export default function Reservations() {
         <div
           style={{
             ...styles.toast,
-            backgroundColor: toast.type === 'success' ? 'rgba(16, 185, 129, 0.95)' : 'rgba(239, 68, 68, 0.95)',
-            borderColor: toast.type === 'success' ? '#34d399' : '#f87171',
+            backgroundColor: toast.type === 'success' ? '#15803D' : '#B91C1C',
+            borderColor: toast.type === 'success' ? '#166534' : '#991B1B',
           }}
         >
           {toast.type === 'success' ? (
@@ -461,7 +607,7 @@ export default function Reservations() {
       <div style={styles.headerCard}>
         <div style={styles.headerLeft}>
           <div style={styles.headerBadge}>
-            <CalendarCheck size={14} color="#fef08a" />
+            <CalendarCheck size={14} color="#F3E5D0" />
             <span>RESERVATION & BOOKINGS COMMAND</span>
           </div>
           <h1 style={styles.headerTitle}>Guest Reservations Folio</h1>
@@ -471,10 +617,12 @@ export default function Reservations() {
         </div>
 
         <div style={styles.headerRight}>
-          <button style={styles.addBtn} onClick={openCreateModal}>
-            <Plus size={18} color="#070a12" />
-            <span>New Reservation</span>
-          </button>
+          {canCreateReservation && (
+            <button style={styles.addBtn} onClick={openCreateModal}>
+              <Plus size={18} color="#6B0F2A" />
+              <span>New Reservation</span>
+            </button>
+          )}
           <button
             style={styles.refreshBtn}
             onClick={handleRefresh}
@@ -483,7 +631,7 @@ export default function Reservations() {
           >
             <RefreshCw
               size={16}
-              color="#d4af37"
+              color="#FAF7F2"
               style={{ animation: refreshing ? 'spin 0.8s linear infinite' : 'none' }}
             />
             <span>{refreshing ? 'Syncing...' : 'Sync Live DB'}</span>
@@ -498,12 +646,12 @@ export default function Reservations() {
           value={metrics.total}
           subtitle="All-time booking folios"
           icon={CalendarCheck}
-          gradient="linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)"
-          bgSoft="rgba(212, 175, 55, 0.15)"
-          iconColor="#fbbf24"
+          gradient="linear-gradient(135deg, #831434 0%, #6B0F2A 100%)"
+          bgSoft="rgba(107, 15, 42, 0.1)"
+          iconColor="#6B0F2A"
           badge="Folios"
-          badgeColor="#fef08a"
-          badgeBg="rgba(212, 175, 55, 0.2)"
+          badgeColor="#6B0F2A"
+          badgeBg="rgba(107, 15, 42, 0.1)"
           loading={loading}
           delay={50}
         />
@@ -512,12 +660,12 @@ export default function Reservations() {
           value={metrics.confirmed}
           subtitle="Guaranteed advance bookings"
           icon={CheckCircle2}
-          gradient="linear-gradient(135deg, #a7f3d0 0%, #10b981 50%, #047857 100%)"
-          bgSoft="rgba(16, 185, 129, 0.15)"
-          iconColor="#34d399"
+          gradient="linear-gradient(135deg, #16A34A 0%, #15803D 100%)"
+          bgSoft="rgba(21, 128, 61, 0.1)"
+          iconColor="#15803D"
           badge={metrics.total > 0 ? `${Math.round((metrics.confirmed / metrics.total) * 100)}% Locked` : '0%'}
-          badgeColor="#6ee7b7"
-          badgeBg="rgba(16, 185, 129, 0.2)"
+          badgeColor="#15803D"
+          badgeBg="rgba(21, 128, 61, 0.1)"
           loading={loading}
           delay={100}
         />
@@ -526,12 +674,12 @@ export default function Reservations() {
           value={metrics.pending}
           subtitle="Awaiting guest confirmation"
           icon={Clock}
-          gradient="linear-gradient(135deg, #fed7aa 0%, #f59e0b 50%, #b45309 100%)"
-          bgSoft="rgba(245, 158, 11, 0.15)"
-          iconColor="#fbbf24"
+          gradient="linear-gradient(135deg, #D97706 0%, #B45309 100%)"
+          bgSoft="rgba(180, 83, 9, 0.1)"
+          iconColor="#B45309"
           badge={metrics.pending > 0 ? 'Pending' : 'All Clear'}
-          badgeColor="#fde047"
-          badgeBg="rgba(245, 158, 11, 0.2)"
+          badgeColor="#B45309"
+          badgeBg="rgba(180, 83, 9, 0.1)"
           loading={loading}
           delay={150}
         />
@@ -540,12 +688,12 @@ export default function Reservations() {
           value={`₹${metrics.totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           subtitle="Active reservation value"
           icon={IndianRupee}
-          gradient="linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)"
-          bgSoft="rgba(212, 175, 55, 0.2)"
-          iconColor="#fde047"
+          gradient="linear-gradient(135deg, #9A742E 0%, #7C5C21 100%)"
+          bgSoft="rgba(124, 92, 33, 0.1)"
+          iconColor="#7C5C21"
           badge="INR Net"
-          badgeColor="#fef08a"
-          badgeBg="rgba(212, 175, 55, 0.25)"
+          badgeColor="#7C5C21"
+          badgeBg="rgba(124, 92, 33, 0.1)"
           loading={loading}
           delay={200}
         />
@@ -554,7 +702,7 @@ export default function Reservations() {
       {/* API Error Alert if any */}
       {apiError && (
         <div style={styles.errorAlert}>
-          <AlertCircle size={18} color="#f87171" />
+          <AlertCircle size={18} color="#B91C1C" />
           <span>{apiError}</span>
           <button style={styles.retryBtn} onClick={() => setRefreshTrigger((prev) => prev + 1)}>
             Retry
@@ -565,7 +713,7 @@ export default function Reservations() {
       {/* Control Bar: Search & Status Filters */}
       <div style={styles.controlsCard}>
         <div style={styles.searchWrapper}>
-          <Search size={18} color="#94a3b8" style={styles.searchIcon} />
+          <Search size={18} color="#6E5860" style={styles.searchIcon} />
           <input
             type="text"
             placeholder="Search by Guest Name, Mobile, Room #, or Booking ID..."
@@ -575,7 +723,7 @@ export default function Reservations() {
           />
           {searchTerm && (
             <button style={styles.clearSearchBtn} onClick={() => setSearchTerm('')}>
-              <X size={15} color="#94a3b8" />
+              <X size={15} color="#6E5860" />
             </button>
           )}
         </div>
@@ -583,7 +731,7 @@ export default function Reservations() {
         <div style={styles.filtersWrapper}>
           {/* Status Filter */}
           <div style={styles.filterGroup}>
-            <Filter size={14} color="#d4af37" />
+            <Filter size={14} color="#6B0F2A" />
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
@@ -599,7 +747,7 @@ export default function Reservations() {
 
           {/* Sort By */}
           <div style={styles.filterGroup}>
-            <ArrowUpDown size={14} color="#d4af37" />
+            <ArrowUpDown size={14} color="#6B0F2A" />
             <select
               value={`${sortBy}-${sortOrder}`}
               onChange={(e) => {
@@ -650,12 +798,12 @@ export default function Reservations() {
 
         {loading ? (
           <div style={styles.loadingState}>
-            <RefreshCw size={26} color="#d4af37" style={{ animation: 'spin 1s linear infinite' }} />
+            <RefreshCw size={26} color="#6B0F2A" style={{ animation: 'spin 1s linear infinite' }} />
             <span>Loading reservations from PostgreSQL...</span>
           </div>
         ) : filteredReservations.length === 0 ? (
           <div style={styles.emptyState}>
-            <CalendarCheck size={48} color="#94a3b8" style={{ opacity: 0.5 }} />
+            <CalendarCheck size={48} color="#6B0F2A" style={{ opacity: 0.4 }} />
             <h3 style={styles.emptyTitle}>No Reservations Found</h3>
             <p style={styles.emptyText}>
               {searchTerm || selectedStatus !== 'all'
@@ -707,6 +855,10 @@ export default function Reservations() {
                   const isConfirmed = res.status === 'confirmed'
                   const isPending = res.status === 'pending'
                   const isCompleted = res.status === 'completed'
+                  const hasActiveStay = Boolean(res.actual_check_in && !res.actual_check_out)
+                  const hasCompletedStay = Boolean(res.actual_check_in && res.actual_check_out)
+                  const isEligibleForCheckIn = (isPending || isConfirmed) && !hasActiveStay && !hasCompletedStay
+                  const isRoomAvailable = !res.room_status || res.room_status === 'available'
 
                   return (
                     <tr key={res.id} style={styles.tr}>
@@ -731,7 +883,7 @@ export default function Reservations() {
                       <td style={styles.td}>
                         <div style={styles.roomCol}>
                           <div style={styles.roomBadgePill}>
-                            <BedDouble size={13} color="#fef08a" />
+                            <BedDouble size={13} color="#6B0F2A" />
                             <span>Room #{res.room_number}</span>
                           </div>
                           <span style={styles.roomCategory}>{res.room_type}</span>
@@ -778,38 +930,38 @@ export default function Reservations() {
                           style={{
                             ...styles.statusBadge,
                             backgroundColor: isConfirmed
-                              ? 'rgba(16, 185, 129, 0.15)'
+                              ? 'rgba(21, 128, 61, 0.1)'
                               : isPending
-                              ? 'rgba(245, 158, 11, 0.15)'
+                              ? 'rgba(180, 83, 9, 0.1)'
                               : isCompleted
-                              ? 'rgba(56, 189, 248, 0.15)'
-                              : 'rgba(239, 68, 68, 0.15)',
+                              ? 'rgba(29, 78, 216, 0.1)'
+                              : 'rgba(185, 28, 28, 0.1)',
                             borderColor: isConfirmed
-                              ? 'rgba(16, 185, 129, 0.4)'
+                              ? 'rgba(21, 128, 61, 0.35)'
                               : isPending
-                              ? 'rgba(245, 158, 11, 0.45)'
+                              ? 'rgba(180, 83, 9, 0.35)'
                               : isCompleted
-                              ? 'rgba(56, 189, 248, 0.4)'
-                              : 'rgba(239, 68, 68, 0.4)',
+                              ? 'rgba(29, 78, 216, 0.35)'
+                              : 'rgba(185, 28, 28, 0.35)',
                             color: isConfirmed
-                              ? '#6ee7b7'
+                              ? '#15803D'
                               : isPending
-                              ? '#fde047'
+                              ? '#B45309'
                               : isCompleted
-                              ? '#7dd3fc'
-                              : '#fda4af',
+                              ? '#1D4ED8'
+                              : '#B91C1C',
                           }}
                         >
                           <span
                             style={{
                               ...styles.statusDot,
                               backgroundColor: isConfirmed
-                                ? '#10b981'
+                                ? '#15803D'
                                 : isPending
-                                ? '#f59e0b'
+                                ? '#B45309'
                                 : isCompleted
-                                ? '#38bdf8'
-                                : '#f43f5e',
+                                ? '#1D4ED8'
+                                : '#B91C1C',
                             }}
                           />
                           {(res.status || 'PENDING').toUpperCase()}
@@ -825,52 +977,92 @@ export default function Reservations() {
                             onClick={() => openViewModal(res)}
                             title="View complete booking folio"
                           >
-                            <Eye size={15} color="#38bdf8" />
+                            <Eye size={15} color="#1D4ED8" />
                             <span>Folio</span>
                           </button>
 
-                          {/* Edit allowed only if pending or confirmed */}
-                          {(isPending || isConfirmed) && (
+                          {/* Check-in Action for Eligible Pending/Confirmed Bookings (Blocked if active stay exists) */}
+                          {isEligibleForCheckIn && canCheckIn && (
+                            <button
+                              style={{
+                                ...styles.checkInBtn,
+                                ...(!isRoomAvailable
+                                  ? { opacity: 0.5, cursor: 'not-allowed', background: '#9E8B92' }
+                                  : {}),
+                              }}
+                              onClick={() => openInlineCheckInModal(res)}
+                              disabled={!isRoomAvailable}
+                              title={
+                                isRoomAvailable
+                                  ? 'Process guest check-in'
+                                  : `Room #${res.room_number} is currently '${res.room_status}'`
+                              }
+                            >
+                              <LogIn size={14} color="#FAF7F2" />
+                              <span>Check-in</span>
+                            </button>
+                          )}
+
+                          {/* Checkout Action for Reservations with Active Stays */}
+                          {hasActiveStay && canCheckOut && (
+                            <button
+                              style={styles.checkOutBtn}
+                              onClick={() => openInlineCheckOutModal(res)}
+                              title="Process guest check-out & release room"
+                            >
+                              <LogOut size={14} color="#FAF7F2" />
+                              <span>Checkout</span>
+                            </button>
+                          )}
+
+                          {/* Edit allowed only if pending or confirmed and permitted */}
+                          {(isPending || isConfirmed) && canEditReservation && (
                             <button
                               style={styles.editBtn}
                               onClick={() => openEditModal(res)}
                               title="Edit dates, room or guests"
                             >
-                              <Pencil size={15} color="#d4af37" />
+                              <Pencil size={15} color="#6B0F2A" />
                               <span>Edit</span>
                             </button>
                           )}
 
-                          {/* Quick Confirm Button if pending */}
-                          {isPending && (
+                          {/* Quick Confirm Button if pending and permitted */}
+                          {isPending && canEditReservation && (
                             <button
                               style={styles.confirmActionBtn}
                               onClick={() => handleStatusChange(res.id, 'confirmed')}
                               title="Confirm booking"
                             >
-                              <Check size={14} color="#10b981" />
+                              <Check size={14} color="#15803D" />
                             </button>
                           )}
 
-                          {/* Cancel allowed if pending or confirmed */}
-                          {(isPending || isConfirmed) && (
+                          {/* Cancel allowed if pending or confirmed and NOT actively checked-in */}
+                          {(isPending || isConfirmed) && !hasActiveStay && canEditReservation && (
                             <button
                               style={styles.cancelActionBtn}
                               onClick={() => handleStatusChange(res.id, 'cancelled')}
                               title="Cancel reservation"
                             >
-                              <X size={14} color="#f87171" />
+                              <X size={14} color="#B91C1C" />
                             </button>
                           )}
 
                           {/* Delete */}
-                          <button
-                            style={styles.deleteBtn}
-                            onClick={() => openDeleteModal(res)}
-                            title="Delete record"
-                          >
-                            <Trash2 size={15} color="#f87171" />
-                          </button>
+                          {canDeleteReservation && (
+                            <button
+                              style={{
+                                ...styles.deleteBtn,
+                                ...(hasActiveStay ? { opacity: 0.45, cursor: 'not-allowed' } : {}),
+                              }}
+                              onClick={() => !hasActiveStay && openDeleteModal(res)}
+                              disabled={hasActiveStay}
+                              title={hasActiveStay ? 'Cannot delete while guest is checked in' : 'Delete record'}
+                            >
+                              <Trash2 size={15} color="#B91C1C" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -889,7 +1081,7 @@ export default function Reservations() {
             <div style={styles.modalHeader}>
               <div style={styles.modalHeaderLeft}>
                 <div style={styles.modalIconWrap}>
-                  <CalendarCheck size={20} color="#d4af37" />
+                  <CalendarCheck size={20} color="#6B0F2A" />
                 </div>
                 <div>
                   <h3 style={styles.modalTitle}>New Reservation Folio</h3>
@@ -904,7 +1096,7 @@ export default function Reservations() {
                 onClick={() => setIsCreateModalOpen(false)}
                 disabled={isSubmitting}
               >
-                <X size={20} color="#94a3b8" />
+                <X size={20} color="#6E5860" />
               </button>
             </div>
 
@@ -931,7 +1123,7 @@ export default function Reservations() {
                   onChange={(e) => setFormData({ ...formData, guestId: e.target.value })}
                   style={{
                     ...styles.select,
-                    borderColor: formErrors.guestId ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                    borderColor: formErrors.guestId ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                   }}
                 >
                   <option value="">Select Registered Guest...</option>
@@ -957,7 +1149,7 @@ export default function Reservations() {
                     onChange={(e) => setFormData({ ...formData, checkInDate: e.target.value })}
                     style={{
                       ...styles.input,
-                      borderColor: formErrors.checkInDate ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.checkInDate ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                   />
                   {formErrors.checkInDate && <span style={styles.errorText}>{formErrors.checkInDate}</span>}
@@ -974,7 +1166,7 @@ export default function Reservations() {
                     onChange={(e) => setFormData({ ...formData, checkOutDate: e.target.value })}
                     style={{
                       ...styles.input,
-                      borderColor: formErrors.checkOutDate ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.checkOutDate ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                   />
                   {formErrors.checkOutDate && (
@@ -1013,7 +1205,7 @@ export default function Reservations() {
                     onChange={(e) => setFormData({ ...formData, roomId: e.target.value })}
                     style={{
                       ...styles.select,
-                      borderColor: formErrors.roomId ? '#ef4444' : 'rgba(212, 175, 55, 0.3)',
+                      borderColor: formErrors.roomId ? '#B91C1C' : 'rgba(107, 15, 42, 0.24)',
                     }}
                     disabled={checkingAvailability}
                   >
@@ -1116,7 +1308,7 @@ export default function Reservations() {
                 <button type="submit" style={styles.submitBtn} disabled={isSubmitting}>
                   {isSubmitting ? (
                     <>
-                      <RefreshCw size={16} color="#070a12" style={{ animation: 'spin 0.8s linear infinite' }} />
+                      <RefreshCw size={16} color="#FAF7F2" style={{ animation: 'spin 0.8s linear infinite' }} />
                       <span>Creating Booking...</span>
                     </>
                   ) : (
@@ -1136,7 +1328,7 @@ export default function Reservations() {
             <div style={styles.modalHeader}>
               <div style={styles.modalHeaderLeft}>
                 <div style={styles.modalIconWrap}>
-                  <Pencil size={18} color="#d4af37" />
+                  <Pencil size={18} color="#6B0F2A" />
                 </div>
                 <div>
                   <h3 style={styles.modalTitle}>Edit Reservation #{selectedReservation.id}</h3>
@@ -1151,7 +1343,7 @@ export default function Reservations() {
                 onClick={() => setIsEditModalOpen(false)}
                 disabled={isSubmitting}
               >
-                <X size={20} color="#94a3b8" />
+                <X size={20} color="#6E5860" />
               </button>
             </div>
 
@@ -1232,7 +1424,7 @@ export default function Reservations() {
                 <button type="submit" style={styles.submitBtn} disabled={isSubmitting}>
                   {isSubmitting ? (
                     <>
-                      <RefreshCw size={16} color="#070a12" style={{ animation: 'spin 0.8s linear infinite' }} />
+                      <RefreshCw size={16} color="#FAF7F2" style={{ animation: 'spin 0.8s linear infinite' }} />
                       <span>Saving...</span>
                     </>
                   ) : (
@@ -1252,7 +1444,7 @@ export default function Reservations() {
             <div style={styles.viewHeader}>
               <div style={styles.viewHeaderLeft}>
                 <div style={styles.folioIconWrap}>
-                  <FileText size={22} color="#070a12" />
+                  <FileText size={22} color="#6B0F2A" />
                 </div>
                 <div>
                   <h3 style={styles.viewTitle}>Booking Folio #{selectedReservation.id}</h3>
@@ -1263,7 +1455,7 @@ export default function Reservations() {
               </div>
 
               <button style={styles.modalCloseBtn} onClick={() => setIsViewModalOpen(false)}>
-                <X size={20} color="#94a3b8" />
+                <X size={20} color="#F3E5D0" />
               </button>
             </div>
 
@@ -1273,7 +1465,7 @@ export default function Reservations() {
                 {/* Guest Card */}
                 <div style={styles.folioCard}>
                   <div style={styles.folioCardHeader}>
-                    <Users size={15} color="#d4af37" />
+                    <Users size={15} color="#6B0F2A" />
                     <span>Guest Profile</span>
                   </div>
                   <div style={styles.folioCardContent}>
@@ -1295,7 +1487,7 @@ export default function Reservations() {
                 {/* Room Card */}
                 <div style={styles.folioCard}>
                   <div style={styles.folioCardHeader}>
-                    <BedDouble size={15} color="#d4af37" />
+                    <BedDouble size={15} color="#6B0F2A" />
                     <span>Room Accommodation</span>
                   </div>
                   <div style={styles.folioCardContent}>
@@ -1417,7 +1609,7 @@ export default function Reservations() {
           <div style={styles.deleteModalBox} onClick={(e) => e.stopPropagation()}>
             <div style={styles.deleteHeader}>
               <div style={styles.deleteIconWrap}>
-                <ShieldAlert size={24} color="#f87171" />
+                <ShieldAlert size={24} color="#B91C1C" />
               </div>
               <div>
                 <h3 style={styles.deleteTitle}>Delete Reservation #{selectedReservation.id}</h3>
@@ -1471,6 +1663,220 @@ export default function Reservations() {
           </div>
         </div>
       )}
+
+      {/* INLINE CHECK-IN MODAL */}
+      {checkInTarget && (
+        <div style={styles.modalOverlay} onClick={() => !stayActionSubmitting && setCheckInTarget(null)}>
+          <div style={styles.modalBox} onClick={(e) => e.stopPropagation()}>
+            <div style={styles.modalHeader}>
+              <div style={styles.modalHeaderLeft}>
+                <div style={styles.modalIconWrap}>
+                  <LogIn size={20} color="#6B0F2A" />
+                </div>
+                <div>
+                  <h3 style={styles.modalTitle}>Check-in Reservation #{checkInTarget.id}</h3>
+                  <span style={styles.modalSubtitle}>
+                    {checkInTarget.first_name} {checkInTarget.last_name} • Room #{checkInTarget.room_number}
+                  </span>
+                </div>
+              </div>
+              <button style={styles.modalCloseBtn} onClick={() => setCheckInTarget(null)} disabled={stayActionSubmitting}>
+                <X size={20} color="#6E5860" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmInlineCheckIn} style={styles.modalForm}>
+              <div style={styles.calculationCard}>
+                <div style={styles.calcRow}>
+                  <span style={styles.calcLabel}>Guest & ID:</span>
+                  <strong>{checkInTarget.first_name} {checkInTarget.last_name} ({checkInTarget.id_type}: {checkInTarget.id_number})</strong>
+                </div>
+                <div style={styles.calcRow}>
+                  <span style={styles.calcLabel}>Assigned Room:</span>
+                  <strong>Room #{checkInTarget.room_number} ({checkInTarget.room_type})</strong>
+                </div>
+              </div>
+
+              <div style={styles.formGroup}>
+                <label style={styles.label}>Room Key Card Status</label>
+                <select value={checkInKeyStatus} onChange={(e) => setCheckInKeyStatus(e.target.value)} style={styles.select}>
+                  <option value="issued">Issued to Guest</option>
+                  <option value="returned">Not Issued</option>
+                </select>
+              </div>
+
+              <div style={styles.formGroup}>
+                <label style={styles.label}>Check-in Notes</label>
+                <input
+                  type="text"
+                  value={checkInNotes}
+                  onChange={(e) => setCheckInNotes(e.target.value)}
+                  placeholder="Optional arrival remarks..."
+                  style={styles.input}
+                />
+              </div>
+
+              <div style={styles.modalActions}>
+                <button type="button" style={styles.cancelBtn} onClick={() => setCheckInTarget(null)} disabled={stayActionSubmitting}>
+                  Cancel
+                </button>
+                <button type="submit" style={styles.checkInBtn} disabled={stayActionSubmitting}>
+                  <LogIn size={15} color="#FAF7F2" />
+                  <span>{stayActionSubmitting ? 'Checking In...' : 'Confirm Check-in'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* INLINE CHECK-OUT MODAL */}
+      {checkOutTarget && (
+        <div style={styles.modalOverlay} onClick={() => !stayActionSubmitting && setCheckOutTarget(null)}>
+          <div style={styles.modalBox} onClick={(e) => e.stopPropagation()}>
+            <div style={styles.modalHeader}>
+              <div style={styles.modalHeaderLeft}>
+                <div style={{ ...styles.modalIconWrap, backgroundColor: 'rgba(180, 83, 9, 0.12)', borderColor: 'rgba(180, 83, 9, 0.35)' }}>
+                  <LogOut size={20} color="#B45309" />
+                </div>
+                <div>
+                  <h3 style={styles.modalTitle}>Checkout Reservation #{checkOutTarget.id}</h3>
+                  <span style={styles.modalSubtitle}>
+                    {checkOutTarget.first_name} {checkOutTarget.last_name} • Room #{checkOutTarget.room_number}
+                  </span>
+                </div>
+              </div>
+              <button style={styles.modalCloseBtn} onClick={() => setCheckOutTarget(null)} disabled={stayActionSubmitting}>
+                <X size={20} color="#6E5860" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmInlineCheckOut} style={styles.modalForm}>
+              {(() => {
+                const b = checkOutFolio?.breakdown
+                const grandTotal = b ? Number(b.grandTotal || 0) : parseFloat(checkOutTarget.total_amount || 0)
+                const paid = b ? Number(b.totalPaid || 0) : parseFloat(checkOutTarget.total_paid || 0)
+                const due = b ? Number(b.remainingBalance || 0) : Math.max(0, Math.round((grandTotal - paid) * 100) / 100)
+
+                return (
+                  <div style={styles.calculationCard}>
+                    {b && (
+                      <>
+                        <div style={styles.calcRow}>
+                          <span style={styles.calcLabel}>Room Charges:</span>
+                          <strong>₹{Number(b.roomCharges || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                        </div>
+                        {b.itemsSubtotal > 0 && (
+                          <div style={styles.calcRow}>
+                            <span style={styles.calcLabel}>Hotel Items ({b.itemsCount}):</span>
+                            <strong>+ ₹{Number(b.itemsSubtotal).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                          </div>
+                        )}
+                        {b.servicesSubtotal > 0 && (
+                          <div style={styles.calcRow}>
+                            <span style={styles.calcLabel}>Hotel Services ({b.servicesCount}):</span>
+                            <strong>+ ₹{Number(b.servicesSubtotal).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                          </div>
+                        )}
+                        {b.taxAmount > 0 && (
+                          <div style={styles.calcRow}>
+                            <span style={styles.calcLabel}>GST / Taxes:</span>
+                            <strong>+ ₹{Number(b.taxAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                          </div>
+                        )}
+                      </>
+                    )}
+                    <div style={styles.calcRow}>
+                      <span style={styles.calcLabel}>Authoritative Total:</span>
+                      <strong>₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                    </div>
+                    <div style={styles.calcRow}>
+                      <span style={styles.calcLabel}>Previous Paid:</span>
+                      <strong style={{ color: '#15803D' }}>₹{paid.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                    </div>
+                    <div style={styles.calcRow}>
+                      <span style={styles.calcLabel}>Remaining Balance:</span>
+                      <strong style={{ color: due > 0 ? '#B91C1C' : '#15803D' }}>
+                        ₹{due.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </strong>
+                    </div>
+
+                    {due > 0 && (
+                      <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid rgba(107, 15, 42, 0.14)' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '12.5px', fontWeight: '600' }}>
+                          <input
+                            type="checkbox"
+                            checked={checkOutSettleEnabled}
+                            onChange={(e) => setCheckOutSettleEnabled(e.target.checked)}
+                          />
+                          <span>Collect settlement payment at checkout</span>
+                        </label>
+                        {checkOutSettleEnabled && (
+                          <div style={{ ...styles.formRow, marginTop: '10px' }}>
+                            <div style={styles.formGroup}>
+                              <label style={styles.label}>Settlement Amount (₹)</label>
+                              <input
+                                type="number"
+                                step="0.01"
+                                min="0.01"
+                                max={due}
+                                value={checkOutSettleAmount}
+                                onChange={(e) => setCheckOutSettleAmount(e.target.value)}
+                                style={styles.input}
+                                required
+                              />
+                            </div>
+                            <div style={styles.formGroup}>
+                              <label style={styles.label}>Payment Method</label>
+                              <select value={checkOutPayMethod} onChange={(e) => setCheckOutPayMethod(e.target.value)} style={styles.select}>
+                                <option value="cash">Cash</option>
+                                <option value="upi">UPI</option>
+                                <option value="credit_card">Credit Card</option>
+                                <option value="debit_card">Debit Card</option>
+                                <option value="bank_transfer">Bank Transfer</option>
+                              </select>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )
+              })()}
+
+              <div style={styles.formRow}>
+                <div style={styles.formGroup}>
+                  <label style={styles.label}>Key Card Return</label>
+                  <select value={checkOutKeyStatus} onChange={(e) => setCheckOutKeyStatus(e.target.value)} style={styles.select}>
+                    <option value="returned">Key Returned</option>
+                    <option value="lost">Key Lost</option>
+                  </select>
+                </div>
+                <div style={styles.formGroup}>
+                  <label style={styles.label}>Checkout Notes</label>
+                  <input
+                    type="text"
+                    value={checkOutNotes}
+                    onChange={(e) => setCheckOutNotes(e.target.value)}
+                    placeholder="Optional inspection notes..."
+                    style={styles.input}
+                  />
+                </div>
+              </div>
+
+              <div style={styles.modalActions}>
+                <button type="button" style={styles.cancelBtn} onClick={() => setCheckOutTarget(null)} disabled={stayActionSubmitting}>
+                  Cancel
+                </button>
+                <button type="submit" style={styles.checkOutBtn} disabled={stayActionSubmitting}>
+                  <LogOut size={15} color="#FAF7F2" />
+                  <span>{stayActionSubmitting ? 'Checking Out...' : 'Complete Checkout'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -1494,7 +1900,7 @@ const styles = {
     borderRadius: '12px',
     border: '1px solid',
     color: '#ffffff',
-    boxShadow: '0 12px 30px rgba(0, 0, 0, 0.6)',
+    boxShadow: '0 12px 30px rgba(74, 9, 27, 0.25)',
     animation: 'cardEntrance 0.3s ease-out',
   },
   toastText: {
@@ -1508,10 +1914,10 @@ const styles = {
     borderRadius: '4px',
   },
   headerCard: {
-    background: 'linear-gradient(135deg, #060913 0%, #0c1326 40%, #131f3c 75%, #080d1a 100%)',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 55%, #4A091B 100%)',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
-    boxShadow: '0 20px 40px -10px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(254, 240, 138, 0.25)',
+    border: '1px solid rgba(243, 229, 208, 0.3)',
+    boxShadow: '0 18px 36px -10px rgba(74, 9, 27, 0.32)',
     padding: '30px 34px',
     display: 'flex',
     alignItems: 'center',
@@ -1531,9 +1937,9 @@ const styles = {
     gap: '8px',
     padding: '5px 14px',
     borderRadius: '20px',
-    background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(180, 83, 9, 0.18) 100%)',
-    border: '1px solid rgba(212, 175, 55, 0.45)',
-    color: '#fef08a',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
+    color: '#F3E5D0',
     fontSize: '11px',
     fontWeight: '800',
     width: 'fit-content',
@@ -1543,14 +1949,13 @@ const styles = {
   headerTitle: {
     fontSize: '28px',
     fontWeight: '900',
-    color: '#fef08a',
-    letterSpacing: '0.5px',
-    textShadow: '0 0 20px rgba(212, 175, 55, 0.4), 0 2px 10px rgba(0, 0, 0, 0.7)',
+    color: '#FAF7F2',
+    letterSpacing: '0.4px',
     margin: 0,
   },
   headerSubtitle: {
     fontSize: '13.5px',
-    color: '#cbd5e1',
+    color: '#F3E5D0',
     lineHeight: '1.5',
     margin: 0,
   },
@@ -1565,13 +1970,13 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '12px 22px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
-    border: '1px solid #fef08a',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
+    border: '1px solid #FAF7F2',
     borderRadius: '12px',
     fontSize: '13.5px',
     fontWeight: '800',
-    color: '#070a12',
-    boxShadow: '0 0 20px rgba(212, 175, 55, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6)',
+    color: '#6B0F2A',
+    boxShadow: '0 6px 16px rgba(42, 4, 15, 0.25)',
     transition: 'all 0.2s ease',
   },
   refreshBtn: {
@@ -1579,12 +1984,12 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '12px 18px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
     borderRadius: '12px',
     fontSize: '13px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#FAF7F2',
     transition: 'all 0.2s ease',
   },
   summaryGrid: {
@@ -1597,26 +2002,26 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '14px 18px',
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    border: '1px solid rgba(239, 68, 68, 0.4)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.3)',
     borderRadius: '12px',
-    color: '#fca5a5',
+    color: '#991B1B',
     fontSize: '13.5px',
   },
   retryBtn: {
     padding: '4px 12px',
-    backgroundColor: 'rgba(239, 68, 68, 0.3)',
-    border: '1px solid rgba(239, 68, 68, 0.5)',
+    backgroundColor: '#B91C1C',
+    border: '1px solid #991B1B',
     borderRadius: '6px',
     color: '#ffffff',
     fontSize: '12px',
     fontWeight: '700',
   },
   controlsCard: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '16px',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
+    boxShadow: '0 4px 18px rgba(74, 9, 27, 0.06)',
     padding: '18px 22px',
     display: 'flex',
     alignItems: 'center',
@@ -1639,10 +2044,10 @@ const styles = {
   searchInput: {
     width: '100%',
     padding: '11px 40px 11px 42px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '10px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13.5px',
     outline: 'none',
     transition: 'all 0.2s ease',
@@ -1666,15 +2071,15 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '10px',
     padding: '4px 12px',
   },
   selectFilter: {
-    backgroundColor: 'transparent',
+    backgroundColor: '#FAF7F2',
     border: 'none',
-    color: '#fef08a',
+    color: '#231419',
     fontSize: '12.5px',
     fontWeight: '700',
     outline: 'none',
@@ -1682,10 +2087,10 @@ const styles = {
     padding: '6px 0',
   },
   tableCard: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '18px',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
-    boxShadow: '0 12px 32px rgba(0, 0, 0, 0.6)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
+    boxShadow: '0 6px 24px rgba(74, 9, 27, 0.06)',
     padding: '24px',
     display: 'flex',
     flexDirection: 'column',
@@ -1701,19 +2106,19 @@ const styles = {
   tableCardTitle: {
     fontSize: '17px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
     margin: 0,
   },
   tableCardSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   resetFiltersBtn: {
     padding: '6px 14px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
   },
@@ -1723,7 +2128,7 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'center',
     gap: '14px',
-    color: '#cbd5e1',
+    color: '#4A353D',
     fontSize: '14px',
     fontWeight: '600',
   },
@@ -1738,22 +2143,22 @@ const styles = {
   emptyTitle: {
     fontSize: '17px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: '6px 0 0 0',
   },
   emptyText: {
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
     maxWidth: '460px',
     margin: 0,
   },
   emptyActionBtn: {
     marginTop: '10px',
     padding: '8px 18px',
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
+    backgroundColor: '#6B0F2A',
+    border: '1px solid #6B0F2A',
     borderRadius: '10px',
-    color: '#fef08a',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '700',
   },
@@ -1768,15 +2173,16 @@ const styles = {
   },
   th: {
     padding: '14px 16px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.25)',
-    color: '#d4af37',
+    backgroundColor: '#FAF7F2',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.18)',
+    color: '#6B0F2A',
     fontWeight: '800',
     fontSize: '11.5px',
     textTransform: 'uppercase',
     letterSpacing: '0.8px',
   },
   tr: {
-    borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.08)',
     transition: 'background-color 0.15s ease',
   },
   td: {
@@ -1787,12 +2193,12 @@ const styles = {
     display: 'inline-flex',
     padding: '4px 10px',
     borderRadius: '8px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
   },
   bookingIdText: {
     fontWeight: '900',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '13px',
   },
   guestCol: {
@@ -1803,11 +2209,11 @@ const styles = {
   guestName: {
     fontSize: '14px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
   },
   guestPhone: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   roomCol: {
     display: 'flex',
@@ -1820,11 +2226,11 @@ const styles = {
     gap: '5px',
     fontSize: '12.5px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   roomCategory: {
     fontSize: '11.5px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   datesCol: {
     display: 'flex',
@@ -1838,22 +2244,22 @@ const styles = {
     fontSize: '12px',
   },
   dateLabel: {
-    color: '#94a3b8',
+    color: '#6E5860',
     fontWeight: '600',
     width: '26px',
   },
   dateVal: {
-    color: '#cbd5e1',
+    color: '#3D2830',
     fontWeight: '600',
   },
   nightsBadge: {
     fontSize: '10px',
     fontWeight: '800',
     padding: '1px 6px',
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(107, 15, 42, 0.1)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     borderRadius: '4px',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   financeCol: {
     display: 'flex',
@@ -1863,7 +2269,7 @@ const styles = {
   totalAmountVal: {
     fontSize: '14.5px',
     fontWeight: '900',
-    color: '#fde047',
+    color: '#6B0F2A',
   },
   balanceRow: {
     display: 'flex',
@@ -1871,12 +2277,12 @@ const styles = {
     fontSize: '11px',
   },
   paidBadge: {
-    color: '#6ee7b7',
-    fontWeight: '600',
+    color: '#15803D',
+    fontWeight: '700',
   },
   dueBadge: {
-    color: '#fca5a5',
-    fontWeight: '600',
+    color: '#B91C1C',
+    fontWeight: '700',
   },
   statusBadge: {
     display: 'inline-flex',
@@ -1904,10 +2310,10 @@ const styles = {
     alignItems: 'center',
     gap: '4px',
     padding: '6px 10px',
-    backgroundColor: 'rgba(56, 189, 248, 0.12)',
-    border: '1px solid rgba(56, 189, 248, 0.35)',
+    backgroundColor: 'rgba(29, 78, 216, 0.08)',
+    border: '1px solid rgba(29, 78, 216, 0.28)',
     borderRadius: '8px',
-    color: '#7dd3fc',
+    color: '#1D4ED8',
     fontSize: '12px',
     fontWeight: '700',
   },
@@ -1916,17 +2322,43 @@ const styles = {
     alignItems: 'center',
     gap: '4px',
     padding: '6px 10px',
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    border: '1px solid rgba(107, 15, 42, 0.28)',
     borderRadius: '8px',
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '700',
   },
+  checkInBtn: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '5px',
+    padding: '6px 12px',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
+    border: '1px solid #6B0F2A',
+    borderRadius: '8px',
+    color: '#FAF7F2',
+    fontSize: '12px',
+    fontWeight: '700',
+    cursor: 'pointer',
+  },
+  checkOutBtn: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '5px',
+    padding: '6px 12px',
+    backgroundColor: '#B45309',
+    border: '1px solid #92400E',
+    borderRadius: '8px',
+    color: '#FAF7F2',
+    fontSize: '12px',
+    fontWeight: '700',
+    cursor: 'pointer',
+  },
   confirmActionBtn: {
     padding: '6px 8px',
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    border: '1px solid rgba(16, 185, 129, 0.4)',
+    backgroundColor: 'rgba(21, 128, 61, 0.1)',
+    border: '1px solid rgba(21, 128, 61, 0.35)',
     borderRadius: '8px',
     display: 'flex',
     alignItems: 'center',
@@ -1934,8 +2366,8 @@ const styles = {
   },
   cancelActionBtn: {
     padding: '6px 8px',
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    border: '1px solid rgba(239, 68, 68, 0.4)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.3)',
     borderRadius: '8px',
     display: 'flex',
     alignItems: 'center',
@@ -1943,8 +2375,8 @@ const styles = {
   },
   deleteBtn: {
     padding: '6px 8px',
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-    border: '1px solid rgba(239, 68, 68, 0.35)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.3)',
     borderRadius: '8px',
     display: 'flex',
     alignItems: 'center',
@@ -1956,7 +2388,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    backgroundColor: 'rgba(35, 20, 25, 0.55)',
     backdropFilter: 'blur(5px)',
     display: 'flex',
     alignItems: 'center',
@@ -1965,10 +2397,10 @@ const styles = {
     padding: '20px',
   },
   modalBox: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.45)',
-    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(212, 175, 55, 0.15)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
+    boxShadow: '0 24px 60px rgba(74, 9, 27, 0.22)',
     width: '100%',
     maxWidth: '640px',
     maxHeight: '90vh',
@@ -1977,13 +2409,13 @@ const styles = {
   },
   modalHeader: {
     padding: '22px 26px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     position: 'sticky',
     top: 0,
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     zIndex: 10,
   },
   modalHeaderLeft: {
@@ -1995,8 +2427,8 @@ const styles = {
     width: '42px',
     height: '42px',
     borderRadius: '12px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    border: '1px solid rgba(212, 175, 55, 0.35)',
+    backgroundColor: 'rgba(107, 15, 42, 0.1)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2004,12 +2436,12 @@ const styles = {
   modalTitle: {
     fontSize: '18px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: 0,
   },
   modalSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   modalCloseBtn: {
     padding: '6px',
@@ -2042,50 +2474,50 @@ const styles = {
   label: {
     fontSize: '12.5px',
     fontWeight: '700',
-    color: '#cbd5e1',
+    color: '#3D2830',
   },
   requiredMark: {
-    color: '#f87171',
+    color: '#B91C1C',
   },
   guestLinkBtn: {
     fontSize: '11px',
-    color: '#d4af37',
+    color: '#6B0F2A',
     fontWeight: '700',
     textDecoration: 'underline',
   },
   checkingNote: {
     fontSize: '11px',
-    color: '#38bdf8',
+    color: '#1D4ED8',
     fontWeight: '600',
   },
   input: {
     padding: '11px 14px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '10px',
-    color: '#ffffff',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
   },
   select: {
     padding: '11px 14px',
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.24)',
     borderRadius: '10px',
-    color: '#fef08a',
+    color: '#231419',
     fontSize: '13px',
     outline: 'none',
     cursor: 'pointer',
   },
   errorText: {
     fontSize: '11px',
-    color: '#f87171',
+    color: '#B91C1C',
     fontWeight: '600',
   },
   calculationCard: {
     padding: '14px 18px',
-    backgroundColor: 'rgba(212, 175, 55, 0.08)',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '12px',
     display: 'flex',
     flexDirection: 'column',
@@ -2097,30 +2529,30 @@ const styles = {
     fontSize: '12.5px',
   },
   calcLabel: {
-    color: '#cbd5e1',
+    color: '#4A353D',
   },
   calcValue: {
-    color: '#ffffff',
+    color: '#231419',
     fontWeight: '700',
   },
   calcDivider: {
     height: '1px',
-    backgroundColor: 'rgba(212, 175, 55, 0.25)',
+    backgroundColor: 'rgba(107, 15, 42, 0.16)',
     margin: '4px 0',
   },
   totalCalcLabel: {
     fontSize: '13.5px',
     fontWeight: '800',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   totalCalcValue: {
     fontSize: '16px',
     fontWeight: '900',
-    color: '#fde047',
+    color: '#6B0F2A',
   },
   balanceHelper: {
     fontSize: '11px',
-    color: '#cbd5e1',
+    color: '#4A353D',
     marginTop: '2px',
   },
   modalActions: {
@@ -2132,10 +2564,10 @@ const styles = {
   },
   cancelBtn: {
     padding: '10px 20px',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '10px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     fontSize: '13px',
     fontWeight: '700',
   },
@@ -2144,20 +2576,20 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 22px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
-    border: '1px solid #fef08a',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
+    border: '1px solid #6B0F2A',
     borderRadius: '10px',
-    color: '#070a12',
+    color: '#FAF7F2',
     fontSize: '13px',
     fontWeight: '800',
-    boxShadow: '0 0 16px rgba(212, 175, 55, 0.35)',
+    boxShadow: '0 6px 16px rgba(107, 15, 42, 0.25)',
   },
   // View Folio Modal
   viewModalBox: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '20px',
-    border: '1px solid rgba(212, 175, 55, 0.45)',
-    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(212, 175, 55, 0.2)',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
+    boxShadow: '0 24px 60px rgba(74, 9, 27, 0.24)',
     width: '100%',
     maxWidth: '680px',
     maxHeight: '90vh',
@@ -2168,11 +2600,11 @@ const styles = {
   },
   viewHeader: {
     padding: '22px 28px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    borderBottom: '1px solid rgba(243, 229, 208, 0.25)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    background: 'linear-gradient(135deg, #090e1c 0%, #0d1527 100%)',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 55%, #4A091B 100%)',
   },
   viewHeaderLeft: {
     display: 'flex',
@@ -2183,7 +2615,7 @@ const styles = {
     width: '46px',
     height: '46px',
     borderRadius: '14px',
-    background: 'linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #996515 100%)',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2191,12 +2623,12 @@ const styles = {
   viewTitle: {
     fontSize: '19px',
     fontWeight: '900',
-    color: '#fef08a',
+    color: '#FAF7F2',
     margin: 0,
   },
   viewSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#F3E5D0',
   },
   viewBody: {
     padding: '24px',
@@ -2212,8 +2644,8 @@ const styles = {
   },
   folioCard: {
     padding: '16px',
-    backgroundColor: 'rgba(255, 255, 255, 0.02)',
-    border: '1px solid rgba(212, 175, 55, 0.22)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '14px',
     display: 'flex',
     flexDirection: 'column',
@@ -2225,7 +2657,7 @@ const styles = {
     gap: '6px',
     fontSize: '11.5px',
     fontWeight: '800',
-    color: '#d4af37',
+    color: '#6B0F2A',
     textTransform: 'uppercase',
   },
   folioCardContent: {
@@ -2236,21 +2668,21 @@ const styles = {
   guestMainName: {
     fontSize: '15px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
   },
   roomMainNum: {
     fontSize: '16px',
     fontWeight: '900',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   folioMetaItem: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   folioDetailsSection: {
     padding: '16px 20px',
-    backgroundColor: 'rgba(255, 255, 255, 0.02)',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     borderRadius: '14px',
     display: 'flex',
     flexDirection: 'column',
@@ -2259,8 +2691,8 @@ const styles = {
   folioSectionTitle: {
     fontSize: '13px',
     fontWeight: '800',
-    color: '#fef08a',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    color: '#6B0F2A',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.15)',
     paddingBottom: '8px',
   },
   folioRow: {
@@ -2269,22 +2701,22 @@ const styles = {
     fontSize: '13px',
   },
   folioLabel: {
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   folioValue: {
-    color: '#ffffff',
+    color: '#231419',
     fontWeight: '600',
   },
   folioValueGold: {
-    color: '#fde047',
+    color: '#6B0F2A',
     fontWeight: '800',
   },
   folioValueGreen: {
-    color: '#6ee7b7',
+    color: '#15803D',
     fontWeight: '800',
   },
   folioValueDue: {
-    color: '#fca5a5',
+    color: '#B91C1C',
     fontWeight: '800',
   },
   statusUpdateRow: {
@@ -2292,8 +2724,8 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '12px 16px',
-    backgroundColor: 'rgba(212, 175, 55, 0.08)',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     borderRadius: '12px',
     flexWrap: 'wrap',
     gap: '10px',
@@ -2301,7 +2733,7 @@ const styles = {
   statusRowLabel: {
     fontSize: '12.5px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   statusBtnsGroup: {
     display: 'flex',
@@ -2312,10 +2744,10 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '6px 14px',
-    backgroundColor: 'rgba(16, 185, 129, 0.2)',
-    border: '1px solid rgba(16, 185, 129, 0.45)',
+    backgroundColor: 'rgba(21, 128, 61, 0.1)',
+    border: '1px solid rgba(21, 128, 61, 0.35)',
     borderRadius: '8px',
-    color: '#6ee7b7',
+    color: '#15803D',
     fontSize: '12px',
     fontWeight: '700',
   },
@@ -2324,26 +2756,26 @@ const styles = {
     alignItems: 'center',
     gap: '6px',
     padding: '6px 14px',
-    backgroundColor: 'rgba(239, 68, 68, 0.2)',
-    border: '1px solid rgba(239, 68, 68, 0.45)',
+    backgroundColor: 'rgba(185, 28, 28, 0.08)',
+    border: '1px solid rgba(185, 28, 28, 0.32)',
     borderRadius: '8px',
-    color: '#f87171',
+    color: '#B91C1C',
     fontSize: '12px',
     fontWeight: '700',
   },
   viewFooter: {
     padding: '16px 26px',
-    borderTop: '1px solid rgba(212, 175, 55, 0.2)',
+    borderTop: '1px solid rgba(107, 15, 42, 0.14)',
     display: 'flex',
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.2)',
+    backgroundColor: '#FAF7F2',
   },
   // Delete Modal
   deleteModalBox: {
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     borderRadius: '20px',
-    border: '1px solid rgba(239, 68, 68, 0.45)',
-    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(239, 68, 68, 0.15)',
+    border: '1px solid rgba(185, 28, 28, 0.35)',
+    boxShadow: '0 24px 60px rgba(74, 9, 27, 0.24)',
     width: '100%',
     maxWidth: '520px',
     padding: '26px',
@@ -2361,8 +2793,8 @@ const styles = {
     width: '46px',
     height: '46px',
     borderRadius: '14px',
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    border: '1px solid rgba(239, 68, 68, 0.35)',
+    backgroundColor: 'rgba(185, 28, 28, 0.1)',
+    border: '1px solid rgba(185, 28, 28, 0.3)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2370,12 +2802,12 @@ const styles = {
   deleteTitle: {
     fontSize: '18px',
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#231419',
     margin: 0,
   },
   deleteSubtitle: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   deleteContent: {
     display: 'flex',
@@ -2384,7 +2816,7 @@ const styles = {
   },
   deleteWarningText: {
     fontSize: '14px',
-    color: '#ffffff',
+    color: '#3D2830',
     lineHeight: '1.5',
     margin: 0,
   },
@@ -2393,15 +2825,15 @@ const styles = {
     alignItems: 'center',
     gap: '10px',
     padding: '8px 14px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    backgroundColor: '#FAF7F2',
     borderRadius: '8px',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     fontSize: '12px',
-    color: '#fef08a',
+    color: '#6B0F2A',
   },
   deleteSubtext: {
     fontSize: '12px',
-    color: '#94a3b8',
+    color: '#6E5860',
     margin: 0,
   },
   confirmDeleteBtn: {
@@ -2409,12 +2841,12 @@ const styles = {
     alignItems: 'center',
     gap: '8px',
     padding: '10px 20px',
-    backgroundColor: '#dc2626',
-    border: '1px solid #ef4444',
+    backgroundColor: '#B91C1C',
+    border: '1px solid #991B1B',
     borderRadius: '10px',
     color: '#ffffff',
     fontSize: '13px',
     fontWeight: '800',
-    boxShadow: '0 0 16px rgba(239, 68, 68, 0.35)',
+    boxShadow: '0 4px 12px rgba(185, 28, 28, 0.28)',
   },
 }

@@ -771,7 +771,7 @@ export default function Inventory() {
         <div
           style={{
             ...styles.toast,
-            backgroundColor: toast.type === 'error' ? 'rgba(239, 68, 68, 0.95)' : 'rgba(16, 185, 129, 0.95)',
+            backgroundColor: toast.type === 'error' ? 'rgba(185, 28, 28, 0.95)' : 'rgba(21, 128, 61, 0.95)',
           }}
         >
           {toast.type === 'error' ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
@@ -783,7 +783,7 @@ export default function Inventory() {
       <div style={styles.header}>
         <div>
           <div style={styles.titleRow}>
-            <Boxes size={30} color="#d4af37" />
+            <Boxes size={30} color="#F3E5D0" />
             <h1 style={styles.title}>HOTEL INVENTORY & SERVICES</h1>
           </div>
           <p style={styles.subtitle}>
@@ -792,19 +792,19 @@ export default function Inventory() {
         </div>
 
         <div style={styles.headerActions}>
-          <button style={styles.btnSecondary} onClick={handleRefresh}>
+          <button style={styles.btnHeroSecondary} onClick={handleRefresh}>
             <RefreshCw size={16} />
             <span>Refresh</span>
           </button>
-          <button style={styles.btnGold} onClick={handleOpenBillingModal}>
+          <button style={styles.btnHeroGold} onClick={handleOpenBillingModal}>
             <ShoppingCart size={16} />
             <span>Charge to Guest Bill</span>
           </button>
-          <button style={styles.btnPrimary} onClick={() => handleOpenStockModal('in')}>
+          <button style={styles.btnHeroPrimary} onClick={() => handleOpenStockModal('in')}>
             <TrendingUp size={16} />
             <span>Stock Movement</span>
           </button>
-          <button style={styles.btnPrimary} onClick={() => handleOpenItemModal()}>
+          <button style={styles.btnHeroPrimary} onClick={() => handleOpenItemModal()}>
             <Plus size={16} />
             <span>Add Item</span>
           </button>
@@ -861,8 +861,8 @@ export default function Inventory() {
               subtitle="Catalogued Hotel Products"
               icon={Package}
               badge="Ready to Bill"
-              badgeColor="#38bdf8"
-              badgeBg="rgba(56, 189, 248, 0.15)"
+              badgeColor="#1D4ED8"
+              badgeBg="rgba(29, 78, 216, 0.10)"
             />
             <SummaryCard
               title="ACTIVE SERVICES"
@@ -870,8 +870,8 @@ export default function Inventory() {
               subtitle="Hospitality & Amenities"
               icon={Receipt}
               badge="Configured GST"
-              badgeColor="#a855f7"
-              badgeBg="rgba(168, 85, 247, 0.15)"
+              badgeColor="#6D28D9"
+              badgeBg="rgba(109, 40, 217, 0.10)"
             />
             <SummaryCard
               title="TOTAL STOCK VALUE"
@@ -881,8 +881,8 @@ export default function Inventory() {
               subtitle="Asset Valuation at Cost"
               icon={DollarSign}
               badge="Physical Stock"
-              badgeColor="#fde047"
-              badgeBg="rgba(212, 175, 55, 0.15)"
+              badgeColor="#6B0F2A"
+              badgeBg="rgba(107, 15, 42, 0.10)"
             />
             <SummaryCard
               title="LOW STOCK ALERTS"
@@ -890,8 +890,8 @@ export default function Inventory() {
               subtitle="Below Minimum Threshold"
               icon={AlertTriangle}
               badge={stats.lowStockCount > 0 ? 'Action Needed' : 'Healthy'}
-              badgeColor={stats.lowStockCount > 0 ? '#ef4444' : '#10b981'}
-              badgeBg={stats.lowStockCount > 0 ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)'}
+              badgeColor={stats.lowStockCount > 0 ? '#B91C1C' : '#15803D'}
+              badgeBg={stats.lowStockCount > 0 ? 'rgba(185, 28, 28, 0.12)' : 'rgba(21, 128, 61, 0.12)'}
             />
             <SummaryCard
               title="TODAY'S ITEM SALES"
@@ -901,8 +901,8 @@ export default function Inventory() {
               subtitle="Billed from Invoices"
               icon={TrendingUp}
               badge="Daily Revenue"
-              badgeColor="#34d399"
-              badgeBg="rgba(52, 211, 153, 0.15)"
+              badgeColor="#15803D"
+              badgeBg="rgba(21, 128, 61, 0.10)"
             />
             <SummaryCard
               title="TODAY'S SERVICE SALES"
@@ -912,8 +912,8 @@ export default function Inventory() {
               subtitle="Laundry, Dining, etc."
               icon={Sparkles}
               badge="Daily Services"
-              badgeColor="#f472b6"
-              badgeBg="rgba(244, 114, 182, 0.15)"
+              badgeColor="#BE123C"
+              badgeBg="rgba(190, 18, 60, 0.10)"
             />
           </div>
 
@@ -921,7 +921,7 @@ export default function Inventory() {
           <div style={styles.sectionCard}>
             <div style={styles.sectionHeader}>
               <div style={styles.sectionTitleRow}>
-                <Flame size={20} color="#ef4444" />
+                <Flame size={20} color="#B91C1C" />
                 <h3 style={styles.sectionTitle}>CRITICAL LOW STOCK MONITOR</h3>
               </div>
               <span style={styles.badgeDanger}>{lowStockAlerts.length} Items Require Reorder</span>
@@ -929,7 +929,7 @@ export default function Inventory() {
 
             {lowStockAlerts.length === 0 ? (
               <div style={styles.emptyState}>
-                <CheckCircle2 size={40} color="#10b981" />
+                <CheckCircle2 size={40} color="#15803D" />
                 <p style={styles.emptyText}>All hotel inventory levels are above configured threshold levels.</p>
               </div>
             ) : (
@@ -993,7 +993,7 @@ export default function Inventory() {
           {/* Filter Bar */}
           <div style={styles.filterBar}>
             <div style={styles.searchWrapper}>
-              <Search size={18} color="#94a3b8" />
+              <Search size={18} color="#6E5860" />
               <input
                 type="text"
                 placeholder="Search item name or SKU..."
@@ -1105,8 +1105,8 @@ export default function Inventory() {
                                   isZero
                                     ? styles.stockZero
                                     : isLow
-                                    ? styles.stockLow
-                                    : styles.stockNormal
+                                      ? styles.stockLow
+                                      : styles.stockNormal
                                 }
                               >
                                 {item.current_stock}
@@ -1133,21 +1133,21 @@ export default function Inventory() {
                                 title="Record Stock Movement"
                                 onClick={() => handleOpenStockModal('in', item.id)}
                               >
-                                <TrendingUp size={15} color="#d4af37" />
+                                <TrendingUp size={15} color="#6B0F2A" />
                               </button>
                               <button
                                 style={styles.iconBtn}
                                 title="Edit Item"
                                 onClick={() => handleOpenItemModal(item)}
                               >
-                                <Edit2 size={15} color="#38bdf8" />
+                                <Edit2 size={15} color="#1D4ED8" />
                               </button>
                               <button
                                 style={styles.iconBtn}
                                 title={item.status === 'active' ? 'Deactivate' : 'Activate'}
                                 onClick={() => handleDeleteItem(item.id, item.name)}
                               >
-                                <Trash2 size={15} color="#ef4444" />
+                                <Trash2 size={15} color="#B91C1C" />
                               </button>
                             </div>
                           </td>
@@ -1191,7 +1191,7 @@ export default function Inventory() {
         <div style={styles.tabContent}>
           <div style={styles.filterBar}>
             <div style={styles.searchWrapper}>
-              <Search size={18} color="#94a3b8" />
+              <Search size={18} color="#6E5860" />
               <input
                 type="text"
                 placeholder="Search services (e.g., Laundry, Extra Bed, Airport Transfer)..."
@@ -1278,14 +1278,14 @@ export default function Inventory() {
                                 title="Edit Service"
                                 onClick={() => handleOpenServiceModal(svc)}
                               >
-                                <Edit2 size={15} color="#38bdf8" />
+                                <Edit2 size={15} color="#1D4ED8" />
                               </button>
                               <button
                                 style={styles.iconBtn}
                                 title={svc.status === 'active' ? 'Deactivate' : 'Activate'}
                                 onClick={() => handleDeleteService(svc.id, svc.name)}
                               >
-                                <Trash2 size={15} color="#ef4444" />
+                                <Trash2 size={15} color="#B91C1C" />
                               </button>
                             </div>
                           </td>
@@ -1354,14 +1354,14 @@ export default function Inventory() {
                             title="Edit Category"
                             onClick={() => handleOpenCategoryModal(cat)}
                           >
-                            <Edit2 size={15} color="#38bdf8" />
+                            <Edit2 size={15} color="#1D4ED8" />
                           </button>
                           <button
                             style={styles.iconBtn}
                             title="Deactivate/Delete Category"
                             onClick={() => handleDeleteCategory(cat.id, cat.name)}
                           >
-                            <Trash2 size={15} color="#ef4444" />
+                            <Trash2 size={15} color="#B91C1C" />
                           </button>
                         </div>
                       </td>
@@ -2022,7 +2022,7 @@ export default function Inventory() {
           <div style={styles.modalContent}>
             <div style={styles.modalHeader}>
               <div style={styles.modalTitleRow}>
-                <ShoppingCart size={22} color="#d4af37" />
+                <ShoppingCart size={22} color="#6B0F2A" />
                 <h2 style={styles.modalTitle}>CHARGE TO GUEST INVOICE</h2>
               </div>
               <button style={styles.closeBtn} onClick={() => setIsBillingModalOpen(false)}>
@@ -2213,9 +2213,9 @@ export default function Inventory() {
 const styles = {
   pageContainer: {
     padding: '24px',
-    backgroundColor: '#060913',
+    backgroundColor: '#FAF7F2',
     minHeight: '100vh',
-    color: '#f8fafc',
+    color: '#231419',
     fontFamily: "'Inter', sans-serif",
   },
   toast: {
@@ -2229,16 +2229,21 @@ const styles = {
     alignItems: 'center',
     gap: '10px',
     zIndex: 9999,
-    boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
+    boxShadow: '0 8px 24px rgba(107, 15, 42, 0.25)',
     fontWeight: '500',
   },
   header: {
     display: 'flex',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     marginBottom: '24px',
     flexWrap: 'wrap',
     gap: '16px',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 55%, #4A091B 100%)',
+    borderRadius: '14px',
+    padding: '22px 26px',
+    border: '1px solid rgba(107, 15, 42, 0.3)',
+    boxShadow: '0 10px 28px rgba(107, 15, 42, 0.16)',
   },
   titleRow: {
     display: 'flex',
@@ -2248,12 +2253,12 @@ const styles = {
   title: {
     fontSize: '24px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#FAF7F2',
     margin: 0,
     letterSpacing: '0.04em',
   },
   subtitle: {
-    color: '#94a3b8',
+    color: 'rgba(243, 229, 208, 0.85)',
     fontSize: '13px',
     marginTop: '4px',
   },
@@ -2263,10 +2268,51 @@ const styles = {
     gap: '10px',
     flexWrap: 'wrap',
   },
+  btnHeroSecondary: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    backgroundColor: 'rgba(250, 247, 242, 0.12)',
+    color: '#FAF7F2',
+    border: '1px solid rgba(243, 229, 208, 0.35)',
+    padding: '8px 14px',
+    borderRadius: '6px',
+    fontSize: '13px',
+    fontWeight: '500',
+    cursor: 'pointer',
+  },
+  btnHeroPrimary: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    background: 'linear-gradient(135deg, #FFFFFF 0%, #F3E5D0 100%)',
+    color: '#6B0F2A',
+    border: '1px solid rgba(255, 255, 255, 0.85)',
+    padding: '8px 14px',
+    borderRadius: '6px',
+    fontSize: '13px',
+    fontWeight: '700',
+    cursor: 'pointer',
+    boxShadow: '0 4px 12px rgba(35, 20, 25, 0.18)',
+  },
+  btnHeroGold: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    background: 'linear-gradient(135deg, #FFFDF9 0%, #F3E5D0 100%)',
+    color: '#6B0F2A',
+    border: '1px solid #F3E5D0',
+    padding: '8px 16px',
+    borderRadius: '6px',
+    fontSize: '13px',
+    fontWeight: '700',
+    cursor: 'pointer',
+    boxShadow: '0 4px 12px rgba(35, 20, 25, 0.2)',
+  },
   tabsContainer: {
     display: 'flex',
     gap: '8px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.16)',
     paddingBottom: '12px',
     marginBottom: '24px',
     overflowX: 'auto',
@@ -2277,9 +2323,9 @@ const styles = {
     gap: '8px',
     padding: '8px 16px',
     borderRadius: '6px',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    color: '#94a3b8',
-    border: '1px solid transparent',
+    backgroundColor: '#FFFFFF',
+    color: '#6E5860',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
     cursor: 'pointer',
     fontSize: '13px',
     fontWeight: '500',
@@ -2291,12 +2337,13 @@ const styles = {
     gap: '8px',
     padding: '8px 16px',
     borderRadius: '6px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    color: '#fef08a',
-    border: '1px solid rgba(212, 175, 55, 0.5)',
+    backgroundColor: '#6B0F2A',
+    color: '#FAF7F2',
+    border: '1px solid #6B0F2A',
     cursor: 'pointer',
     fontSize: '13px',
     fontWeight: '600',
+    boxShadow: '0 4px 12px rgba(107, 15, 42, 0.18)',
   },
   tabContent: {
     display: 'flex',
@@ -2309,14 +2356,16 @@ const styles = {
     gap: '16px',
   },
   sectionCard: {
-    backgroundColor: '#10172a',
+    backgroundColor: '#FFFFFF',
     borderRadius: '10px',
-    border: '1px solid rgba(212, 175, 55, 0.15)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
+    boxShadow: '0 4px 16px rgba(107, 15, 42, 0.05)',
     overflow: 'hidden',
   },
   sectionHeader: {
     padding: '16px 20px',
-    borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+    backgroundColor: '#FAF7F2',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.12)',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -2329,7 +2378,7 @@ const styles = {
   sectionTitle: {
     fontSize: '16px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: 0,
     letterSpacing: '0.03em',
   },
@@ -2343,17 +2392,17 @@ const styles = {
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: '14px',
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FFFFFF',
     padding: '14px 18px',
     borderRadius: '8px',
-    border: '1px solid rgba(212, 175, 55, 0.12)',
+    border: '1px solid rgba(107, 15, 42, 0.16)',
   },
   searchWrapper: {
     display: 'flex',
     alignItems: 'center',
     gap: '10px',
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '6px',
     padding: '6px 12px',
     flex: '1 1 260px',
@@ -2363,14 +2412,14 @@ const styles = {
     background: 'none',
     border: 'none',
     outline: 'none',
-    color: '#f8fafc',
+    color: '#231419',
     fontSize: '13px',
     width: '100%',
   },
   clearBtn: {
     background: 'none',
     border: 'none',
-    color: '#94a3b8',
+    color: '#6E5860',
     cursor: 'pointer',
     padding: 0,
   },
@@ -2381,10 +2430,10 @@ const styles = {
     flexWrap: 'wrap',
   },
   selectInput: {
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '6px',
-    color: '#cbd5e1',
+    color: '#231419',
     padding: '7px 12px',
     fontSize: '13px',
     outline: 'none',
@@ -2400,28 +2449,28 @@ const styles = {
   },
   th: {
     padding: '12px 18px',
-    backgroundColor: '#0a1020',
-    color: '#d4af37',
+    backgroundColor: '#FAF7F2',
+    color: '#6B0F2A',
     fontSize: '11px',
     fontWeight: '700',
     letterSpacing: '0.05em',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.16)',
     whiteSpace: 'nowrap',
   },
   tr: {
-    borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.08)',
     transition: 'background-color 0.15s ease',
   },
   td: {
     padding: '12px 18px',
     fontSize: '13px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     verticalAlign: 'middle',
   },
   emptyTd: {
     padding: '36px 18px',
     textAlign: 'center',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontSize: '14px',
   },
   emptyState: {
@@ -2432,52 +2481,52 @@ const styles = {
     gap: '10px',
   },
   emptyText: {
-    color: '#94a3b8',
+    color: '#6E5860',
     fontSize: '14px',
     margin: 0,
   },
   itemName: {
     fontWeight: '600',
-    color: '#f8fafc',
+    color: '#231419',
   },
   itemSku: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontFamily: 'monospace',
     marginTop: '2px',
   },
   itemDesc: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     marginTop: '2px',
   },
   skuTag: {
-    backgroundColor: 'rgba(212, 175, 55, 0.1)',
-    color: '#fef08a',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    color: '#6B0F2A',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     padding: '2px 8px',
     borderRadius: '4px',
     fontSize: '11px',
     fontFamily: 'monospace',
   },
   categoryBadge: {
-    backgroundColor: 'rgba(56, 189, 248, 0.1)',
-    color: '#38bdf8',
-    border: '1px solid rgba(56, 189, 248, 0.25)',
+    backgroundColor: 'rgba(29, 78, 216, 0.08)',
+    color: '#1D4ED8',
+    border: '1px solid rgba(29, 78, 216, 0.25)',
     padding: '3px 8px',
     borderRadius: '4px',
     fontSize: '11px',
   },
   categoryCountBadge: {
-    backgroundColor: 'rgba(168, 85, 247, 0.15)',
-    color: '#c084fc',
-    border: '1px solid rgba(168, 85, 247, 0.3)',
+    backgroundColor: 'rgba(109, 40, 217, 0.08)',
+    color: '#6D28D9',
+    border: '1px solid rgba(109, 40, 217, 0.25)',
     padding: '3px 8px',
     borderRadius: '4px',
     fontSize: '11px',
   },
   goldText: {
-    color: '#fde047',
+    color: '#6B0F2A',
     fontWeight: '600',
   },
   stockCol: {
@@ -2485,60 +2534,60 @@ const styles = {
     flexDirection: 'column',
   },
   stockNormal: {
-    color: '#10b981',
+    color: '#15803D',
     fontWeight: '700',
   },
   stockLow: {
-    color: '#f59e0b',
+    color: '#B45309',
     fontWeight: '700',
   },
   stockZero: {
-    color: '#ef4444',
+    color: '#B91C1C',
     fontWeight: '700',
   },
   minStockText: {
     fontSize: '10px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   deficitBadge: {
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    color: '#f87171',
-    border: '1px solid rgba(239, 68, 68, 0.3)',
+    backgroundColor: 'rgba(185, 28, 28, 0.10)',
+    color: '#B91C1C',
+    border: '1px solid rgba(185, 28, 28, 0.28)',
     padding: '2px 6px',
     borderRadius: '4px',
     fontSize: '11px',
     fontWeight: '600',
   },
   taxBadge: {
-    backgroundColor: 'rgba(212, 175, 55, 0.12)',
-    color: '#fef08a',
-    border: '1px solid rgba(212, 175, 55, 0.3)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    color: '#6B0F2A',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     padding: '2px 6px',
     borderRadius: '4px',
     fontSize: '11px',
   },
   badgeSuccess: {
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    color: '#34d399',
-    border: '1px solid rgba(16, 185, 129, 0.3)',
+    backgroundColor: 'rgba(21, 128, 61, 0.10)',
+    color: '#15803D',
+    border: '1px solid rgba(21, 128, 61, 0.28)',
     padding: '2px 8px',
     borderRadius: '12px',
     fontSize: '10px',
     fontWeight: '600',
   },
   badgeInactive: {
-    backgroundColor: 'rgba(148, 163, 184, 0.12)',
-    color: '#94a3b8',
-    border: '1px solid rgba(148, 163, 184, 0.3)',
+    backgroundColor: 'rgba(110, 88, 96, 0.10)',
+    color: '#6E5860',
+    border: '1px solid rgba(110, 88, 96, 0.25)',
     padding: '2px 8px',
     borderRadius: '12px',
     fontSize: '10px',
     fontWeight: '600',
   },
   badgeDanger: {
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    color: '#f87171',
-    border: '1px solid rgba(239, 68, 68, 0.3)',
+    backgroundColor: 'rgba(185, 28, 28, 0.10)',
+    color: '#B91C1C',
+    border: '1px solid rgba(185, 28, 28, 0.28)',
     padding: '3px 10px',
     borderRadius: '12px',
     fontSize: '11px',
@@ -2550,8 +2599,8 @@ const styles = {
     gap: '6px',
   },
   iconBtn: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     borderRadius: '4px',
     padding: '6px',
     cursor: 'pointer',
@@ -2565,11 +2614,11 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-    backgroundColor: '#0a1020',
+    borderTop: '1px solid rgba(107, 15, 42, 0.12)',
+    backgroundColor: '#FAF7F2',
   },
   paginationText: {
-    color: '#94a3b8',
+    color: '#6E5860',
     fontSize: '12px',
   },
   paginationControls: {
@@ -2578,26 +2627,26 @@ const styles = {
     gap: '8px',
   },
   pageBtn: {
-    backgroundColor: '#10172a',
-    border: '1px solid rgba(212, 175, 55, 0.2)',
-    color: '#f8fafc',
+    backgroundColor: '#FFFFFF',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
+    color: '#6B0F2A',
     borderRadius: '4px',
     padding: '4px 8px',
     cursor: 'pointer',
   },
   pageNumber: {
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontSize: '12px',
     fontWeight: '600',
   },
   dateText: {
     fontSize: '12px',
     fontWeight: '600',
-    color: '#f8fafc',
+    color: '#231419',
   },
   timeText: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   movementBadge: {
     padding: '3px 8px',
@@ -2608,21 +2657,21 @@ const styles = {
     display: 'inline-block',
   },
   badgeAdd: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    color: '#34d399',
-    border: '1px solid rgba(16, 185, 129, 0.3)',
+    backgroundColor: 'rgba(21, 128, 61, 0.10)',
+    color: '#15803D',
+    border: '1px solid rgba(21, 128, 61, 0.28)',
   },
   badgeSub: {
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    color: '#f87171',
-    border: '1px solid rgba(239, 68, 68, 0.3)',
+    backgroundColor: 'rgba(185, 28, 28, 0.10)',
+    color: '#B91C1C',
+    border: '1px solid rgba(185, 28, 28, 0.28)',
   },
   qtyTextAdd: {
-    color: '#34d399',
+    color: '#15803D',
     fontWeight: '700',
   },
   qtyTextSub: {
-    color: '#f87171',
+    color: '#B91C1C',
     fontWeight: '700',
   },
   stockProgression: {
@@ -2633,19 +2682,20 @@ const styles = {
     fontFamily: 'monospace',
   },
   arrowGold: {
-    color: '#d4af37',
+    color: '#6B0F2A',
   },
   refTag: {
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.14)',
     padding: '2px 6px',
     borderRadius: '4px',
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
     fontFamily: 'monospace',
   },
   reasonText: {
     fontSize: '12px',
-    color: '#cbd5e1',
+    color: '#3D2830',
     maxWidth: '220px',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -2653,16 +2703,16 @@ const styles = {
   },
   authorTag: {
     fontSize: '11px',
-    color: '#d4af37',
+    color: '#6B0F2A',
   },
   // Buttons
   btnPrimary: {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    backgroundColor: '#10172a',
-    color: '#fef08a',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
+    color: '#FAF7F2',
+    border: '1px solid #6B0F2A',
     padding: '8px 14px',
     borderRadius: '6px',
     fontSize: '13px',
@@ -2674,9 +2724,9 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    color: '#cbd5e1',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#FAF7F2',
+    color: '#4A353D',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     padding: '8px 14px',
     borderRadius: '6px',
     fontSize: '13px',
@@ -2687,24 +2737,23 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
-    backgroundColor: 'linear-gradient(135deg, #fef08a 0%, #d4af37 100%)',
-    background: '#d4af37',
-    color: '#060913',
-    border: '1px solid #fef08a',
+    background: 'linear-gradient(135deg, #831434 0%, #6B0F2A 100%)',
+    color: '#FAF7F2',
+    border: '1px solid #6B0F2A',
     padding: '8px 16px',
     borderRadius: '6px',
     fontSize: '13px',
     fontWeight: '700',
     cursor: 'pointer',
-    boxShadow: '0 4px 12px rgba(212, 175, 55, 0.25)',
+    boxShadow: '0 4px 12px rgba(107, 15, 42, 0.22)',
   },
   btnSmallGold: {
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
-    backgroundColor: 'rgba(212, 175, 55, 0.15)',
-    color: '#fef08a',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
+    backgroundColor: 'rgba(107, 15, 42, 0.08)',
+    color: '#6B0F2A',
+    border: '1px solid rgba(107, 15, 42, 0.25)',
     padding: '5px 10px',
     borderRadius: '4px',
     fontSize: '12px',
@@ -2718,7 +2767,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(6, 9, 19, 0.85)',
+    backgroundColor: 'rgba(35, 20, 25, 0.55)',
     backdropFilter: 'blur(5px)',
     display: 'flex',
     alignItems: 'center',
@@ -2727,21 +2776,21 @@ const styles = {
     padding: '20px',
   },
   modalContent: {
-    backgroundColor: '#10172a',
+    backgroundColor: '#FFFFFF',
     borderRadius: '12px',
-    border: '1px solid rgba(212, 175, 55, 0.4)',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     width: '100%',
     maxWidth: '560px',
-    boxShadow: '0 20px 40px rgba(0,0,0,0.8), 0 0 30px rgba(212, 175, 55, 0.2)',
+    boxShadow: '0 24px 48px rgba(35, 20, 25, 0.25)',
     overflow: 'hidden',
   },
   modalHeader: {
     padding: '18px 24px',
-    borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+    borderBottom: '1px solid rgba(107, 15, 42, 0.14)',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#0a1020',
+    backgroundColor: '#FAF7F2',
   },
   modalTitleRow: {
     display: 'flex',
@@ -2751,14 +2800,14 @@ const styles = {
   modalTitle: {
     fontSize: '17px',
     fontWeight: '700',
-    color: '#fef08a',
+    color: '#6B0F2A',
     margin: 0,
     letterSpacing: '0.04em',
   },
   closeBtn: {
     background: 'none',
     border: 'none',
-    color: '#94a3b8',
+    color: '#6E5860',
     cursor: 'pointer',
   },
   modalForm: {
@@ -2782,23 +2831,23 @@ const styles = {
   label: {
     fontSize: '12px',
     fontWeight: '600',
-    color: '#d4af37',
+    color: '#6B0F2A',
     letterSpacing: '0.02em',
   },
   input: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '6px',
-    color: '#f8fafc',
+    color: '#231419',
     padding: '9px 12px',
     fontSize: '13px',
     outline: 'none',
   },
   textarea: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.22)',
     borderRadius: '6px',
-    color: '#f8fafc',
+    color: '#231419',
     padding: '9px 12px',
     fontSize: '13px',
     outline: 'none',
@@ -2807,31 +2856,32 @@ const styles = {
   },
   formHelp: {
     fontSize: '11px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   formHelpSuccess: {
     fontSize: '11px',
-    color: '#34d399',
+    color: '#15803D',
     fontWeight: '500',
   },
   formHelpDanger: {
     fontSize: '11px',
-    color: '#f87171',
+    color: '#B91C1C',
     fontWeight: '500',
   },
   opSwitcher: {
     display: 'flex',
     gap: '8px',
     marginBottom: '6px',
+    padding: '12px 24px 0 24px',
   },
   opBtn: {
     flex: 1,
     padding: '8px',
     fontSize: '12px',
     borderRadius: '6px',
-    backgroundColor: '#0a1020',
-    color: '#94a3b8',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#FAF7F2',
+    color: '#6E5860',
+    border: '1px solid rgba(107, 15, 42, 0.18)',
     cursor: 'pointer',
     display: 'flex',
     alignItems: 'center',
@@ -2843,9 +2893,9 @@ const styles = {
     padding: '8px',
     fontSize: '12px',
     borderRadius: '6px',
-    backgroundColor: 'rgba(212, 175, 55, 0.2)',
-    color: '#fef08a',
-    border: '1px solid rgba(212, 175, 55, 0.6)',
+    backgroundColor: 'rgba(107, 15, 42, 0.10)',
+    color: '#6B0F2A',
+    border: '1px solid #6B0F2A',
     cursor: 'pointer',
     display: 'flex',
     alignItems: 'center',
@@ -2854,8 +2904,8 @@ const styles = {
     fontWeight: '600',
   },
   calculationBox: {
-    backgroundColor: '#0a1020',
-    border: '1px solid rgba(212, 175, 55, 0.25)',
+    backgroundColor: '#FAF7F2',
+    border: '1px solid rgba(107, 15, 42, 0.2)',
     borderRadius: '8px',
     padding: '12px 16px',
     display: 'flex',
@@ -2867,26 +2917,26 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     fontSize: '13px',
-    color: '#94a3b8',
+    color: '#6E5860',
   },
   calcLabel: {},
   calcValue: {
-    color: '#f8fafc',
+    color: '#231419',
     fontWeight: '600',
   },
   calcTotalRow: {
     display: 'flex',
     justifyContent: 'space-between',
     fontSize: '15px',
-    borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+    borderTop: '1px solid rgba(107, 15, 42, 0.15)',
     paddingTop: '8px',
   },
   calcTotalLabel: {
-    color: '#fef08a',
+    color: '#6B0F2A',
     fontWeight: '700',
   },
   calcTotalValue: {
-    color: '#fde047',
+    color: '#6B0F2A',
     fontWeight: '700',
   },
   modalActions: {

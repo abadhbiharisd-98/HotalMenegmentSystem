@@ -4,20 +4,30 @@ const Reservation = {
   async getAll({ status, search, fromDate, toDate } = {}) {
     let sql = `
       SELECT res.id, res.check_in_date, res.check_out_date, res.number_of_guests,
-             res.status, res.total_amount, res.special_requests, res.created_at, res.updated_at,
+             res.status, res.total_amount AS room_charges,
+             COALESCE(inv.total_amount, res.total_amount) AS total_amount,
+             inv.id AS invoice_id, inv.payment_status AS invoice_payment_status,
+             res.special_requests, res.created_at, res.updated_at,
              g.id AS guest_id, g.first_name, g.last_name, g.phone, g.email, g.id_type, g.id_number,
-             r.id AS room_id, r.room_number, r.floor, r.price_per_night,
+             r.id AS room_id, r.room_number, r.floor, r.price_per_night, r.status AS room_status,
              rt.id AS room_type_id, rt.name AS room_type,
              COALESCE((
                SELECT SUM(p.amount) FROM payments p 
                WHERE p.reservation_id = res.id AND p.payment_status = 'completed'
              ), 0.00) AS total_paid,
-             cio.actual_check_in, cio.actual_check_out, cio.room_key_status
+             cio.id AS check_in_out_id, cio.actual_check_in, cio.actual_check_out, cio.room_key_status
       FROM reservations res
       JOIN guests g ON res.guest_id = g.id
       JOIN rooms r ON res.room_id = r.id
       JOIN room_types rt ON r.room_type_id = rt.id
-      LEFT JOIN check_in_out cio ON res.id = cio.reservation_id
+      LEFT JOIN invoices inv ON res.id = inv.reservation_id
+      LEFT JOIN LATERAL (
+        SELECT id, actual_check_in, actual_check_out, room_key_status
+        FROM check_in_out
+        WHERE reservation_id = res.id
+        ORDER BY id DESC
+        LIMIT 1
+      ) cio ON TRUE
       WHERE 1=1
     `;
     const params = [];
@@ -62,19 +72,29 @@ const Reservation = {
   async getById(id) {
     const sql = `
       SELECT res.id, res.check_in_date, res.check_out_date, res.number_of_guests,
-             res.status, res.total_amount, res.special_requests, res.created_at, res.updated_at,
+             res.status, res.total_amount AS room_charges,
+             COALESCE(inv.total_amount, res.total_amount) AS total_amount,
+             inv.id AS invoice_id, inv.payment_status AS invoice_payment_status,
+             res.special_requests, res.created_at, res.updated_at,
              g.id AS guest_id, g.first_name, g.last_name, g.phone, g.email, g.id_type, g.id_number, g.address, g.nationality,
-             r.id AS room_id, r.room_number, r.floor, r.price_per_night, rt.id AS room_type_id, rt.name AS room_type,
+             r.id AS room_id, r.room_number, r.floor, r.price_per_night, r.status AS room_status, rt.id AS room_type_id, rt.name AS room_type,
              COALESCE((
                SELECT SUM(p.amount) FROM payments p 
                WHERE p.reservation_id = res.id AND p.payment_status = 'completed'
              ), 0.00) AS total_paid,
-             cio.actual_check_in, cio.actual_check_out, cio.room_key_status
+             cio.id AS check_in_out_id, cio.actual_check_in, cio.actual_check_out, cio.room_key_status
       FROM reservations res
       JOIN guests g ON res.guest_id = g.id
       JOIN rooms r ON res.room_id = r.id
       JOIN room_types rt ON r.room_type_id = rt.id
-      LEFT JOIN check_in_out cio ON res.id = cio.reservation_id
+      LEFT JOIN invoices inv ON res.id = inv.reservation_id
+      LEFT JOIN LATERAL (
+        SELECT id, actual_check_in, actual_check_out, room_key_status
+        FROM check_in_out
+        WHERE reservation_id = res.id
+        ORDER BY id DESC
+        LIMIT 1
+      ) cio ON TRUE
       WHERE res.id = $1
     `;
     const res = await query(sql, [id]);

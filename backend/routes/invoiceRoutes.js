@@ -9,22 +9,24 @@ const {
   getInvoiceByReservation,
   updateInvoiceStatus,
 } = require("../controllers/invoiceController");
-const { authenticateJWT } = require("../middleware/authMiddleware");
+const { authenticateJWT, requirePermission } = require("../middleware/authMiddleware");
+const { auditModuleChanges } = require("../middleware/auditMiddleware");
 
 // All invoice routes require valid authentication
 router.use(authenticateJWT);
+router.use(auditModuleChanges("billing"));
 
 // Named query and action routes (defined before :id to prevent collision)
-router.get("/stats", getInvoiceStats);
-router.get("/eligible-reservations", getEligibleReservations);
-router.get("/reservation/:reservationId", getInvoiceByReservation);
-router.post("/generate", generateInvoice);
+router.get("/stats", requirePermission("billing", "VIEW"), getInvoiceStats);
+router.get("/eligible-reservations", requirePermission("billing", "VIEW"), getEligibleReservations);
+router.get("/reservation/:reservationId", requirePermission("billing", "VIEW"), getInvoiceByReservation);
+router.post("/generate", requirePermission("billing", "CREATE"), generateInvoice);
 
 // General listing
-router.get("/", getAllInvoices);
+router.get("/", requirePermission("billing", "VIEW"), getAllInvoices);
 
 // Single invoice operations
-router.get("/:id", getInvoiceById);
-router.patch("/:id/status", updateInvoiceStatus);
+router.get("/:id", requirePermission("billing", "VIEW"), getInvoiceById);
+router.patch("/:id/status", requirePermission("billing", "EDIT"), updateInvoiceStatus);
 
 module.exports = router;

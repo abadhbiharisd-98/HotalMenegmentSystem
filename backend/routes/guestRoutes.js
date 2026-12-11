@@ -8,13 +8,17 @@ const {
   updateGuest,
   deleteGuest,
 } = require("../controllers/guestController");
-const { authenticateJWT, authorizeRoles } = require("../middleware/authMiddleware");
+const { authenticateJWT, requirePermission } = require("../middleware/authMiddleware");
+const { auditModuleChanges } = require("../middleware/auditMiddleware");
 
-router.get("/", authenticateJWT, getAllGuests);
-router.get("/:id", authenticateJWT, getGuestById);
-router.get("/:id/history", authenticateJWT, getGuestHistory);
-router.post("/", authenticateJWT, createGuest);
-router.put("/:id", authenticateJWT, updateGuest);
-router.delete("/:id", authenticateJWT, authorizeRoles("admin", "manager"), deleteGuest);
+router.use(authenticateJWT);
+router.use(auditModuleChanges("guests"));
+
+router.get("/", requirePermission("guests", "VIEW"), getAllGuests);
+router.get("/:id", requirePermission("guests", "VIEW"), getGuestById);
+router.get("/:id/history", requirePermission("guests", "VIEW"), getGuestHistory);
+router.post("/", requirePermission("guests", "CREATE"), createGuest);
+router.put("/:id", requirePermission("guests", "EDIT"), updateGuest);
+router.delete("/:id", requirePermission("guests", "DELETE"), deleteGuest);
 
 module.exports = router;
