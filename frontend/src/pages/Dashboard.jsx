@@ -139,39 +139,89 @@ export default function Dashboard() {
 
   return (
     <div style={styles.container}>
-      {/* Luxury Dark & Gold Hero Banner with animated gold border glow & royal crest watermark */}
+      {/* Sleek Luxury Royal Burgundy Hero Banner */}
       <div style={styles.heroBanner}>
         {/* Subtle royal crest watermark in background */}
         <div style={styles.heroWatermark}>
-          <HotelLogo size={260} />
+          <HotelLogo size={175} />
         </div>
 
         <div style={styles.heroGlowOverlay} />
 
-        <div style={styles.heroLeft}>
-          <div style={styles.heroTopRow}>
-            <div style={styles.heroLogoWrapper}>
-              <HotelLogo size={52} />
+        {/* Top Row: Brand Identity + Sync Action */}
+        <div style={styles.heroMainRow}>
+          <div style={styles.heroLeft}>
+            <div style={styles.heroBrandRow}>
+              <div style={styles.heroLogoWrapper}>
+                <HotelLogo size={42} />
+              </div>
+              <div>
+                <div style={styles.heroEyebrow}>
+                  <Crown size={12} color="#F3E5D0" />
+                  <span>5-STAR LUXURY PALACE &amp; RESORT</span>
+                </div>
+                <h1 style={styles.heroTitle}>
+                  GITA DEVI HOTEL{' '}
+                  <span style={styles.sparkleIcon}>
+                    <Sparkles size={18} color="#F3E5D0" />
+                  </span>
+                </h1>
+              </div>
             </div>
-            <div style={styles.heroBadge}>
-              <Crown size={14} color="#FAF7F2" />
-              <span>GITA DEVI HOTEL • 5-STAR LUXURY PALACE & RESORT</span>
+
+            <p style={styles.heroSubtitle}>
+              Namaste, <strong style={styles.adminHighlight}>{user?.full_name || user?.fullName || 'System Administrator'}</strong> • Live hotel operations synchronized with PostgreSQL 18.
+            </p>
+          </div>
+
+          <div style={styles.heroRight}>
+            <button
+              style={styles.refreshBtn}
+              onClick={handleRefresh}
+              disabled={refreshing}
+              title="Fetch latest data from PostgreSQL"
+            >
+              <RefreshCw
+                size={15}
+                color="#6B0F2A"
+                style={{ animation: refreshing ? 'spin 0.8s linear infinite' : 'none' }}
+              />
+              <span>{refreshing ? 'Syncing...' : 'Live Sync Database'}</span>
+            </button>
+            <div style={styles.heroSyncMeta}>
+              <div style={styles.heroDbBadge}>
+                <div style={styles.heroDbDot} />
+                <span>PostgreSQL 18 Live</span>
+              </div>
+              <span style={styles.autoSyncNote}>Auto-sync: 30s</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Compact Bottom Strip: Occupancy Metrics + Super Admin Shortcuts */}
+        <div style={styles.heroBottomBar}>
+          <div style={styles.heroMetricsRow}>
+            <div style={styles.heroMetricItem}>
+              <span style={styles.heroMetricLabel}>Availability</span>
+              <div style={styles.heroBarWrapper}>
+                <div style={{ ...styles.heroBarFill, width: `${availablePct}%` }} />
+              </div>
+              <span style={styles.heroMetricValue}>{availablePct}% Vacant</span>
+            </div>
+
+            <div style={styles.heroMetricDivider} />
+
+            <div style={styles.heroMetricItem}>
+              <span style={styles.heroMetricLabel}>Occupancy</span>
+              <span style={styles.heroMetricBadge}>
+                <TrendingUp size={12} color="#FAF7F2" />
+                {occupiedPct}% Booked
+              </span>
             </div>
           </div>
 
-          <h1 style={styles.heroTitle}>
-            GITA DEVI HOTEL{' '}
-            <span style={styles.sparkleIcon}>
-              <Sparkles size={24} color="#F3E5D0" />
-            </span>
-          </h1>
-
-          <p style={styles.heroSubtitle}>
-            Namaste & welcome back, <strong style={styles.adminHighlight}>{user?.full_name || user?.fullName || 'System Administrator'}</strong>. Real-time 5-star operations synchronized with PostgreSQL 18.
-          </p>
-
           {isSuperAdmin && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
+            <div style={styles.heroAdminLinks}>
               {[
                 { label: 'Admin Management', path: '/admin/users', icon: Shield },
                 { label: 'Roles & Permissions', path: '/admin/roles', icon: Key },
@@ -184,71 +234,15 @@ export default function Dashboard() {
                     key={btn.path}
                     type="button"
                     onClick={() => navigate(btn.path)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '6px 12px',
-                      borderRadius: '999px',
-                      backgroundColor: 'rgba(250, 247, 242, 0.14)',
-                      border: '1px solid rgba(250, 247, 242, 0.35)',
-                      color: '#FAF7F2',
-                      fontSize: '12px',
-                      fontWeight: '700',
-                      cursor: 'pointer',
-                    }}
+                    style={styles.heroAdminBtn}
                   >
-                    <Icon size={13} color="#F3E5D0" />
+                    <Icon size={12} color="#F3E5D0" />
                     <span>{btn.label}</span>
                   </button>
                 )
               })}
             </div>
           )}
-
-          <div style={styles.heroMetricsRow}>
-            <div style={styles.heroMetricItem}>
-              <span style={styles.heroMetricLabel}>Room Availability</span>
-              <div style={styles.heroBarWrapper}>
-                <div style={{ ...styles.heroBarFill, width: `${availablePct}%` }} />
-              </div>
-              <span style={styles.heroMetricValue}>{availablePct}% Vacant</span>
-            </div>
-
-            <div style={styles.heroMetricDivider} />
-
-            <div style={styles.heroMetricItem}>
-              <span style={styles.heroMetricLabel}>Occupancy Rate</span>
-              <span style={styles.heroMetricBadge}>
-                <TrendingUp size={13} color="#FAF7F2" />
-                {occupiedPct}% Booked
-              </span>
-            </div>
-
-            <div style={styles.heroMetricDivider} />
-
-            <div style={styles.heroDbBadge}>
-              <div style={styles.heroDbDot} />
-              <span>PostgreSQL 18 Connected</span>
-            </div>
-          </div>
-        </div>
-
-        <div style={styles.heroRight}>
-          <button
-            style={styles.refreshBtn}
-            onClick={handleRefresh}
-            disabled={refreshing}
-            title="Fetch latest data from PostgreSQL"
-          >
-            <RefreshCw
-              size={17}
-              color="#6B0F2A"
-              style={{ animation: refreshing ? 'spin 0.8s linear infinite' : 'none' }}
-            />
-            <span>{refreshing ? 'Synchronizing...' : 'Live Sync Database'}</span>
-          </button>
-          <span style={styles.autoSyncNote}>Auto-sync: Active • 30s</span>
         </div>
       </div>
 
@@ -532,25 +526,23 @@ const styles = {
     animation: 'cardEntrance 0.4s ease-out',
   },
   heroBanner: {
-    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 48%, #4A091B 100%)',
-    borderRadius: '24px',
+    background: 'linear-gradient(135deg, #7B1130 0%, #6B0F2A 52%, #4A091B 100%)',
+    borderRadius: '18px',
     border: '1px solid rgba(243, 229, 208, 0.32)',
-    boxShadow: '0 20px 45px -10px rgba(74, 9, 27, 0.42), inset 0 1px 0 rgba(250, 247, 242, 0.25)',
+    boxShadow: '0 14px 32px -8px rgba(74, 9, 27, 0.35), inset 0 1px 0 rgba(250, 247, 242, 0.22)',
     animation: 'heroBorderGlow 5s ease-in-out infinite',
-    padding: '36px 42px',
+    padding: '20px 26px',
     display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: '24px',
+    flexDirection: 'column',
+    gap: '14px',
     position: 'relative',
     overflow: 'hidden',
   },
   heroWatermark: {
     position: 'absolute',
-    right: '-40px',
-    top: '-30px',
-    opacity: 0.10,
+    right: '-24px',
+    top: '-24px',
+    opacity: 0.08,
     pointerEvents: 'none',
     transform: 'rotate(-8deg)',
     zIndex: 0,
@@ -558,145 +550,181 @@ const styles = {
   },
   heroGlowOverlay: {
     position: 'absolute',
-    top: '-100px',
-    right: '-60px',
-    width: '380px',
-    height: '380px',
-    background: 'radial-gradient(circle, rgba(250, 247, 242, 0.14) 0%, rgba(243, 229, 208, 0.05) 45%, transparent 70%)',
+    top: '-90px',
+    right: '-50px',
+    width: '280px',
+    height: '280px',
+    background: 'radial-gradient(circle, rgba(250, 247, 242, 0.12) 0%, rgba(243, 229, 208, 0.04) 45%, transparent 70%)',
     pointerEvents: 'none',
     zIndex: 0,
+  },
+  heroMainRow: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: '16px',
+    zIndex: 1,
   },
   heroLeft: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '12px',
-    maxWidth: '740px',
-    zIndex: 1,
+    gap: '6px',
+    minWidth: '280px',
+    flex: '1',
   },
-  heroTopRow: {
+  heroBrandRow: {
     display: 'flex',
     alignItems: 'center',
-    gap: '14px',
-    flexWrap: 'wrap',
+    gap: '12px',
   },
   heroLogoWrapper: {
-    filter: 'drop-shadow(0 4px 12px rgba(42, 4, 15, 0.45))',
-    animation: 'royalFloat 6s ease-in-out infinite',
+    filter: 'drop-shadow(0 3px 8px rgba(42, 4, 15, 0.45))',
+    flexShrink: 0,
   },
-  heroBadge: {
+  heroEyebrow: {
     display: 'inline-flex',
     alignItems: 'center',
-    gap: '8px',
-    padding: '7px 16px',
-    borderRadius: '9999px',
-    background: 'rgba(250, 247, 242, 0.14)',
-    border: '1px solid rgba(250, 247, 242, 0.36)',
-    color: '#FAF7F2',
-    fontSize: '11px',
+    gap: '6px',
+    color: '#F3E5D0',
+    fontSize: '10px',
     fontWeight: '800',
-    width: 'fit-content',
-    letterSpacing: '1px',
+    letterSpacing: '1.1px',
     textTransform: 'uppercase',
-    boxShadow: '0 4px 14px rgba(42, 4, 15, 0.25)',
+    opacity: 0.9,
   },
   heroTitle: {
-    fontSize: '32px',
+    fontSize: '23px',
     fontWeight: '900',
     color: '#FAF7F2',
-    letterSpacing: '1px',
-    textShadow: '0 2px 14px rgba(42, 4, 15, 0.5)',
+    letterSpacing: '0.6px',
+    textShadow: '0 2px 10px rgba(42, 4, 15, 0.4)',
     display: 'flex',
     alignItems: 'center',
-    gap: '12px',
-    margin: '2px 0',
+    gap: '8px',
+    margin: '1px 0 0 0',
+    lineHeight: '1.15',
   },
   sparkleIcon: {
     display: 'inline-flex',
     animation: 'spin 12s linear infinite',
   },
   heroSubtitle: {
-    fontSize: '14.5px',
+    fontSize: '13px',
     color: '#F3E5D0',
-    lineHeight: '1.6',
+    lineHeight: '1.45',
+    margin: 0,
   },
   adminHighlight: {
     color: '#FFFFFF',
     fontWeight: '800',
     textShadow: 'none',
   },
+  heroBottomBar: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: '12px',
+    paddingTop: '12px',
+    borderTop: '1px solid rgba(250, 247, 242, 0.16)',
+    zIndex: 1,
+  },
   heroMetricsRow: {
     display: 'flex',
     alignItems: 'center',
-    gap: '20px',
-    marginTop: '12px',
+    gap: '14px',
     flexWrap: 'wrap',
   },
   heroMetricItem: {
     display: 'flex',
     alignItems: 'center',
-    gap: '12px',
+    gap: '8px',
   },
   heroMetricLabel: {
-    fontSize: '12.5px',
+    fontSize: '11px',
     fontWeight: '700',
     color: '#E8D5CB',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
   },
   heroBarWrapper: {
-    width: '130px',
-    height: '10px',
+    width: '96px',
+    height: '8px',
     backgroundColor: 'rgba(250, 247, 242, 0.18)',
     borderRadius: '9999px',
     overflow: 'hidden',
     border: '1px solid rgba(250, 247, 242, 0.35)',
-    boxShadow: 'inset 0 1px 3px rgba(42, 4, 15, 0.45)',
+    boxShadow: 'inset 0 1px 2px rgba(42, 4, 15, 0.45)',
   },
   heroBarFill: {
     height: '100%',
     background: 'linear-gradient(90deg, #FFFFFF 0%, #FAF7F2 60%, #F3E5D0 100%)',
     borderRadius: '9999px',
-    boxShadow: '0 0 10px rgba(250, 247, 242, 0.5)',
+    boxShadow: '0 0 8px rgba(250, 247, 242, 0.45)',
     transition: 'width 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
   },
   heroMetricValue: {
-    fontSize: '13px',
+    fontSize: '12px',
     fontWeight: '800',
     color: '#FAF7F2',
   },
   heroMetricDivider: {
     width: '1px',
-    height: '24px',
+    height: '18px',
     backgroundColor: 'rgba(250, 247, 242, 0.25)',
   },
   heroMetricBadge: {
     display: 'inline-flex',
     alignItems: 'center',
-    gap: '6px',
-    padding: '4px 12px',
-    borderRadius: '8px',
+    gap: '5px',
+    padding: '3px 10px',
+    borderRadius: '9999px',
     background: 'rgba(250, 247, 242, 0.16)',
-    border: '1px solid rgba(250, 247, 242, 0.35)',
+    border: '1px solid rgba(250, 247, 242, 0.32)',
     color: '#FAF7F2',
-    fontSize: '12px',
+    fontSize: '11.5px',
     fontWeight: '800',
-    boxShadow: 'none',
+  },
+  heroAdminLinks: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '6px',
+  },
+  heroAdminBtn: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '5px',
+    padding: '5px 11px',
+    borderRadius: '999px',
+    backgroundColor: 'rgba(250, 247, 242, 0.12)',
+    border: '1px solid rgba(250, 247, 242, 0.3)',
+    color: '#FAF7F2',
+    fontSize: '11.5px',
+    fontWeight: '700',
+    cursor: 'pointer',
+    transition: 'all 0.2s ease',
+  },
+  heroSyncMeta: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
   },
   heroDbBadge: {
     display: 'inline-flex',
     alignItems: 'center',
-    gap: '8px',
-    padding: '4px 12px',
-    borderRadius: '8px',
-    background: 'rgba(250, 247, 242, 0.14)',
-    border: '1px solid rgba(167, 243, 208, 0.45)',
+    gap: '6px',
+    padding: '3px 9px',
+    borderRadius: '9999px',
+    background: 'rgba(250, 247, 242, 0.12)',
+    border: '1px solid rgba(167, 243, 208, 0.4)',
     color: '#D1FAE5',
-    fontSize: '12px',
+    fontSize: '11px',
     fontWeight: '700',
   },
   heroDbDot: {
-    width: '7px',
-    height: '7px',
+    width: '6px',
+    height: '6px',
     borderRadius: '50%',
     backgroundColor: '#34d399',
     boxShadow: '0 0 8px #34d399',
@@ -706,29 +734,29 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'flex-end',
-    gap: '8px',
+    gap: '6px',
     zIndex: 1,
   },
   refreshBtn: {
     display: 'flex',
     alignItems: 'center',
-    gap: '10px',
-    padding: '14px 26px',
+    gap: '8px',
+    padding: '10px 18px',
     background: 'linear-gradient(135deg, #FFFFFF 0%, #FAF7F2 65%, #F3E5D0 100%)',
     border: '1px solid rgba(250, 247, 242, 0.9)',
-    borderRadius: '14px',
-    fontSize: '14px',
-    fontWeight: '900',
+    borderRadius: '11px',
+    fontSize: '13px',
+    fontWeight: '800',
     color: '#6B0F2A',
-    letterSpacing: '0.3px',
-    boxShadow: '0 10px 24px rgba(42, 4, 15, 0.35)',
+    letterSpacing: '0.2px',
+    boxShadow: '0 8px 18px rgba(42, 4, 15, 0.32)',
     transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
   },
   autoSyncNote: {
     fontSize: '11px',
     fontWeight: '600',
     color: '#F3E5D0',
-    letterSpacing: '0.4px',
+    opacity: 0.85,
   },
   errorAlert: {
     display: 'flex',
